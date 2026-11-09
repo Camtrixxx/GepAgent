@@ -132,3 +132,30 @@ def test_index_members_are_audited_and_validated(svc):
     assert svc.set_index_members("RS-10", REGION, YEAR, "i", ["a", "a"])["error"] == "E_INDEX"
     svc.set_index_members("RS-10", REGION, YEAR, "i", ["苹果"])
     assert any(a["action"] == "明细登记" for a in svc.audit_log(REGION, YEAR))
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("北京市海淀区", "海淀"), ("海淀区", "海淀"), ("海淀", "海淀"), ("北京市", "北京"),
+    ("浙江省", "浙江"), ("浙江省杭州市西湖区", "西湖"), ("内蒙古自治区", "内蒙古"),
+])
+def test_norm_region(raw, expected):
+    from gep_core.service import norm_region
+    assert norm_region(raw) == expected
+
+
+def test_full_region_name_shares_state_with_short_name(svc):
+    svc.submit(lookup("RS-5.y", 120, "kWh/m³", region="北京市海淀区"), "RS-5")
+    assert svc.store.state("海淀", YEAR, "RS-5.y")["state"] == "S2"
+
+
+@pytest.mark.parametrize("source,statutory", [
+    ("生态环境部《2025年全国碳市场平稳有序运行》", True),
+    ("北京市发展和改革委员会 电价表", True),
+    ("北京市统计局《北京统计年鉴2025》", True),
+    ("北京市园林绿化局 森林资源公报", True),
+    ("某咨询公司研究报告", False),
+    ("某能源集团有限公司官网", False),
+])
+def test_statutory_source(source, statutory):
+    from gep_core.rules import STATUTORY
+    assert bool(STATUTORY.search(source)) is statutory

@@ -12,7 +12,11 @@ from pathlib import Path
 RULE_VERSION = "2026.11.09-r1"
 
 # 法定源：标准、统计年鉴、政府公报与价格文件。命中且时空匹配 → A。
-STATUTORY = re.compile(r"(GB/?T?\s*\d|DB\d{2}/?T?\s*\d|统计年鉴|统计公报|公报|发展和?改革委员会|发改委|人民政府|生态环境局|气象局|水务局|价格)")
+# 法定源：标准、统计年鉴与公报、各级政府及其部门（部、委、局、厅）的发布物
+STATUTORY = re.compile(
+    r"(GB/?T?\s*\d|DB\d{2}/?T?\s*\d|HJ\s*\d|LY/?T\s*\d|SL\s*\d|统计年鉴|统计公报|公报|年鉴|"
+    r"人民政府|国务院|[\u4e00-\u9fff]{1,12}(?:部|委员会|委|局|厅|办公室)(?![\u4e00-\u9fff]*(?:公司|集团))|"
+    r"发改委|价格)")
 DOWNGRADE = {"A": "B", "B": "C", "C": "C", "D": "D"}
 CITY_LEVEL_OK = {"price", "method_constant"}
 # 空间层级：区 ⊂ 市 ⊂ 华北 ⊂ 全国

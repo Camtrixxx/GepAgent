@@ -21,10 +21,18 @@ ROOT = Path(os.environ.get("GEP_DATA", Path(__file__).resolve().parent.parent / 
 DOCS = Path(__file__).parent / "kb" / "docs"
 
 
+_ADMIN_SUFFIX = r"(?:特别行政区|维吾尔自治区|壮族自治区|回族自治区|自治区|自治州|自治县|新区|省|市|区|县|旗)"
+
+
 def norm_region(name: str) -> str:
-    """海淀区 / 北京市 → 海淀 / 北京, so state and scope matching use one key per region."""
-    name = unicodedata.normalize("NFKC", name or "").strip()
-    return re.sub(r"(特别行政区|自治区|自治州|新区|市|区|县)$", "", name) or name
+    """北京市海淀区 / 海淀区 → 海淀, 北京市 → 北京: one key per region for state and scope matching.
+
+    Keeps only the most specific administrative unit; parents come from meta.yaml region_parents.
+    """
+    name = re.sub(r"\s+", "", unicodedata.normalize("NFKC", name or ""))
+    units = [u for u in re.findall(rf".+?{_ADMIN_SUFFIX}", name)]
+    last = units[-1] if units and "".join(units) == name else name
+    return re.sub(rf"{_ADMIN_SUFFIX}$", "", last) or last
 
 
 def _clean(d: dict) -> dict:
