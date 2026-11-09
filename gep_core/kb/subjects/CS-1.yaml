@@ -1,0 +1,146 @@
+code: CS-1
+name: 旅游康养
+group: 文化服务
+spec_code: CS-1
+standards:
+  GB: "A.14"
+  DB11: "B.1.12, B.2.12, F.1"
+definition: >-
+  生态系统为人类提供旅游观光、娱乐、休养等服务，使其获得审美享受、身心恢复等非物质惠益（GB A.14.1.1）；
+  DB11 表述为生态系统为人类提供旅游观光、科普教育、郊野运动、身心休养等服务。实物量为区域内自然景区的年旅游总人次；
+  价值量用旅行费用法（GB 称“经调整的旅行成本法”），按游客的时间成本与直接旅行费用计算。
+applicable_types: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+notes:
+  - "需求说明书 CS-1 名为“休闲游憩”，但所写方法“分区旅行费用法”对应标准的“旅游康养”（GB A.14 / DB11 B.1.12）。本库 CS-1 按标准命名为旅游康养；标准中的“休闲游憩”另设 CS-4。"
+  - "DB11 表 B（p10）对旅游康养的界定包含“科普教育”，需求说明书 CS-3“科研与自然教育”在标准中无独立科目，其中科普教育部分已含在本科目内，不得重复计。"
+  - "适用生态系统：GB 表 3 为七类全部适用；DB11 B.1.12 列森林、灌丛、草地、农田、湿地、城市六类（DB11 无荒漠）。"
+  - "GB 与 DB11 价值量差异：GB A.74 为 TC=T×W+C，不含工资折算系数 γ、时间分担率 S 和自然景观倾向度 NC；DB11 B.48～B.50 将旅途时间和旅途交通费按 S_j 分摊，时间成本乘 γ，总成本再乘 NC_j。同样数据下 DB11 结果不高于 GB。"
+  - "GB 的 C_ef 只含景区门票；DB11 的 C_ef 为“景区门票和交通费用”。"
+  - "S_j、NC_j 在标准中以百分比（值域[0,100]）给出，expr 中显式 /100。γ 值域（0,1]，两部标准均未给推荐值。"
+  - "GB 实物量 N_t 按自然景区 i 求和，价值量 N_j 按客源地 j 求和，两者口径应一致（Σ_j N_j = N_t），标准未写明校核要求。"
+  - "DB11 附录 F.1（资料性）给出问卷抽样外推方法，本库记为方法 db11_f1；问卷参数取值见各参数 note 中的题号（F.1.5）。"
+  - "问卷质控 F.1.4.1 a)（调查员调查）：在自然景区出口或周边选取去过该景区的人；调查人员须详细解释调查内容；按受访者表达能力、答卷态度和答卷完成度判断，不合格剔除。"
+  - "问卷质控 F.1.4.1 b)（网络调查）：用 00 题与 W00 题验证受访者对景区的认知，不合格剔除；按答题时长排序，剔除前后各 5%；用反向题 W16 与 16 验证答题认真性，不合格剔除。"
+  - "问卷质控 F.1.4.2 a) 数量：样本占总体比重按表 F.1，总体<100 人取>50%，100～1000 取 20～50%，1000～5000 取 10～30%，5000～10000 取 3～15%，10000～100000 取 1～5%，>100000 取<1%；经费有限时每个独立研究区域 1000 份基本满足；每位受访者只能填一份。"
+  - "问卷质控 F.1.4.2 b) 信度：从有效问卷中抽 5% 重复调查，答案重复率>80% 为很好，>70% 为有效，<70% 为无效；或用 Cronbach α，>0.9 内在信度很高，0.7～0.8 量表有问题但仍有参考价值，<0.7 须重新设计。标准未规定 0.8～0.9 区间。"
+  - "问卷质控 F.1.4.2 c) 效度：问卷非量表，效度控制在问卷设计时完成，只能由专家对结果合理性作经验判断，无量化规则。"
+  - "问卷题号与参数（F.1.5）：n、PP 由问卷统计；TO←07、08；TI←07、11；W←06、07；C_tc←07、09；C_ef←07、12；C_lf←07、13、14；C_n←07、15；S←10；NC←16。网络问卷用 00/W00 判断熟悉程度，W16/16 判断认真程度。"
+methods:
+  - id: db11
+    name: 旅行费用法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.12 公式 B.33；B.2.12 公式 B.48～B.50"
+    default_for: [北京]
+    priority_note: ""
+    index_sets:
+      i: 核算区域内的各自然景区
+      j: 游客类型（按消费类型或客源地划分）
+    params:
+      Nti: {name: 第 i 个自然景区的游客人次, symbol: N_ti, unit: 人次/a, category: statistic, index: i,
+            source_hint: "各自然景观的年游客人次，按旅游区名录列举，市文化旅游部门，年度更新（DB11 表 D.1）"}
+      N:   {name: j 类游客的总人次, symbol: N_j, unit: 人次/a, category: statistic, index: j}
+      TO:  {name: j 类游客用于抵达核算地的旅途平均时间, symbol: TO_j, unit: d/次, category: survey, index: j,
+            note: "问卷获取，见 F.1.5"}
+      TI:  {name: j 类游客用于核算地点旅游的平均时间, symbol: TI_j, unit: d/次, category: survey, index: j,
+            note: "问卷获取，见 F.1.5"}
+      W:   {name: j 类游客的平均工资, symbol: W_j, unit: 元/人天, category: price, index: j}
+      gamma: {name: 工作工资与休闲时间成本的折算系数, symbol: γ, unit: "1", category: method_constant,
+              note: "值域（0,1]，标准未给推荐值"}
+      S:   {name: 自然景区中 j 类游客此行的平均时间分担率, symbol: S_j, unit: "%", category: survey, index: j,
+            note: "值域[0,100]，100% 表示仅以此自然景区为旅游目的地；抽样调查获取"}
+      NC:  {name: j 类游客平均旅行成本中对自然景观倾向度, symbol: NC_j, unit: "%", category: survey, index: j,
+            note: "值域[0,100]，计算方式见 DB11 附录 F.1"}
+      Ctc: {name: j 类游客到核算区域的旅途交通费用, symbol: "C_tc,j", unit: 元/人次, category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购），市文化旅游部门，年度更新（DB11 表 D.3）"}
+      Clf: {name: 景区内食宿花费, symbol: "C_lf,j", unit: 元/人次, category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购），市文化旅游部门，年度更新（DB11 表 D.3）"}
+      Cef: {name: 景区门票和交通费用, symbol: "C_ef,j", unit: 元/人次, category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购），市文化旅游部门，年度更新（DB11 表 D.3）"}
+      Cn:  {name: 旅游带动的购物、娱乐等延伸相关花费, symbol: "C_n,j", unit: 元/人次, category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购），市文化旅游部门，年度更新（DB11 表 D.3）"}
+    calc:
+      - {id: Nt, expr: "sum_i(Nti[i])", unit: 人次/a, ref: B.33}
+      - {id: Vt, expr: "sum_j(N[j]*((TO[j]*S[j]/100 + TI[j])*W[j]*gamma + Ctc[j]*S[j]/100 + Clf[j] + Cef[j] + Cn[j])*NC[j]/100)",
+         unit: 元/a, ref: "B.48～B.50"}
+    physical: Nt
+    value: Vt
+    notes:
+      - "B.49 TC_j=(TO_j×S_j+TI_j)×W_j×γ+C_j，B.50 C_j=C_tc,j×S_j+C_lf,j+C_ef,j+C_n,j，已代入 B.48 V_t=Σ N_j×TC_j×NC_j。"
+      - "DB11 表 D.3 另列“各自然景区年旅游收入”（市文化旅游部门，年度更新），B.48～B.50 未直接使用。"
+  - id: db11_f1
+    name: 问卷抽样旅行费用法（DB11/T 2059-2022 附录 F.1）
+    standard: "DB11/T 2059-2022 F.1.1.1 公式 F.1；F.1.1.2 公式 F.2～F.6"
+    default_for: []
+    priority_note: "附录 F 为资料性附录，给出问卷调查获取参数并由样本外推的参考方法；正文 B.2.12 为默认方法。F.1.2：已有统计调查或部门行政记录等大数据可获得的参数，经评估后可直接利用。"
+    index_sets:
+      i: 抽样调查涉及的各自然景区
+      j: 游客类型（按消费类型或客源地划分）
+    params:
+      Nti: {name: 抽样调查涉及的第 i 个自然景区的年度游客总人次, symbol: N_ti, unit: 人次/a, category: statistic, index: i,
+            source_hint: "各自然景观的年游客人次，市文化旅游部门，年度更新（DB11 表 D.1）"}
+      n:   {name: 抽样调查中自然景区数量, symbol: n, unit: 个, category: survey, note: "问卷统计得到（F.1.5）"}
+      Nsp: {name: 政府部门公布的自然景区数量, symbol: N, unit: 个, category: statistic}
+      PP:  {name: 抽样调查中受访人数, symbol: PP, unit: 人, category: survey, note: "问卷统计得到（F.1.5）"}
+      Nj:  {name: 抽样调查中 j 类游客到第 i 自然景区旅游的总人次, symbol: "N_j,i", unit: 人次/a, category: survey, index: [i, j],
+            note: "F.1.2 问卷参数清单未列此项，但标准定义为抽样调查量，由样本按游客类型统计"}
+      TO:  {name: j 类游客到第 i 自然景区旅游过程中用于旅途的平均时间, symbol: "TO_j,i", unit: d/次, category: survey, index: [i, j],
+            note: "问卷 07、08 题"}
+      TI:  {name: j 类游客到第 i 自然景区旅游过程中用于该景点内的旅游平均时间, symbol: "TI_j,i", unit: d/次, category: survey, index: [i, j],
+            note: "问卷 07、11 题"}
+      W:   {name: i 自然景区中 j 类游客的平均工资, symbol: "W_j,i", unit: 元/人天, category: survey, index: [i, j],
+            note: "问卷 06、07 题"}
+      gamma: {name: 工作工资与休闲时间成本的折算系数, symbol: γ, unit: "1", category: method_constant,
+              note: "值域（0,1]，标准未给推荐值"}
+      S:   {name: i 自然景区中 j 类游客此行的平均时间分担率, symbol: "S_j,i", unit: "%", category: survey, index: [i, j],
+            note: "值域[0,100]，100% 表示仅以此自然景区为旅游目的地；问卷 10 题"}
+      NC:  {name: i 自然景区中 j 类游客此行的自然景观倾向度, symbol: "NC_j,i", unit: "%", category: survey, index: [i, j],
+            note: "值域[0,100]，100% 表示来该景区以自然景观为唯一目的；问卷 16 题"}
+      Ctc: {name: j 类游客到第 i 自然景区的交通费用, symbol: "C_tc,j,i", unit: 元/人次, category: survey, index: [i, j],
+            note: "问卷 07、09 题"}
+      Clf: {name: 景区内食宿花费, symbol: "C_lf,j,i", unit: 元/人次, category: survey, index: [i, j],
+            note: "问卷 07、13、14 题"}
+      Cef: {name: 景区门票和交通费用, symbol: "C_ef,j,i", unit: 元/人次, category: survey, index: [i, j],
+            note: "问卷 07、12 题"}
+      Cn:  {name: 旅游带动的购物、娱乐等延伸相关花费, symbol: "C_n,j,i", unit: 元/人次, category: survey, index: [i, j],
+            note: "问卷 07、15 题"}
+    calc:
+      - {id: Nt, expr: "sum_i(Nti[i])/n*Nsp", unit: 人次/a, ref: F.1}
+      - {id: Vr, expr: "sum_i(sum_j(Nj[i,j]*(TO[i,j]*W[i,j]*gamma*S[i,j]/100 + TI[i,j]*W[i,j]*gamma + Ctc[i,j]*S[i,j]/100 + Clf[i,j] + Cef[i,j] + Cn[i,j])*NC[i,j]/100))",
+         unit: 元/a, ref: "F.3～F.6"}
+      - {id: VR, expr: "Nt*Vr/PP", unit: 元/a, ref: F.2}
+    physical: Nt
+    value: VR
+    notes:
+      - "F.5 TC_j,i=TO×W×γ×S+TI×W×γ+C_j,i，F.6 C_j,i=C_tc×S+C_lf+C_ef+C_n，已代入 F.4、F.3。"
+      - "F.1 中 n 为抽样景区数，F.3 的式中说明又写“n—自然景区总数”，与 F.1 矛盾；本库按 F.1 理解为样本景区数。"
+      - "F.2 量纲：N_t（人次/a）×V_r（元/a）/PP（人）不闭合，标准隐含将受访样本人均旅游康养价值视为每人次价值后按总人次外推。"
+  - id: gb
+    name: 经调整的旅行成本法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.14.1.2 公式 A.72；A.14.2.2 公式 A.73～A.75"
+    default_for: [全国]
+    priority_note: ""
+    index_sets:
+      i: 区域内各观赏型自然景区
+      j: 游客所在区域（客源地）
+    params:
+      Nti: {name: 第 i 个自然景区的游客人次, symbol: N_ti, unit: 人·次/a, category: statistic, index: i,
+            source_hint: "自然景区名录、自然景区的年游客人次，统计数据（GB 表 B.2）"}
+      N:   {name: j 地到自然景区旅游的总人次, symbol: N_j, unit: 人·次/a, category: statistic, index: j}
+      T:   {name: 来自 j 地的游客用于旅途和在自然景区旅游的平均时间, symbol: T_j, unit: d/次, category: survey, index: j}
+      W:   {name: 来自 j 地的游客的当地人均可支配收入中的工资, symbol: W_j, unit: 元/d, category: price, index: j,
+            source_hint: "文化旅游、林草、统计等部门或问卷调查（GB A.14.2.3）"}
+      Ctc: {name: 游客从 j 地到自然景区的交通费用, symbol: "C_tc,j", unit: 元/(人·次), category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购）（GB 表 B.3）"}
+      Clf: {name: 景区内食宿花费, symbol: "C_lf,j", unit: 元/(人·次), category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购）（GB 表 B.3）"}
+      Cef: {name: 景区门票费用, symbol: "C_ef,j", unit: 元/(人·次), category: price, index: j,
+            source_hint: "文化旅游、林草、统计等部门或问卷调查（GB A.14.2.3）；各自然景区游客人均消费（GB 表 B.3）"}
+      Cn:  {name: 旅游带动的购物、娱乐等延伸相关花费, symbol: "C_n,j", unit: 元/(人·次), category: price, index: j,
+            source_hint: "各自然景区游客人均消费（吃、住、行、游、娱、购）（GB 表 B.3）"}
+    calc:
+      - {id: Nt, expr: "sum_i(Nti[i])", unit: 人·次/a, ref: A.72}
+      - {id: Vr, expr: "sum_j(N[j]*(T[j]*W[j] + Ctc[j] + Clf[j] + Cef[j] + Cn[j]))", unit: 元/a, ref: "A.73～A.75"}
+    physical: Nt
+    value: Vr
+    notes:
+      - "A.74 TC_j=T_j×W_j+C_j，A.75 C_j=C_tc,j+C_lf,j+C_ef,j+C_n,j，已代入 A.73。"
+      - "GB 表 B.3 另列“各自然景区年旅游收入”，A.73～A.75 未直接使用。"

@@ -1,0 +1,362 @@
+code: RS-2
+name: 土壤保持
+group: 调节服务
+spec_code: RS-2
+standards:
+  GB: "A.3"
+  DB11: "B.1.3（减少泥沙淤积）, B.1.4（面源削减）, B.2.3, B.2.4, C.1, E.3"
+definition: >-
+  生态系统通过其结构与过程保护土壤、降低雨水的侵蚀能力、减少土壤流失的功能。实物量为土壤保持量，
+  即因生态系统作用减少的土壤侵蚀量（潜在土壤侵蚀量与实际土壤侵蚀量的差值），用修正的通用水土流失方程（RUSLE）计算。
+  价值量包括减少泥沙淤积（水库清淤工程费用替代）和减少面源污染（氮、磷等污染物处理成本替代）两部分，均用替代成本法。
+applicable_types: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+notes:
+  - "DB11 把本科目拆成“减少泥沙淤积”（B.1.3/B.2.3）和“面源削减”（B.1.4/B.2.4）两个科目；本库合并核算，Vsd、Vdpd 分别给出两部分价值，Vsr 为合计。DB11 本身没有合计公式，合计按 GB A.8 处理。"
+  - "DB11 两个科目的实物量指标分别是减少泥沙淤积量 Qsd（m³/a）和减少面源污染量 Qdpd（t/a）；GB 的实物量指标是土壤保持量 Qsr（t/a）。本库 physical 取 Qsr，Qsd、Qdpd 作为中间 calc 给出。"
+  - "GB 公式 A.9 Vsd = λ×(Qsr/ρ)×c 与 DB11 B.3 + B.39 相同。GB A.10 与 DB11 B.5 + B.40 相同。"
+  - "两部标准求和下标 i 都是“核算单元”（栅格或图斑），不是生态系统类型。R、K、L、S、C 逐单元计算后相乘再求和；先按生态系统类型取平均再相乘会产生偏差。本库 i 设为开放下标。"
+  - "植被覆盖度 f 的单位是 %。C.11 的分段点 78.3% 和 log10(f) 都按百分数数值代入（如 50 而不是 0.5），这样 f=78.3 时 C≈0，函数连续。C.12 算出的 f 是 0～1 的小数，代入 C.11 前要乘 100。"
+  - "C.11 中 0<f<约 0.0127（%）时 0.6508−0.3436×log10(f) 大于 1，标准未作截断。"
+  - "土壤中氮、磷纯含量 c 的单位为 %，公式直接相乘，expr 中显式写 /100。"
+  - "土壤容重 ρ：公式单位 t/m³；DB11 表 D.2 给的数据单位是 g/cm³，两者数值相同。"
+  - "旧版知识库记录：需求说明书表 2-2 列有水土保持措施因子 P；两部标准的公式均不含 P，本库不纳入。"
+  - "C.10 坡度因子 S 的分段条件写成 θ<9%、9%≤θ≤18%、θ>18%，而 θ 的定义是“坡度（弧度）”，标准对分段条件的单位前后不一致（DB11 p25）。按常用口径应理解为坡度百分比，须业务方确认。"
+
+methods:
+  - id: db11
+    name: RUSLE + 替代成本法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.3 公式 B.3、B.4；B.1.4 公式 B.5；B.2.3 公式 B.39；B.2.4 公式 B.40；C.1 公式 C.1～C.12；E.3"
+    default_for: [北京]
+    priority_note: "C.1.1 降雨侵蚀力推荐两种方法，优先采用基于月降雨量的计算模型（C.1）"
+    index_sets:
+      i: 核算单元（栅格或图斑），i=1，2，…，n
+      j: [氮, 磷]
+    params: &rs2_params
+      R:
+        name: 核算单元 i 的降雨侵蚀力因子
+        symbol: R_i
+        unit: "MJ·mm/(hm²·h·a)"
+        category: erosion_factor
+        index: i
+        source_hint: "站点逐日降雨量，市气象部门，年度更新（DB11 表 D.1）"
+        derive: >-
+          DB11 C.1.1，优先方法 a)（公式 C.1，月降雨量模型）：R = Σ_{i=1}^{12} 1.735×10^(1.5×log10(P_i²/P) − 0.8188)，
+          P 为年降雨量 mm，P_i 为月降雨量 mm；即 sum_月(1.735*10**(1.5*log10(P_mon**2/P_yr) - 0.8188))。
+          方法 b)（公式 C.2～C.5，半月模型）：R = Σ_{k=1}^{24} R_k；R_k = α×Σ_{j=1}^{m} D_j^β；
+          β = 0.8363 + 18.144/P_d12 + 24.455/P_y12；α = 21.586×β^(−7.1891)。
+      P_yr:
+        name: 年降雨量（降雨侵蚀力 C.1 输入）
+        symbol: P
+        unit: mm
+        category: hydromet
+        source_hint: "站点逐日降雨量，市气象部门，年度更新（DB11 表 D.1）"
+        derive: "由站点逐日降雨量累加；只用于推算 R（C.1），不直接进入 B.4"
+      P_mon:
+        name: 月降雨量（降雨侵蚀力 C.1 输入）
+        symbol: P_i
+        unit: mm
+        category: hydromet
+        source_hint: "站点逐日降雨量，市气象部门，年度更新（DB11 表 D.1）"
+        derive: "由站点逐日降雨量按月累加，12 个月各一个值；只用于推算 R（C.1）"
+      D_day:
+        name: 半月时段内第 j 天的侵蚀性日雨量（半月模型输入）
+        symbol: D_j
+        unit: mm
+        category: hydromet
+        derive: "日雨量≥12 mm 时取实际值，否则以 0 计。半月时段以每月第 15 日为界，全年 24 个时段（C.3）"
+      P_d12:
+        name: 日雨量≥12 mm 的日平均雨量（半月模型输入）
+        symbol: P_d12
+        unit: mm
+        category: hydromet
+        derive: "用于 C.4 计算 β"
+      P_y12:
+        name: 日雨量≥12 mm 的年平均雨量（半月模型输入）
+        symbol: P_y12
+        unit: mm
+        category: hydromet
+        derive: "用于 C.4 计算 β"
+      alpha_R:
+        name: 半月模型待定参数 α
+        symbol: α
+        unit: "1"
+        category: erosion_factor
+        derive: "α = 21.586×β^(−7.1891)（C.5）"
+      beta_R:
+        name: 半月模型待定参数 β
+        symbol: β
+        unit: "1"
+        category: erosion_factor
+        derive: "β = 0.8363 + 18.144/P_d12 + 24.455/P_y12（C.4）"
+      K:
+        name: 核算单元 i 的土壤可蚀性因子
+        symbol: K_i
+        unit: "t·hm²·h/(hm²·MJ·mm)"
+        category: erosion_factor
+        index: i
+        source_hint: "土壤黏粒、砂粒、粉粒、有机质含量空间分布图，市生态环境、农业农村部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: "K = [2.1×10^(−4)×(12 − OM)×M^1.14 + 3.25×(S − 2) + 2.5×(P − 3)]/100×0.1317（C.6）"
+      OM:
+        name: 土壤有机质含量百分比
+        symbol: OM
+        unit: "%"
+        category: soil
+        source_hint: "土壤有机质含量空间分布图，市农业农村、生态环境部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: "C.6 输入；以百分数数值代入 (12 − OM)"
+      M_grain:
+        name: 土壤颗粒级配参数
+        symbol: M
+        unit: "1"
+        category: soil
+        source_hint: "土壤黏粒、砂粒、粉粒含量空间分布图，市生态环境部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: "美国粒径分级制中（粉粒 + 极细砂）与（100 − 粘粒）百分比之积；粘粒<0.002 mm，粉粒 0.002～0.05 mm，极细砂 0.05～0.1 mm，砂粒 0.1～2.0 mm（C.6 注）"
+      S_struct:
+        name: 土壤结构系数
+        symbol: S
+        unit: "1"
+        category: soil
+        table: DB11_C1
+        derive: "取值 1～4，见 DB11 表 C.1"
+      P_perm:
+        name: 土壤渗透等级
+        symbol: P
+        unit: "1"
+        category: soil
+        table: DB11_C1
+        derive: "取值 1～6，见 DB11 表 C.1"
+      L:
+        name: 核算单元 i 的坡长因子
+        symbol: L_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "数字高程数据，市规划自然资源部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: "L = (λ/22.13)^m（C.7）；m = β/(1 + β)（C.8）；β = (sinθ/0.0896)/(3×sinθ^0.8 + 0.56)（C.9）"
+      lam_slope:
+        name: 坡长
+        symbol: λ
+        unit: m
+        category: erosion_factor
+        derive: "由 DEM 提取；C.7 输入"
+      m_slope:
+        name: 坡长因子指数
+        symbol: m
+        unit: "1"
+        category: erosion_factor
+        derive: "m = β/(1 + β)（C.8），取决于坡度"
+      beta_slope:
+        name: 坡长因子指数中间量
+        symbol: β
+        unit: "1"
+        category: erosion_factor
+        derive: "β = (sinθ/0.0896)/(3×sinθ^0.8 + 0.56)（C.9）"
+      theta:
+        name: 坡度
+        symbol: θ
+        unit: rad
+        category: erosion_factor
+        source_hint: "数字高程数据，市规划自然资源部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: "由 DEM 提取；C.9、C.10 输入。标准定义为弧度，但 C.10 分段条件写作 9%、18%，见科目 notes"
+      S:
+        name: 核算单元 i 的坡度因子
+        symbol: S_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "数字高程数据，市规划自然资源部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: >-
+          C.10：S = 10.8×sin(θ) + 0.03（θ<9%）；S = 16.8×sin(θ) − 0.50（9%≤θ≤18%）；S = 21.91×sin(θ) − 0.96（θ>18%）
+      C:
+        name: 核算单元 i 的植被覆盖因子
+        symbol: C_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        derive: >-
+          C.11（f 以 % 数值代入）：C = 1（f = 0）；C = 0.6508 − 0.3436×log10(f)（0 < f ≤ 78.3%）；C = 0（f > 78.3%）。
+          表达式：Piecewise((1, Eq(f, 0)), (0.6508 - 0.3436*log10(f), (f > 0) & (f <= 78.3)), (0, True))
+      f:
+        name: 植被覆盖度
+        symbol: f
+        unit: "%"
+        category: vegetation
+        source_hint: "植被覆盖度 GIS 图层，市生态环境部门，年度更新（DB11 表 D.1 通用数据）"
+        derive: "f = (NDVI − NDVI_soil)/(NDVI_max − NDVI_soil)（C.12，像元二分模型）；结果为 0～1 的小数，代入 C.11 时乘 100"
+      NDVI:
+        name: 核算单元的实际 NDVI 值
+        symbol: NDVI
+        unit: "1"
+        category: vegetation
+        source_hint: "植被归一化指数 GIS 图层，值域 [0,1]，市生态环境部门，年度更新（DB11 表 D.1）"
+        derive: "遥感反演；C.12 输入"
+      NDVI_soil:
+        name: 纯裸土像元的 NDVI 值
+        symbol: NDVI_soil
+        unit: "1"
+        category: vegetation
+        derive: "从核算区 NDVI 分布中确定；C.12 输入。标准未规定取值方法"
+      NDVI_max:
+        name: 纯植被像元的 NDVI 值
+        symbol: NDVI_max
+        unit: "1"
+        category: vegetation
+        derive: "从核算区 NDVI 分布中确定；C.12 输入。标准未规定取值方法"
+      A:
+        name: 核算单元 i 的面积
+        symbol: A_i
+        unit: km²
+        category: area
+        index: i
+        source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1 通用数据）"
+        note: "下标为核算单元，不是生态系统类型，因此不用共享键 area_km2"
+      lam:
+        name: 泥沙淤积系数
+        symbol: λ
+        unit: "1"
+        category: soil
+        note: "两部标准均未给参考值"
+      rho:
+        name: 土壤容重
+        symbol: ρ
+        unit: t/m³
+        category: soil
+        source_hint: "土壤容重，市农业农村部门，低频更新（5 年）（DB11 表 D.2，数据单位 g/cm³）"
+        table: GB_C2
+        refs:
+          - {value: 1.3163, scope: 北京, source: "DB11/T 2059-2022 E.3（暖温带北部落叶栎林地带（华北）平均值）", table: null}
+          - {value: 1.3163, scope: 华北, source: "GB/T 46869-2025 表 C.2 暖温带北部落叶栎林带（华北）", table: GB_C2}
+      c_sd:
+        name: 水库单位清淤工程费用
+        symbol: c
+        unit: 元/m³
+        category: price
+        source_hint: "市水务部门，低频更新（5 年）（DB11 表 D.4）"
+      c_np:
+        name: 土壤中第 j 类物质（氮、磷）的纯含量
+        symbol: c_i
+        unit: "%"
+        category: soil
+        index: j
+        source_hint: "土壤中磷、氮等物质含量，市生态环境部门，低频更新（5 年）（DB11 表 D.2）"
+      p_np:
+        name: 第 j 类面源污染物单位处理成本
+        symbol: p_i
+        unit: 元/t
+        category: price
+        index: j
+        source_hint: "市生态环境部门，低频更新（5 年）（DB11 表 D.4）"
+    calc:
+      - {id: Qsr, expr: "sum_i(R[i]*K[i]*L[i]*S[i]*(1 - C[i])*A[i]*10**2)", unit: t/a, ref: B.4}
+      - {id: Qsd, expr: "lam*Qsr/rho", unit: m³/a, ref: B.3}
+      - {id: Qdpd, expr: "sum_j(Qsr*c_np[j]/100)", unit: t/a, ref: B.5}
+      - {id: Vsd, expr: "Qsd*c_sd", unit: 元/a, ref: B.39}
+      - {id: Vdpd, expr: "sum_j(Qsr*c_np[j]/100*p_np[j])", unit: 元/a, ref: "B.40（Qdpd_i = Qsr×c_i 代入）"}
+      - {id: Vsr, expr: "Vsd + Vdpd", unit: 元/a, ref: "本库合计（DB11 无合计公式，按 GB A.8）"}
+    physical: Qsr
+    value: Vsr
+    notes:
+      - "“减少泥沙淤积”科目：实物量 Qsd，价值量 Vsd。“面源削减”科目：实物量 Qdpd，价值量 Vdpd。"
+      - "B.5 中 c_i 的单位为 %，expr 中写 /100。B.40 的 Qdpd_i 指各类污染物的减少量，即 Qsr×c_i/100。"
+      - "B.5 只写“氮、磷等物质”，本库 j 只列氮、磷；如有其他物质须另行扩充。"
+
+  - id: gb
+    name: RUSLE + 替代成本法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.3.1.2 公式 A.7；A.3.2.2 公式 A.8～A.10；表 C.2"
+    default_for: [全国]
+    index_sets:
+      i: 核算单元（栅格或图斑），i=1，2，…，n
+      j: [氮, 磷]
+    params:
+      <<: *rs2_params
+      R:
+        name: 核算单元 i 的降雨侵蚀力因子
+        symbol: R_i
+        unit: "MJ·mm/(hm²·h·a)"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 土壤保持：降雨侵蚀力因子"
+        derive: "GB A.3.1.3 只写“来自实测数据或相关文献”，未给推算公式；可参照 DB11 C.1.1（C.1～C.5），见本方法 P_yr、P_mon 等辅助参数"
+      K:
+        name: 核算单元 i 的土壤可蚀性因子
+        symbol: K_i
+        unit: "t·hm²·h/(hm²·MJ·mm)"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 土壤保持：土壤可蚀性因子"
+        derive: "GB 未给推算公式；可参照 DB11 C.6：K = [2.1×10^(−4)×(12 − OM)×M^1.14 + 3.25×(S − 2) + 2.5×(P − 3)]/100×0.1317"
+      L:
+        name: 核算单元 i 的坡长因子
+        symbol: L_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 土壤保持：坡长因子"
+        derive: "GB 未给推算公式；可参照 DB11 C.7～C.9：L = (λ/22.13)^m，m = β/(1 + β)，β = (sinθ/0.0896)/(3×sinθ^0.8 + 0.56)"
+      S:
+        name: 核算单元 i 的坡度因子
+        symbol: S_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 土壤保持：坡度因子"
+        derive: "GB 未给推算公式；可参照 DB11 C.10：10.8×sinθ + 0.03（θ<9%）；16.8×sinθ − 0.50（9%≤θ≤18%）；21.91×sinθ − 0.96（θ>18%）"
+      C:
+        name: 核算单元 i 的植被覆盖因子
+        symbol: C_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 土壤保持：植被覆盖因子"
+        derive: >-
+          GB 未给推算公式；可参照 DB11 C.11（f 以 % 数值代入）：C = 1（f = 0）；C = 0.6508 − 0.3436×log10(f)（0 < f ≤ 78.3%）；C = 0（f > 78.3%）。
+          表达式：Piecewise((1, Eq(f, 0)), (0.6508 - 0.3436*log10(f), (f > 0) & (f <= 78.3)), (0, True))；f 由 C.12 像元二分模型求得
+      A:
+        name: 核算单元 i 的面积
+        symbol: A_i
+        unit: km²
+        category: area
+        index: i
+        source_hint: "GB 表 B.2 土壤保持：各类生态系统面积"
+        note: "下标为核算单元，不是生态系统类型，因此不用共享键 area_km2"
+      rho:
+        name: 土壤容重
+        symbol: ρ
+        unit: t/m³
+        category: soil
+        source_hint: "当地土壤调查、专项调查（GB A.3.2.3）"
+        table: GB_C2
+        refs:
+          - {value: 1.3163, scope: 华北, source: "GB/T 46869-2025 表 C.2 暖温带北部落叶栎林带（华北）", table: GB_C2}
+      c_sd:
+        name: 水库单位清淤工程费用
+        symbol: c
+        unit: 元/m³
+        category: price
+        source_hint: "定价部门（GB A.3.2.3）；GB 表 B.3 土壤保持：水库单位库容清淤工程费用"
+      c_np:
+        name: 土壤中第 j 类污染物（氮、磷）的纯含量
+        symbol: c_i
+        unit: "%"
+        category: soil
+        index: j
+        source_hint: "当地土壤调查、专项调查（GB A.3.2.3）"
+      p_np:
+        name: 第 j 类污染物单位处理成本
+        symbol: p_i
+        unit: 元/t
+        category: price
+        index: j
+        source_hint: "定价部门（GB A.3.2.3）；GB 表 B.3 土壤保持：单位污染物处理成本"
+    calc:
+      - {id: Qsr, expr: "sum_i(R[i]*K[i]*L[i]*S[i]*(1 - C[i])*A[i]*10**2)", unit: t/a, ref: A.7}
+      - {id: Qsd, expr: "lam*Qsr/rho", unit: m³/a, ref: "A.9 括号内 λ×(Qsr/ρ)"}
+      - {id: Qdpd, expr: "sum_j(Qsr*c_np[j]/100)", unit: t/a, ref: "A.10 中 Qsr×c_i"}
+      - {id: Vsd, expr: "Qsd*c_sd", unit: 元/a, ref: A.9}
+      - {id: Vdpd, expr: "sum_j(Qsr*c_np[j]/100*p_np[j])", unit: 元/a, ref: A.10}
+      - {id: Vsr, expr: "Vsd + Vdpd", unit: 元/a, ref: A.8}
+    physical: Qsr
+    value: Vsr
+    notes:
+      - "GB A.3.1.3 规定 R、K、L、S、C 来自实测数据或相关文献，未给推算公式。本方法列出的 R/K/L/S/C 推算参数取自 DB11 C.1，仅作参考。"
+      - "GB 不单列减少泥沙淤积量和减少面源污染量；Qsd、Qdpd 是把 A.9、A.10 拆开得到的中间量，便于与 DB11 对照。"
+      - "A.10 中 c_i 的单位为 %，expr 中写 /100。GB 只写“如氮、磷”，本库 j 只列氮、磷。"

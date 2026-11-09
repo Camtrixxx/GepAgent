@@ -1,0 +1,132 @@
+code: RS-8
+name: 水净化
+group: 调节服务
+spec_code: RS-8
+standards:
+  GB: "A.10"
+  DB11: "B.1.8, B.2.8（DB11 名称：水质净化）"
+definition: >-
+  生态系统通过物理和生化过程对水体污染物（如化学需氧量、总氮、氨氮、总磷等）吸附、降解以及生物吸收等方式，
+  降低水体污染物浓度、净化水环境的功能。实物量依据污染物浓度是否超过地表水水域环境功能标准限值，选用生态系统
+  水体净化能力（污染物净化模型）或污染物质量平衡（污染物平衡模型）估算；价值量用替代成本法（水体污染物工业治理成本）。
+applicable_types: [湿地, 城市]
+notes:
+  - "方法选择条件（两部标准一致）：污染物浓度超过地表水水域环境功能标准限值时，用生态系统净化能力 × 面积（GB 方法 1 A.60 / DB11 污染物净化模型 B.20）；未超过时，用质量平衡模型：入境量 + 区域排放量 −（出境量 + 污水处理厂处理量）（GB 方法 2 A.61 / DB11 污染物平衡模型 B.21）。比较方法：将核算区域水质监测断面的污染物浓度算术平均值与所在功能区的污染物浓度限值比较（GB 表 C.12 注、DB11 表E.6 注；功能分区执行 GB 3838）。"
+  - "GB 水净化的方法编号与空气净化相反：水净化方法 1 是净化能力法、方法 2 是平衡法；空气净化方法 1 是排放量法。"
+  - "GB A.10.1.2 条件句写“污染物浓度”，a)/b) 两项写“污染物排放量超过/未超过地表水水域环境功能标准限值”，应按浓度理解。GB 正文引用“表 D.12”，GB 中限值实际在表 C.12。"
+  - "标准未说明部分污染物超标、部分未超标时如何处理。"
+  - "污染物集合：GB A.10.1.1 常用指标为 COD、总氮、氨氮、总磷以及部分重金属，A.10.2.2 主要核算化学需氧量、总氮、总磷；DB11 为 COD、总氮、总磷。GB 表 C.13 只给 COD、总氮、总磷的净化量，没有氨氮；GB 表 C.12 只给化学需氧量、氨氮的限值，没有总氮、总磷。"
+  - "DB11 表E.6 中标为“总氮”的一行（0.15/0.5/1/1.5/2 mg/L）与 GB 表 C.12 的“氨氮”行完全相同，在 GB 3838 中是氨氮限值，DB11 行名疑似有误。"
+  - "适用生态系统：GB 表 3 为湿地、城市；DB11 B.1.8.1 为湿地生态系统、城市生态系统（水体空间）。GB 表 C.13 只给湿地的单位面积净化量；DB11 表E.5 的同一组值适用于湿地和城市水体空间。"
+  - "面积须为湿地及城市水体空间面积，不能用城市生态系统总面积，故未使用 area_km2 共享键。"
+methods:
+  - id: db11_m1
+    name: 污染物净化模型（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.8.2 公式 B.20；B.2.8 公式 B.44"
+    default_for: [北京]
+    priority_note: "污染物浓度超过地表水水域环境功能标准限值时采用；未超过时采用污染物平衡模型（db11_m2）"
+    index_sets:
+      i: [COD, 总氮, 总磷]
+      j: [湿地, 城市水体空间]
+    params:
+      WP: {name: 第 j 类生态系统对第 i 类污染物的单位面积净化量, symbol: WP_ij, unit: "t/(km²·a)", category: vegetation, index: [i, j],
+           table: DB11_E6_1,
+           source_hint: "各类水体水质净化能力（对COD/总氮/总磷净化能力），市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+           note: "表E.5 对湿地和城市水体空间给同一组值：COD 110.43，总氮 8.56，总磷 8.56"}
+      A:  {name: 第 j 类生态系统的面积, symbol: A_j, unit: km², category: area, index: j,
+           source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）",
+           note: "城市只计水体空间面积"}
+      c:  {name: 第 i 类水体污染物的单位治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类水体污染物的治理成本，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+      C_lim: {name: 地表水污染物浓度限值, symbol: "—", unit: mg/L, category: policy, table: DB11_E6_2,
+              source_hint: "地表水水域环境功能标准限值，市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+              derive: "仅用于判定选用净化模型或平衡模型，不进入 B.20、B.44"}
+      C_obs: {name: 水质监测断面污染物浓度算术平均值, symbol: "—", unit: mg/L, category: statistic,
+              source_hint: "实际水质污染物浓度数据表，市生态环境部门，年度更新（DB11 表 D.1）",
+              derive: "与 C_lim 比较以判定方法，不进入 B.20、B.44"}
+    calc:
+      - {id: Qwp, expr: "sum_i(sum_j(WP[i,j]*A[j]))", unit: t/a, ref: B.20}
+      - {id: Vwp, expr: "sum_i(sum_j(WP[i,j]*A[j])*c[i])", unit: 元/a, ref: B.44}
+    physical: Qwp
+    value: Vwp
+  - id: db11_m2
+    name: 污染物平衡模型（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.8.3 公式 B.21；B.2.8 公式 B.44"
+    default_for: []
+    priority_note: "污染物浓度未超过地表水水域环境功能标准限值时采用"
+    index_sets:
+      i: [COD, 总氮, 总磷]
+    params:
+      WQe: {name: 第 i 类污染物入境量, symbol: WQ_ei, unit: t/a, category: statistic, index: i}
+      WQa: {name: 区域内第 i 类污染物排放量（农村生活、城市生活、农业面源污染、养殖污染以及工业生产等）, symbol: WQ_ai, unit: t/a, category: statistic, index: i,
+            source_hint: "各类水体污染物排放量（COD/总氮/总磷排放量），市生态环境部门，年度更新（DB11 表 D.1）"}
+      WQd: {name: 第 i 类污染物出境量, symbol: WQ_di, unit: t/a, category: statistic, index: i}
+      WQs: {name: 污水处理厂处理第 i 类污染物的量, symbol: WQ_si, unit: t/a, category: statistic, index: i}
+      c:  {name: 第 i 类水体污染物的单位治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类水体污染物的治理成本，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+      C_lim: {name: 地表水污染物浓度限值, symbol: "—", unit: mg/L, category: policy, table: DB11_E6_2,
+              source_hint: "地表水水域环境功能标准限值，市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+              derive: "仅用于判定选用净化模型或平衡模型，不进入 B.21、B.44"}
+      C_obs: {name: 水质监测断面污染物浓度算术平均值, symbol: "—", unit: mg/L, category: statistic,
+              source_hint: "实际水质污染物浓度数据表，市生态环境部门，年度更新（DB11 表 D.1）",
+              derive: "与 C_lim 比较以判定方法，不进入 B.21、B.44"}
+    calc:
+      - {id: Qwp, expr: "sum_i((WQe[i] + WQa[i]) - (WQd[i] + WQs[i]))", unit: t/a, ref: B.21}
+      - {id: Vwp, expr: "sum_i(((WQe[i] + WQa[i]) - (WQd[i] + WQs[i]))*c[i])", unit: 元/a, ref: B.44}
+    physical: Qwp
+    value: Vwp
+    notes:
+      - "DB11 附录 D 只列出污染物排放量，未列入境量、出境量、污水处理厂处理量的数据来源。"
+  - id: gb_m1
+    name: 水体净化能力法（GB/T 46869-2025 方法 1）
+    standard: "GB/T 46869-2025 A.10.1.2 a) 公式 A.60；A.10.2.2 公式 A.62"
+    default_for: [全国]
+    priority_note: "污染物浓度超过地表水水域环境功能标准限值时采用方法 1；未超过时采用方法 2（gb_m2）"
+    index_sets:
+      i: [COD, 氨氮, 总氮, 总磷]
+      j: [湿地, 城市]
+    params:
+      P:  {name: 第 j 类生态系统对第 i 类水体污染物的单位面积净化量, symbol: P_ij, unit: "t/(km²·a)", category: vegetation, index: [i, j],
+           table: GB_C13,
+           source_hint: "湿地生态系统对各类水体污染物的净化能力，地面监测（GB 表 B.2）；实测数据或参考文献",
+           note: "表 C.13 只给湿地的值（COD 110.43，总氮 8.56，总磷 8.56）；氨氮和城市无参考值"}
+      A:  {name: 第 j 类生态系统面积, symbol: A_j, unit: km², category: area, index: j,
+           source_hint: "各类生态系统面积，遥感监测（GB 表 B.2）；自然资源部门或林草部门",
+           note: "GB 未限定城市的计算面积；参照 DB11 应只计水体空间"}
+      c:  {name: 第 i 类水体污染物的单位治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类水体污染物的治理成本（GB 表 B.3）；定价部门征收标准"}
+      C_lim: {name: 地表水污染物浓度限值, symbol: "—", unit: mg/L, category: policy, table: GB_C12,
+              derive: "仅用于判定选用方法 1 或方法 2，不进入 A.60、A.62"}
+      C_obs: {name: 水质监测断面污染物浓度算术平均值, symbol: "—", unit: mg/L, category: statistic,
+              derive: "与 C_lim 比较以判定方法，不进入 A.60、A.62"}
+    calc:
+      - {id: Qwp, expr: "sum_i(sum_j(P[i,j]*A[j]))", unit: t/a, ref: A.60}
+      - {id: Vwp, expr: "sum_i(sum_j(P[i,j]*A[j])*c[i])", unit: 元/a, ref: A.62}
+    physical: Qwp
+    value: Vwp
+    notes:
+      - "A.62 中 Q_wpi 为第 i 类污染物的净化量，即 A.60 内层对 j 求和的结果。"
+  - id: gb_m2
+    name: 质量平衡法（GB/T 46869-2025 方法 2）
+    standard: "GB/T 46869-2025 A.10.1.2 b) 公式 A.61；A.10.2.2 公式 A.62"
+    default_for: []
+    priority_note: "污染物浓度未超过地表水水域环境功能标准限值时采用方法 2"
+    index_sets:
+      i: [COD, 氨氮, 总氮, 总磷]
+    params:
+      Qe: {name: 第 i 类污染物入境量, symbol: Q_ei, unit: t/a, category: statistic, index: i}
+      Qa: {name: 区域内第 i 类污染物（农村生活、城市生活、农业面源污染、养殖污染以及工业生产等）排放量, symbol: Q_ai, unit: t/a, category: statistic, index: i,
+           source_hint: "各类污染物排放量，统计数据（GB 表 B.2）；生态环境部门"}
+      Qd: {name: 第 i 类污染物出境量, symbol: Q_di, unit: t/a, category: statistic, index: i}
+      Qs: {name: 污水处理厂处理第 i 类污染物的量, symbol: Q_si, unit: t/a, category: statistic, index: i}
+      c:  {name: 第 i 类水体污染物的单位治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类水体污染物的治理成本（GB 表 B.3）；定价部门征收标准"}
+      C_lim: {name: 地表水污染物浓度限值, symbol: "—", unit: mg/L, category: policy, table: GB_C12,
+              derive: "仅用于判定选用方法 1 或方法 2，不进入 A.61、A.62"}
+      C_obs: {name: 水质监测断面污染物浓度算术平均值, symbol: "—", unit: mg/L, category: statistic,
+              derive: "与 C_lim 比较以判定方法，不进入 A.61、A.62"}
+    calc:
+      - {id: Qwp, expr: "sum_i((Qe[i] + Qa[i]) - (Qd[i] + Qs[i]))", unit: t/a, ref: A.61}
+      - {id: Vwp, expr: "sum_i(((Qe[i] + Qa[i]) - (Qd[i] + Qs[i]))*c[i])", unit: 元/a, ref: A.62}
+    physical: Qwp
+    value: Vwp

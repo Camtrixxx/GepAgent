@@ -1,0 +1,75 @@
+code: MP-4
+name: 渔产品
+group: 物质产品
+spec_code: MP-4
+standards:
+  GB: "A.1"
+  DB11: "B.1.1, B.2.1"
+definition: >-
+  生态系统通过次级生产为人类提供的渔产品，包括野生渔产品和人工养殖渔产品。实物量为一定时间内从生态系统获取的渔产品数量，需剔除人工、机械等因素的贡献；价值量用市场价值法或残值法。
+applicable_types: [湿地, 农田]
+notes:
+  - "GB 表 A.1 本类包括：野生渔产品和人工养殖渔产品（鱼类、贝类、虾蟹类等）。DB11 表 A.1 对应：野生渔产品（陆域自然水体捕捞）和集约化养殖渔产品（鱼类、其他水生动物等）。"
+  - "DB11 表 A.1 称“集约化养殖渔产品”，GB 表 A.1 称“人工养殖渔产品”。"
+  - "GB A.1 与 DB11 B.1.1/B.2.1 把全部物质产品放在一起规定，不分类别给公式；本库按类别拆成 MP-1～MP-7，各类别分别套用同一组公式，汇总时不得重复计入同一产品。"
+  - "DB11 B.2.1 只规定残值法（公式 B.37）；GB A.1.2 规定残值法（A.2）和市场价值法（A.3）两种，未规定优先级。"
+  - "残值法的增加值、劳动者报酬等取自 GDP 核算，按本类别对应行业（农、林、牧、渔业等）取值；标准未规定按类别拆分的口径。"
+  - "GB A.1.1.2 要求实物量剔除人工、机械等因素的贡献，但市场价值法公式 A.3 直接用产量 × 价格，未写剔除方式；残值法通过扣除劳动者报酬、折旧等体现。"
+  - "各产品计量单位不同（根据产品计量单位确定），价格单位须与产量单位对应（元/t、元/m³、元/kWh 等）。"
+  - "DB11 公式 B.1 写作求和 Σ；GB 公式 A.1 写作并集 ∪，表示各产品获取量的集合，不做数值加总。"
+  - "适用生态系统按 GB 表 3 填写；DB11 表 1 规定森林、灌丛、草地、农田、湿地、城市六类生态系统均核算物质供给（生物质供给），不分产品类别。"
+methods:
+  - id: db11
+    name: 残值法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.1 公式 B.1；B.2.1 公式 B.37"
+    default_for: [北京]
+    index_sets:
+      i: 该类别各产品（DB11 表 A.1 渔产品：野生渔产品、集约化养殖渔产品的各产品）
+    params:
+      E: {name: 第 i 种物质产品的获取量, symbol: E_i, unit: "t/a（按产品计量单位确定）", category: statistic, index: i,
+          source_hint: "市统计、农业农村部门，年度更新（DB11 表 D.1 渔业各类物质产品收获量）"}
+      Ew: {name: 增加值, symbol: E_w, unit: 元/a, category: price, source_hint: "市统计部门，年度更新（DB11 表 D.3 农林牧渔业增加值核算数据集、投入产出数据集）"}
+      Er: {name: 劳动者报酬, symbol: E_r, unit: 元/a, category: price, source_hint: "市统计部门，年度更新（DB11 表 D.3 农林牧渔业增加值核算数据集、投入产出数据集）"}
+      Ea: {name: 固定资产折旧, symbol: E_a, unit: 元/a, category: price, source_hint: "市统计部门，年度更新（DB11 表 D.3 农林牧渔业增加值核算数据集、投入产出数据集）"}
+      Ee: {name: 生产税净额, symbol: E_e, unit: 元/a, category: price, source_hint: "市统计部门，年度更新（DB11 表 D.3 农林牧渔业增加值核算数据集、投入产出数据集）"}
+      Eb: {name: 资本正常回报, symbol: E_b, unit: 元/a, category: price, source_hint: "市统计部门，年度更新（DB11 表 D.3 农林牧渔业增加值核算数据集、投入产出数据集）"}
+    calc:
+      - {id: EM, expr: "sum_i(E[i])", unit: 按产品计量单位, ref: B.1}
+      - {id: Vp, expr: "Ew - Er - Ea - Ee - Eb", unit: 元/a, ref: B.37}
+    physical: EM
+    value: Vp
+    notes:
+      - "EM 只在各产品计量单位相同时有意义；单位不同时应分产品列示获取量。"
+  - id: gb_m2
+    name: 市场价值法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.1.1.2 公式 A.1；A.1.2.2.2 公式 A.3"
+    default_for: [全国]
+    priority_note: "GB A.1.2.1 规定运用残值法或市场价值法，未规定优先级；本库以表 7 列在前的市场价值法作全国默认"
+    index_sets:
+      i: 该类别各产品（GB 表 A.1 渔产品类各指标：野生鱼类、贝类、虾蟹类，养殖鱼类、贝类、虾蟹类及其他渔产品等）
+    params:
+      E: {name: 生态系统提供的第 i 类物质产品产量, symbol: E_i, unit: "t/a（按产品计量单位确定）", category: statistic, index: i,
+          source_hint: "统计、林草、农业农村、自然资源、水利等部门（GB A.1.1.3；表 B.2 农林牧渔产品产量，统计数据）"}
+      P: {name: 生态系统提供的第 i 类物质产品价格, symbol: P_i, unit: 元/产品计量单位, category: price, index: i,
+          source_hint: "定价部门或市场定价（GB A.1.2.3；表 B.3 农林牧渔产品单价及产值）"}
+    calc:
+      - {id: Vg, expr: "sum_i(E[i]*P[i])", unit: 元/a, ref: A.3}
+    physical: null
+    value: Vg
+    notes:
+      - "实物量公式 A.1 为各产品获取量的并集（∪），不做数值加总，故不设 physical；各产品获取量即参数 E。"
+  - id: gb_m1
+    name: 残值法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.1.2.2.1 公式 A.2"
+    default_for: []
+    priority_note: "GB 未规定残值法与市场价值法的优先级"
+    params:
+      Ew: {name: 生态系统物质产品增加值, symbol: E_w, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Er: {name: 劳动者报酬, symbol: E_r, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Ea: {name: 固定资产折旧, symbol: E_a, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Ee: {name: 生产税净额, symbol: E_e, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Eb: {name: 资本正常回报, symbol: E_b, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+    calc:
+      - {id: Vp, expr: "Ew - Er - Ea - Ee - Eb", unit: 元/a, ref: A.2}
+    physical: null
+    value: Vp

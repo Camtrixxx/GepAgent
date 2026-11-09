@@ -1,0 +1,62 @@
+code: RS-9
+name: 噪声消减
+group: 调节服务
+spec_code: RS-9
+standards:
+  GB: "A.12"
+  DB11: "B.1.10, B.2.10"
+definition: >-
+  生态系统通过植物反射和吸收声波的能量，消减交通噪声的功能。实物量为噪声消减量，按道路类型以道路长度乘以道路两侧
+  平均降噪分贝（绿化带近路侧与远路侧噪声差值）求和；价值量用替代成本法（隔音墙的建设和维护成本）。
+applicable_types: [城市]
+notes:
+  - "适用生态系统：GB 表 3 只有城市，并注明为可选项（核算区为城市时核算噪声消减）；DB11 B.1.10 为森林、灌丛、草地、农田、湿地、城市六类生态系统。applicable_types 按 GB 表 3 填写。"
+  - "单位口径不同：GB 中 NA_i 单位为 dB/km、Q_NA 为 dB；DB11 中 NA_i 为 dB、Q_NA 为 dB·km。两者公式形式相同（Σ R_i × NA_i）。GB 中 km × dB/km 得 dB 在量纲上自洽，但“降噪分贝数由绿化带两侧噪声差值确定”时其本身是 dB，按 dB/km 理解需注意。"
+  - "价值量单位：GB 中 P_NA 为元/dB、C_NA 为元/(dB·a)；DB11 中 P_NA 为元/dB/km、C_NA 为元/(dB/km/a)。两部标准均按“每千米隔音墙成本 ÷ 降噪水平”折算，参数口径须与 Q_NA 单位一致。"
+  - "GB 只计具有交通绿化带且非高架道路的路段，按宽度、流量、道路等级分类，每类道路两侧设置监测样点。"
+  - "隔音墙年折旧率 D_NA 两部标准均未给出取值和数据来源。"
+methods:
+  - id: db11
+    name: 噪声消减模型（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.10 公式 B.25；B.2.10 公式 B.46"
+    default_for: [北京]
+    index_sets:
+      i: 道路类型（各类道路，i = 1，2，3，…，n）
+    params:
+      R:   {name: 第 i 类道路的长度, symbol: R_i, unit: km, category: statistic, index: i,
+            source_hint: "各级道路长度和矢量图，市交通、规划自然资源部门，年度更新（DB11 表 D.1）"}
+      NA:  {name: 第 i 类道路两侧的平均降噪分贝（绿化带近路侧和远路侧噪声差值）, symbol: NA_i, unit: dB, category: statistic, index: i,
+            source_hint: "各类道路两侧的平均降噪分贝，市生态环境部门，低频更新(5年)（DB11 表 D.2）"}
+      C_NA: {name: 隔音墙维护成本（每千米隔音墙年维护成本 ÷ 降噪水平）, symbol: C_NA, unit: "元/(dB/km/a)", category: price,
+             source_hint: "单位长度隔音墙年维护成本，市发展改革部门，低频更新(5年)（DB11 表 D.4）"}
+      P_NA: {name: 隔音墙建造成本（每千米隔音墙建设总成本 ÷ 降噪水平）, symbol: P_NA, unit: "元/dB/km", category: price,
+             source_hint: "单位长度隔音墙建造成本，市发展改革部门，低频更新(5年)（DB11 表 D.4）"}
+      D_NA: {name: 隔音墙年折旧率, symbol: D_NA, unit: "1", category: method_constant,
+             note: "DB11 未给出取值或数据来源"}
+    calc:
+      - {id: QNA, expr: "sum_i(R[i]*NA[i])", unit: dB·km, ref: B.25}
+      - {id: VNA, expr: "QNA*(C_NA + P_NA*D_NA)", unit: 元/a, ref: B.46}
+    physical: QNA
+    value: VNA
+  - id: gb
+    name: 噪声消减量法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.12.1.2 公式 A.68；A.12.2.2 公式 A.69"
+    default_for: [全国]
+    index_sets:
+      i: 道路类型（具有交通绿化带且非高架道路，按宽度、流量、道路等级分类，i = 1，2，3，…，n）
+    params:
+      R:   {name: 第 i 类道路的长度, symbol: R_i, unit: km, category: statistic, index: i,
+            source_hint: "绿化道路长度（GB 表 4）；生态环境、住房城乡建设、交通运输等部门或实测"}
+      NA:  {name: 第 i 类道路两侧的平均降噪分贝（绿化带近路侧和远路侧噪声差值）, symbol: NA_i, unit: dB/km, category: statistic, index: i,
+            source_hint: "绿化带道路内外侧噪声差值，地面监测（GB 表 B.2）"}
+      C_NA: {name: 隔音墙年维护成本, symbol: C_NA, unit: "元/(dB·a)", category: price,
+             source_hint: "单位长度隔音墙年维护成本（GB 表 B.3）；交通运输部门"}
+      P_NA: {name: 隔音墙建设成本, symbol: P_NA, unit: 元/dB, category: price,
+             source_hint: "单位长度隔音墙建造成本（GB 表 B.3）；交通运输部门"}
+      D_NA: {name: 隔音墙年折旧率, symbol: D_NA, unit: "1", category: method_constant,
+             note: "GB 未给出取值或数据来源"}
+    calc:
+      - {id: QNA, expr: "sum_i(R[i]*NA[i])", unit: dB, ref: A.68}
+      - {id: VNA, expr: "QNA*(C_NA + P_NA*D_NA)", unit: 元/a, ref: A.69}
+    physical: QNA
+    value: VNA

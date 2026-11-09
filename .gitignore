@@ -1,0 +1,22 @@
+# secrets
+.env
+
+# nanobot instance: sessions, logs, WebUI secret, usage db
+.nanobot-gep/
+
+# runtime data: evidence db and fetched source snapshots
+data/
+
+# external projects (cloned separately, see README)
+third_party/
+
+# rendered standard pages (regenerate with scripts/render_pages.py)
+gep_core/kb/pages/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# source documents (standards PDFs, requirements doc): kept locally, not in git
+*.pdf
+*.docx

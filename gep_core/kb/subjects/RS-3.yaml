@@ -1,0 +1,313 @@
+code: RS-3
+name: 固碳
+group: 调节服务
+spec_code: RS-3
+standards:
+  GB: "A.7"
+  DB11: "B.1.6, B.2.6, C.2, E.7（DB11 名称：固定二氧化碳）"
+definition: >-
+  生态系统吸收二氧化碳合成有机物质，将碳固定在植物和土壤中，降低大气中二氧化碳浓度的功能。
+  实物量为生态系统固定二氧化碳量（t CO2/a）；价值量 GB 可用替代成本法（造林成本、工业减排成本）或市场价值法（碳交易价格），
+  DB11 用市场价值法（二氧化碳市场价格）。
+applicable_types: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+notes:
+  - "两部标准实物量方法均有三种，优先级相同：优先生物量法，其次固碳速率法，最后净生态系统生产力法（NEP 法）。GB A.7.1.2 依据“数据可得性”，DB11 B.1.6.1 依据“数据精度、可得性等前提”。NEP 法内部又分两种：异养呼吸数据充分时用 NEP=NPP−RS，缺乏时用 NEP=α×NPP（GB A.7.1.5；DB11 C.2.2 只写“依据实际数据获得情况”，未排优先级）。"
+  - "单位口径：最终固碳量 Q_CO2 一律为 t CO2/a；生物量法中间量为生物量 t/hm²（乘生物量-碳转换系数得 t C）；固碳速率法、NEP 法的中间量（FCS、GSCS、WCS、CSCS、NEP、NPP、RS）均为 t C/a。三种方法都通过 M_CO2/M_C = 44/12 由 t C 换算为 t CO2，expr 中原样写 44/12。价值量单价 C_CO2 为 元/t CO2，不得与 元/t C 的碳价混用。"
+  - "面积单位：两部标准固碳公式中的面积均为公顷（hm²），不是 km²，因此不使用 shared_key area_km2；若从共享面积（km²）取值须乘 100。"
+  - "GB 生物量法、固碳速率法、NEP 法分别对应 7 类生态系统（GB 表 3 七类均为 √）；DB11 生物量法与 NEP 法只列森林、灌丛、草地、湿地、城市五类（不含农田），固碳速率法列六类（含农田）。"
+  - "GB 固碳速率法按森林及灌丛、草地、湿地、农田分别给出公式（A.36～A.50），农田按东北、华北、西北、南方四个农区给不同回归系数；DB11 固碳速率法为统一公式 B.16，农田土壤固碳速率只给华北农区系数（C.14、C.16，与 GB A.42、A.47 相同），且未规定三类农田（无措施、施肥、秸秆还田）如何合成。"
+  - "GB A.8.1.3 规定氧气提供（RS-4）所用的固碳量来源于 A.7.1.4（固碳速率法），与本科目 GB 默认方法（生物量法）不一定一致，见 RS-4 notes。"
+methods:
+  - id: db11_m1
+    name: 生物量法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.6.2 公式 B.15；B.2.6 公式 B.42"
+    default_for: [北京]
+    priority_note: "DB11 B.1.6.1：综合考虑数据精度、可得性等前提，优先选择生物量法，其次固碳速率法，最后 NEP 法"
+    index_sets:
+      i: [森林, 灌丛, 草地, 湿地, 城市]
+    params:
+      A:   {name: 第 i 类生态系统面积, symbol: A_i, unit: hm², category: area, index: i,
+            source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）",
+            note: "单位为公顷，不用 area_km2 共享键；由 km² 换算须 ×100"}
+      C_C: {name: 第 i 类生态系统生物量—碳转换系数, symbol: C_Ci, unit: "1", category: vegetation, index: i,
+            refs: [{value: 0.5, scope: 北京, source: "DB11/T 2059-2022 E.7.1 a)（森林、灌丛）"},
+                   {value: 0.45, scope: 北京, source: "DB11/T 2059-2022 E.7.1 a)（草地）"}],
+            note: "DB11 未给湿地、城市的转换系数"}
+      VBt: {name: 第 i 类生态系统第 t 年的生物量, symbol: "VB_i,t", unit: t/hm², category: vegetation, index: i,
+            source_hint: "各类生态系统本年度生物量空间分布图，市生态环境部门，年度更新（DB11 表 D.1）",
+            note: "生物量指单位面积实存生活的有机物质（干重）总量，可通过生物量因子法、遥感解译和根冠比结合等方法确定"}
+      VBt1: {name: 第 i 类生态系统第 t-1 年的生物量, symbol: "VB_i,t-1", unit: t/hm², category: vegetation, index: i,
+             source_hint: "各类生态系统上年度生物量空间分布图，市生态环境部门，年度更新（DB11 表 D.1）"}
+      beta: {name: 第 i 类生态系统土壤和植被固碳比, symbol: β_i, unit: "1", category: vegetation, index: i,
+             table: DB11_E7_1,
+             refs: [{value: 0.544, scope: 北京, source: "DB11/T 2059-2022 表 E.7（森林、灌丛）"}]}
+      CCO2: {name: 二氧化碳市场价格, symbol: C_CO2, unit: 元/t, category: price,
+             source_hint: "碳交易价格，市生态环境部门，低频更新(5年)（DB11 表 D.4）",
+             note: "B.42 单位写“元每吨（元/t）”，按 Q_CO2 口径理解为元每吨二氧化碳"}
+    calc:
+      - {id: QCO2, expr: "sum_i(44/12*A[i]*C_C[i]*(VBt[i] - VBt1[i])*(1 + beta[i]))", unit: t CO2/a, ref: B.15}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: B.42}
+    physical: QCO2
+    value: VCf
+    notes:
+      - "44/12 为 M_CO2/M_C（C 转化为 CO2 的系数），A×C_C×ΔVB 为 t C/a，乘 44/12 后为 t CO2/a。"
+  - id: db11_m2
+    name: 固碳速率法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.6.3 公式 B.16；C.2.1 公式 C.13～C.17；B.2.6 公式 B.42"
+    default_for: []
+    priority_note: "DB11 B.1.6.1：生物量法之后的第二选择"
+    index_sets:
+      i: [森林, 灌丛, 草地, 农田, 湿地, 城市]
+    params:
+      ECSR: {name: 第 i 类生态系统（除土壤部分）固碳速率, symbol: ECSR_i, unit: "t C/(hm²·a)", category: vegetation, index: i,
+             table: DB11_E7_1,
+             refs: [{value: 0.758, scope: 北京, source: "DB11/T 2059-2022 表 E.7 ECSR_F（森林、灌丛）"}],
+             source_hint: "各类生态系统固碳速率，市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+             note: "森林、灌丛由森林清查数据计算获得，也可取表 E.7；农田 ECSR 为 0（B.16 注）；湿地取表 E.8（DB11_E7_2），其单位为 g·C/(m²·a)，代入前须 ×0.01 换算为 t C/(hm²·a)；DB11 未给草地、城市的参考值"}
+      SCSR: {name: 第 i 类生态系统土壤固碳速率, symbol: SCSR_i, unit: "t C/(hm²·a)", category: vegetation, index: i,
+             table: DB11_E7_1,
+             refs: [{value: 0.448, scope: 北京, source: "DB11/T 2059-2022 表 E.7 SCSR_F（森林、灌丛）"},
+                    {value: 0.020, scope: 北京, source: "DB11/T 2059-2022 表 E.7 SCSR_G（草地）"}],
+             source_hint: "各类生态系统固碳速率，市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+             note: "湿地及城市中水体区域的 SCSR 为 0（B.16 注）",
+             derive: "农田 SCSR 按 C.2.1：无固碳措施 SCSR_B = NSC×BD×H×0.1（C.13）；施化学氮肥、复合肥 SCSR_N = 0.5286×TNF + 0.002（C.14），TNF = (NF + CF×0.3)/S_P（C.15）；秸秆全部还田 SCSR_S = 0.041×S + 0.182（C.16），S = Σ_j CY_j×SGR_j/S_P（C.17）。DB11 未规定三类农田如何合成为单一 SCSR_农田（GB A.39 按三类农田面积分别相乘后求和）。"}
+      S:    {name: 第 i 类生态系统面积, symbol: S_i, unit: hm², category: area, index: i,
+             source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）",
+             note: "单位为公顷，不用 area_km2 共享键；由 km² 换算须 ×100"}
+      NSC:  {name: 无化学肥料和有机肥料施用情况下每年农田土壤有机碳的变化, symbol: NSC, unit: "g C/(kg·a)", category: soil,
+             refs: [{value: -0.06, scope: 北京, source: "DB11/T 2059-2022 E.7.2"}],
+             source_hint: "市农业农村部门，低频更新(5年)（DB11 表 D.2）",
+             derive: "用于 C.13 推算农田 SCSR_B，不直接进入 B.16"}
+      BD:   {name: 土壤容重, symbol: BD, unit: g/cm³, category: soil,
+             source_hint: "市农业农村部门，低频更新(5年)（DB11 表 D.2）",
+             derive: "用于 C.13 推算农田 SCSR_B，不直接进入 B.16"}
+      H:    {name: 土壤厚度（农田耕作层厚度）, symbol: H, unit: cm, category: soil,
+             refs: [{value: 20, scope: 北京, source: "DB11/T 2059-2022 E.7.2"}],
+             source_hint: "市农业农村部门，低频更新(5年)（DB11 表 D.2）",
+             derive: "用于 C.13 推算农田 SCSR_B，不直接进入 B.16"}
+      NF:   {name: 化学氮肥施用量, symbol: NF, unit: t/a, category: statistic,
+             source_hint: "化学氮肥和复合氮肥施用量，按各次级行政区统计，市统计部门，年度更新（DB11 表 D.1）",
+             derive: "用于 C.15 推算 TNF"}
+      CF:   {name: 复合肥施用量, symbol: CF, unit: t/a, category: statistic,
+             source_hint: "化学氮肥和复合氮肥施用量，按各次级行政区统计，市统计部门，年度更新（DB11 表 D.1）",
+             derive: "用于 C.15 推算 TNF"}
+      SP:   {name: 耕地面积, symbol: S_P, unit: hm², category: area,
+             derive: "用于 C.15、C.17"}
+      CY:   {name: 作物 j 在当年的产量, symbol: CY_j, unit: t/a, category: statistic,
+             source_hint: "市统计、农业农村部门（DB11 表 D.1）",
+             derive: "按作物 j 分列，用于 C.17 推算秸秆还田量 S"}
+      SGR:  {name: 作物 j 的草谷比, symbol: SGR_j, unit: "1", category: method_constant, table: DB11_E7_3,
+             source_hint: "各类作物的草谷比，市农业农村部门，低频更新(5年)（DB11 表 D.2）",
+             derive: "按作物 j 分列，用于 C.17",
+             note: "DB11 表 D.2 单位写“百分比（%）”，但表 E.9 数值为比值，直接相乘，不除以 100"}
+      CCO2: {name: 二氧化碳市场价格, symbol: C_CO2, unit: 元/t, category: price,
+             source_hint: "碳交易价格，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+    calc:
+      - {id: QCO2, expr: "sum_i(44/12*(ECSR[i] + SCSR[i])*S[i])", unit: t CO2/a, ref: B.16}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: B.42}
+    physical: QCO2
+    value: VCf
+    notes:
+      - "NSC、BD、H、NF、CF、SP、CY、SGR 为推算农田 SCSR 的辅助参数，不直接进入 B.16；CY、SGR 实际按作物分列，此处未设下标以免方法变为开放下标。"
+      - "固碳速率为 t C/(hm²·a)，乘面积 hm² 得 t C/a，再乘 44/12 得 t CO2/a。"
+  - id: db11_m3
+    name: 净生态系统生产力法——NPP 减异养呼吸（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.6.4 公式 B.17；C.2.2 a) 公式 C.18；B.2.6 公式 B.42"
+    default_for: []
+    priority_note: "DB11 B.1.6.1：最后选择 NEP 法；C.2.2 依据实际数据获得情况在 C.18、C.19 中选用，未规定先后"
+    index_sets: {}
+    params:
+      NPP:  {name: 净初级生产力, symbol: NPP, unit: t C/a, category: vegetation,
+             source_hint: "陆地净初级生产力分布图，市生态环境部门，年度更新（DB11 表 D.1）",
+             note: "公式单位为 t C/a（区域总量）；DB11 表 D.1 数据单位为 t/hm²（单位面积且未注明以碳计），须按面积汇总并确认是否以碳计。不使用 shared_key npp（其单位为 t/(km²·a)）"}
+      RS:   {name: 土壤异养呼吸消耗碳量, symbol: RS, unit: t C/a, category: vegetation,
+             source_hint: "市生态环境部门，年度更新（DB11 表 D.1，数据单位 t/hm²）",
+             note: "表 D.1 为 t/hm²，须乘面积汇总为 t C/a"}
+      CCO2: {name: 二氧化碳市场价格, symbol: C_CO2, unit: 元/t, category: price,
+             source_hint: "碳交易价格，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+    calc:
+      - {id: NEP, expr: "NPP - RS", unit: t C/a, ref: C.18}
+      - {id: QCO2, expr: "44/12*NEP", unit: t CO2/a, ref: B.17}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: B.42}
+    physical: QCO2
+    value: VCf
+    notes:
+      - "B.17 适用于森林、灌丛、草地、湿地、城市五类生态系统（不含农田）。"
+  - id: db11_m4
+    name: 净生态系统生产力法——NEP/NPP 转换系数（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.6.4 公式 B.17；C.2.2 b) 公式 C.19；B.2.6 公式 B.42"
+    default_for: []
+    priority_note: "DB11 B.1.6.1：最后选择 NEP 法；C.2.2 依据实际数据获得情况在 C.18、C.19 中选用，未规定先后"
+    index_sets: {}
+    params:
+      alpha: {name: NEP 和 NPP 的转换系数, symbol: α, unit: "1", category: vegetation, table: DB11_E7_4,
+              refs: [{value: 0.3599, scope: 北京, source: "DB11/T 2059-2022 表 E.10（森林）"},
+                     {value: 0.3731, scope: 北京, source: "DB11/T 2059-2022 表 E.10（灌丛）"},
+                     {value: 0.2565, scope: 北京, source: "DB11/T 2059-2022 表 E.10（草地）"}],
+              source_hint: "市生态环境部门，低频更新(5年)，值域 [0，1]（DB11 表 D.2）",
+              note: "C.19 为标量公式，但表 E.10 按森林、灌丛、草地分别给值；标准未写明分类型求和，实际应用时须按类型分别计算 α×NPP 后汇总。DB11 未给湿地、城市的 α"}
+      NPP:   {name: 净初级生产力, symbol: NPP, unit: t C/a, category: vegetation,
+              source_hint: "陆地净初级生产力分布图，市生态环境部门，年度更新（DB11 表 D.1）",
+              note: "公式单位 t C/a；表 D.1 为 t/hm²，须汇总并确认以碳计。不使用 shared_key npp"}
+      CCO2:  {name: 二氧化碳市场价格, symbol: C_CO2, unit: 元/t, category: price,
+              source_hint: "碳交易价格，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+    calc:
+      - {id: NEP, expr: "alpha*NPP", unit: t C/a, ref: C.19}
+      - {id: QCO2, expr: "44/12*NEP", unit: t CO2/a, ref: B.17}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: B.42}
+    physical: QCO2
+    value: VCf
+  - id: gb_m1
+    name: 生物量法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.7.1.3 公式 A.34；A.7.2.2 公式 A.54"
+    default_for: [全国]
+    priority_note: "GB A.7.1.2：根据数据可得性，建议优先选择生物量法，其次固碳速率法，再次 NEP 法"
+    index_sets:
+      i: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+    params:
+      A:   {name: 第 i 类生态系统面积, symbol: A_i, unit: hm², category: area, index: i,
+            source_hint: "各类生态系统面积，遥感监测（GB 表 B.2）",
+            note: "单位为公顷，不用 area_km2 共享键；由 km² 换算须 ×100"}
+      C_C: {name: 第 i 类生态系统生物量—碳转换系数, symbol: C_Ci, unit: "1", category: vegetation, index: i,
+            refs: [{value: 0.5, scope: 全国, source: "GB/T 46869-2025 C.17（森林、灌丛）"},
+                   {value: 0.45, scope: 全国, source: "GB/T 46869-2025 C.17（草地）"}]}
+      VBt: {name: 第 i 类生态系统第 t 年的生物量, symbol: "VB_i,t", unit: t/hm², category: vegetation, index: i,
+            source_hint: "生物量（GB 表 B.2）"}
+      VBt1: {name: 第 i 类生态系统第 t-1 年的生物量, symbol: "VB_i,t-1", unit: t/hm², category: vegetation, index: i,
+             source_hint: "生物量（GB 表 B.2）"}
+      beta: {name: 第 i 类生态系统土壤和植被固碳比, symbol: β_i, unit: "1", category: vegetation, index: i,
+             table: GB_C16,
+             note: "森林取表 C.16，灌丛取表 C.17（GB_C17），均按植被分区取值；GB 未给其他类型的值。A.7.1.6 称该参数来自实测数据"}
+      CCO2: {name: 二氧化碳价格, symbol: C_CO2, unit: 元/t CO2, category: price,
+             source_hint: "造林成本、工业减排成本或碳交易价格，定价部门或参考文献（GB 表 B.3、A.7.2.3）"}
+    calc:
+      - {id: QCO2, expr: "sum_i(44/12*A[i]*C_C[i]*(VBt[i] - VBt1[i])*(1 + beta[i]))", unit: t CO2/a, ref: A.34}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: A.54}
+    physical: QCO2
+    value: VCf
+    notes:
+      - "A.34 原式写作 M_CO2/M_C × A_i × C_Ci × (VB_i,t − VB_i,t−1) × (1 + β_i)，M_CO2/M_C 取 44/12。"
+      - "GB A.7.2.1 允许三种定价：造林成本法、工业减排成本（替代成本法）与碳交易价格（市场价值法），未规定优先顺序；DB11 只用市场价格。"
+  - id: gb_m2
+    name: 固碳速率法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.7.1.4 公式 A.35～A.50；A.7.2.2 公式 A.54"
+    default_for: []
+    priority_note: "GB A.7.1.2：生物量法之后的第二选择"
+    index_sets:
+      k: [东部平原地区湖泊湿地, 蒙新高原地区湖泊湿地, 云贵高原地区湖泊湿地, 青藏高原地区湖泊湿地, 东北平原与山区湖泊湿地,
+          泥炭和苔藓泥炭沼泽, 腐泥沼泽, 内陆盐沼, 滨海滩涂湿地, 红树林沼泽]
+      j: 作物类型（各作物分列，参考表 C.20：水稻、小麦、玉米、高粱、马铃薯、油菜、向日葵、棉花、甘蔗）
+    params:
+      FVCSR: {name: 森林及灌丛植被固碳速率, symbol: FVCSR, unit: "t C/(hm²·a)", category: vegetation, table: GB_C14,
+              note: "森林取表 C.14，灌丛取表 C.15（GB_C15），按植被分区；A.36 森林与灌丛共用一组速率和合并面积 SF，表却分别给值，标准未说明如何合并（宜按森林、灌丛分别计算后相加）"}
+      FSCSR: {name: 森林及灌丛土壤固碳速率, symbol: FSCSR, unit: "t C/(hm²·a)", category: vegetation, table: GB_C14,
+              note: "森林取表 C.14，灌丛取表 C.15（GB_C15）"}
+      SF:    {name: 森林及灌丛面积, symbol: SF, unit: hm², category: area,
+              note: "单位为公顷，不用 area_km2 共享键"}
+      GVCSR: {name: 草地生态系统植被固碳速率, symbol: GVCSR, unit: "t C/(hm²·a)", category: vegetation,
+              note: "A.7.1.4 b) 正文称不考虑草地植被固碳量、只考虑土壤固碳量，但公式 A.37 仍含 GVCSR；GB 未给其参考值，按正文应取 0"}
+      GSCSR: {name: 草地生态系统土壤固碳速率, symbol: GSCSR, unit: "t C/(hm²·a)", category: vegetation, table: GB_C18,
+              refs: [{value: 0.02, scope: 全国, source: "GB/T 46869-2025 C.20 末段（全国草地，除青藏高原外）"},
+                     {value: 0.03, scope: 青藏高原, source: "GB/T 46869-2025 C.20 末段（青藏高原区域）"}]}
+      SG:    {name: 草地面积, symbol: SG, unit: hm², category: area}
+      SCSRw: {name: 第 k 类湿地生态系统的固碳速率, symbol: SCSR_i, unit: "g C/(m²·a)", category: vegetation, index: k,
+              table: GB_C19,
+              note: "单位为 g C/(m²·a)，A.38 中的 10^-2 即 g C/(m²·a)×hm² → t C/a 的换算。C.17 另给红树林、盐沼、海草床（蓝碳）固碳速率 1.39、1.51、0.83 t C/(hm²·a)，单位不同（×100 才是 g C/(m²·a)），且红树林数值与表 C.19“红树林沼泽”444.27 不一致，标准未说明取舍"}
+      SW:    {name: 第 k 类湿地生态系统面积, symbol: SW_i, unit: hm², category: area, index: k}
+      NSC:   {name: 无化学肥料和有机肥料施用情况下我国农田土壤有机碳的变化, symbol: NSC, unit: "g C/(kg·a)", category: soil,
+              refs: [{value: -0.06, scope: 全国, source: "GB/T 46869-2025 C.23"}]}
+      BD:    {name: 土壤容重, symbol: BD, unit: g/cm³, category: soil}
+      H:     {name: 土壤厚度（农田耕作层厚度）, symbol: H, unit: cm, category: soil,
+              refs: [{value: 20, scope: 全国, source: "GB/T 46869-2025 C.23"}]}
+      NF:    {name: 化学氮肥施用量, symbol: NF, unit: t/a, category: statistic}
+      CF:    {name: 复合肥施用量, symbol: CF, unit: t/a, category: statistic}
+      SP:    {name: 耕地面积, symbol: S_P, unit: hm², category: area}
+      aN:    {name: 施用化学氮肥、复合肥土壤固碳速率回归式斜率, symbol: "—", unit: "t C/t N", category: method_constant,
+              refs: [{value: 1.7385, scope: 东北农区, source: "GB/T 46869-2025 公式 A.41"},
+                     {value: 0.5286, scope: 华北, source: "GB/T 46869-2025 公式 A.42（华北农区）"},
+                     {value: 0.6352, scope: 西北农区, source: "GB/T 46869-2025 公式 A.43"},
+                     {value: 1.5339, scope: 南方农区, source: "GB/T 46869-2025 公式 A.44"}],
+              note: "标准未单列此符号，是 A.41～A.44 中按农区区分的系数；本库拆为 aN、bN 两个参数以统一写成 SCSR_N = aN×TNF + bN"}
+      bN:    {name: 施用化学氮肥、复合肥土壤固碳速率回归式截距, symbol: "—", unit: "t C/(hm²·a)", category: method_constant,
+              refs: [{value: -0.104, scope: 东北农区, source: "GB/T 46869-2025 公式 A.41"},
+                     {value: 0.002, scope: 华北, source: "GB/T 46869-2025 公式 A.42（华北农区）"},
+                     {value: -0.001, scope: 西北农区, source: "GB/T 46869-2025 公式 A.43"},
+                     {value: -0.267, scope: 南方农区, source: "GB/T 46869-2025 公式 A.44"}]}
+      CY:    {name: 作物 j 在当年的产量, symbol: CY_j, unit: t/a, category: statistic, index: j,
+              source_hint: "作物产量，统计数据（GB A.7.1.6）"}
+      SGR:   {name: 作物 j 的草谷比, symbol: SGR_j, unit: "1", category: method_constant, index: j, table: GB_C20}
+      aS:    {name: 秸秆还田土壤固碳速率回归式斜率, symbol: "—", unit: "t C/t", category: method_constant,
+              refs: [{value: 0.040, scope: 东北农区, source: "GB/T 46869-2025 公式 A.46"},
+                     {value: 0.041, scope: 华北, source: "GB/T 46869-2025 公式 A.47（华北农区）"},
+                     {value: 0.017, scope: 西北农区, source: "GB/T 46869-2025 公式 A.48"},
+                     {value: 0.043, scope: 南方农区, source: "GB/T 46869-2025 公式 A.49"}],
+              note: "标准未单列此符号，是 A.46～A.49 中按农区区分的系数"}
+      bS:    {name: 秸秆还田土壤固碳速率回归式截距, symbol: "—", unit: "t C/(hm²·a)", category: method_constant,
+              refs: [{value: 0.340, scope: 东北农区, source: "GB/T 46869-2025 公式 A.46"},
+                     {value: 0.182, scope: 华北, source: "GB/T 46869-2025 公式 A.47（华北农区）"},
+                     {value: 0.031, scope: 西北农区, source: "GB/T 46869-2025 公式 A.48"},
+                     {value: 0.375, scope: 南方农区, source: "GB/T 46869-2025 公式 A.49"}]}
+      SC:    {name: 无固碳措施的农田面积, symbol: SC, unit: hm², category: area}
+      SCN:   {name: 施用化学氮肥和复合肥的农田面积, symbol: SC_N, unit: hm², category: area}
+      SCS:   {name: 秸秆全部还田的农田面积, symbol: SC_S, unit: hm², category: area}
+      CCO2:  {name: 二氧化碳价格, symbol: C_CO2, unit: 元/t CO2, category: price,
+              source_hint: "造林成本、工业减排成本或碳交易价格，定价部门或参考文献（GB 表 B.3、A.7.2.3）"}
+    calc:
+      - {id: BSS, expr: "NSC*BD*H*0.1", unit: "t C/(hm²·a)", ref: A.40}
+      - {id: TNF, expr: "(NF + CF*0.3)/SP", unit: "t N/(hm²·a)", ref: A.45}
+      - {id: SCSRN, expr: "aN*TNF + bN", unit: "t C/(hm²·a)", ref: "A.41～A.44"}
+      - {id: Sst, expr: "sum_j(CY[j]*SGR[j]/SP)", unit: "t/(hm²·a)", ref: A.50}
+      - {id: SCSRS, expr: "aS*Sst + bS", unit: "t C/(hm²·a)", ref: "A.46～A.49"}
+      - {id: FCS, expr: "(FVCSR + FSCSR)*SF", unit: t C/a, ref: A.36}
+      - {id: GSCS, expr: "(GVCSR + GSCSR)*SG", unit: t C/a, ref: A.37}
+      - {id: WCS, expr: "sum_k(SCSRw[k]*SW[k]*10**(-2))", unit: t C/a, ref: A.38}
+      - {id: CSCS, expr: "BSS*SC + SCSRN*SCN + SCSRS*SCS", unit: t C/a, ref: A.39}
+      - {id: QCO2, expr: "44/12*(FCS + GSCS + WCS + CSCS)", unit: t CO2/a, ref: A.35}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: A.54}
+    physical: QCO2
+    value: VCf
+    notes:
+      - "FCS、GSCS、WCS、CSCS 均为 t C/a；A.35 乘 M_CO2/M_C = 44/12 换算为 t CO2/a。"
+      - "A.38 原式下标为 i，本库改用 k 以免与其他方法的生态系统类型下标混淆；k 的成员取自表 C.19。"
+      - "A.41～A.44、A.46～A.49 按东北、华北、西北、南方农区给出不同系数，标准未界定各农区包括哪些省份。"
+      - "A.45 中复合肥折纯氮系数 0.3、A.40 中 0.1 为单位换算系数，均按原文写入 expr。"
+      - "作物下标 j 为开放集合，本方法在逐作物填报前不可直接计算。"
+  - id: gb_m3
+    name: 净生态系统生产力法——方法 1，NPP 减异养呼吸（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.7.1.5 公式 A.51、A.52；A.7.2.2 公式 A.54"
+    default_for: []
+    priority_note: "GB A.7.1.2：第三选择。A.7.1.5：异养呼吸数据充分时，净生态系统生产力优先采用方法 1"
+    index_sets: {}
+    params:
+      NPP:  {name: 净初级生产力, symbol: NPP, unit: t C/a, category: vegetation,
+             source_hint: "陆域生态系统净初级生产力，遥感监测（GB 表 B.2）",
+             note: "单位为 t C/a（区域总量），与 shared_key npp（t/(km²·a)）不同，不共用"}
+      RS:   {name: 土壤异养呼吸消耗碳量, symbol: RS, unit: t C/a, category: vegetation}
+      CCO2: {name: 二氧化碳价格, symbol: C_CO2, unit: 元/t CO2, category: price,
+             source_hint: "造林成本、工业减排成本或碳交易价格，定价部门或参考文献（GB 表 B.3、A.7.2.3）"}
+    calc:
+      - {id: NEP, expr: "NPP - RS", unit: t C/a, ref: A.52}
+      - {id: QCO2, expr: "44/12*NEP", unit: t CO2/a, ref: A.51}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: A.54}
+    physical: QCO2
+    value: VCf
+  - id: gb_m4
+    name: 净生态系统生产力法——方法 2，NEP/NPP 转换系数（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.7.1.5 公式 A.51、A.53；A.7.2.2 公式 A.54"
+    default_for: []
+    priority_note: "GB A.7.1.2：第三选择。A.7.1.5：缺乏异养呼吸数据条件下，可采用方法 2"
+    index_sets: {}
+    params:
+      alpha: {name: NEP 和 NPP 的转换系数, symbol: α, unit: "1", category: vegetation, table: GB_C21,
+              note: "A.53 为标量公式，表 C.21 按植被分区和森林、灌丛、草地分别给值；标准未写明分类型求和，实际应用时须按类型分别计算 α×NPP 后汇总。GB 未给湿地、荒漠、农田、城市的 α"}
+      NPP:   {name: 净初级生产力, symbol: NPP, unit: t C/a, category: vegetation,
+              source_hint: "陆域生态系统净初级生产力，遥感监测（GB 表 B.2）",
+              note: "单位为 t C/a，不使用 shared_key npp"}
+      CCO2:  {name: 二氧化碳价格, symbol: C_CO2, unit: 元/t CO2, category: price,
+              source_hint: "造林成本、工业减排成本或碳交易价格，定价部门或参考文献（GB 表 B.3、A.7.2.3）"}
+    calc:
+      - {id: NEP, expr: "alpha*NPP", unit: t C/a, ref: A.53}
+      - {id: QCO2, expr: "44/12*NEP", unit: t CO2/a, ref: A.51}
+      - {id: VCf, expr: "QCO2*CCO2", unit: 元/a, ref: A.54}
+    physical: QCO2
+    value: VCf

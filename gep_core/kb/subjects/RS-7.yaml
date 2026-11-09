@@ -1,0 +1,127 @@
+code: RS-7
+name: 空气净化
+group: 调节服务
+spec_code: RS-7
+standards:
+  GB: "A.9"
+  DB11: "B.1.7, B.2.7"
+definition: >-
+  生态系统吸收、阻滤大气中的污染物（如二氧化硫、氮氧化物、粉尘等），降低空气污染浓度，改善空气环境的功能。
+  实物量依据污染物浓度是否超过环境空气功能区质量标准，选用污染物排放量（污染物平衡模型）或生态系统空气净化能力
+  （污染物净化模型）作为评价指标；价值量用替代成本法（大气污染物工业治理成本）。
+applicable_types: [森林, 灌丛, 草地, 湿地, 农田, 城市]
+notes:
+  - "方法选择条件（两部标准一致）：污染物浓度未超过环境空气功能区质量标准时，实物量取污染物排放量（GB 方法 1 / DB11 污染物平衡模型 B.19）；超过时，取生态系统净化能力 × 面积（GB 方法 2 / DB11 污染物净化模型 B.18）。比较方法：将核算区域大气污染物监测点位的算术平均值与所在功能区的浓度限值比较（GB C.10、DB11 表E.4 注）。一类区（自然保护区、风景名胜区等）用一级限值，二类区（居住区、商业交通居民混合区、文化区、工业区、农村地区）用二级限值。"
+  - "GB 与 DB11 的方法编号相反：GB 方法 1 是排放量法、方法 2 是净化能力法；本库 DB11 方法按条文顺序，db11_m1 为污染物净化模型（B.1.7.2），db11_m2 为污染物平衡模型（B.1.7.3）。"
+  - "GB A.9.1.2 条件句前半写“污染物浓度”，a)/b) 两项却写“污染物排放量未超过/超过环境空气功能区质量标准”，排放量（t/a）不能与浓度限值（μg/m³）比较，应按浓度理解。GB 正文引用“表 D.9”，GB 中浓度限值实际在表 C.9。"
+  - "标准未说明多种污染物中部分超标、部分未超标时如何处理（逐污染物选方法还是整体选方法）。"
+  - "污染物集合：DB11 表 2 和附录 D 明确为 SO2、NOx、粉尘；GB A.9.1.1 写 SO2、NOx、颗粒物，A.9.2.2 写二氧化硫、氮氧化物、烟粉尘，表 C.11 列 SO2、NOx、粉尘净化量，并要求“宜按照核算区域空气主要污染物”确定指标。本库统一取 [SO2, NOx, 粉尘]。浓度限值表（C.9/E.4）列的是 SO2、NO2、PM10、PM2.5，与核算污染物不一一对应。"
+  - "适用生态系统：GB 表 3 为森林、灌丛、草地、湿地、农田、城市（荒漠不计）；DB11 B.1.7.1 为森林、灌丛、草地、湿地、城市，不含农田，尽管 DB11 表E.3 列有耕地、园地的数值。"
+  - "净化能力法的生态系统下标 j 取表 C.11 / 表E.3 的三级类型，面积须按三级类型分列；meta.yaml 的 area_km2 按一级生态系统类型分列，故未使用共享键。“水库/坑塘”“运河/水渠”在下标中写作“水库坑塘”“运河水渠”。"
+methods:
+  - id: db11_m1
+    name: 污染物净化模型（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.7.2 公式 B.18；B.2.7 公式 B.43"
+    default_for: [北京]
+    priority_note: "污染物浓度超过环境空气功能区质量标准时采用；未超过时采用污染物平衡模型（db11_m2）"
+    index_sets:
+      i: [SO2, NOx, 粉尘]
+      j: [常绿阔叶林, 落叶阔叶林, 常绿针叶林, 落叶针叶林, 针阔混交林, 稀疏林, 常绿阔叶灌木林, 落叶阔叶灌木林, 常绿针叶灌木林, 稀疏灌木林, 草甸, 草原, 草丛, 稀疏草地, 森林沼泽, 灌丛沼泽, 草本沼泽, 湖泊, 水库坑塘, 河流, 运河水渠, 乔木绿地, 灌木绿地, 草本绿地]
+    params:
+      AP: {name: 第 j 类生态系统对第 i 种大气污染物的单位面积净化量, symbol: AP_ij, unit: "t/(km²·a)", category: vegetation, index: [i, j],
+           table: DB11_E5_1, source_hint: "各类生态系统空气净化能力（对SO2/NOx/粉尘净化能力），市生态环境部门，低频更新(5年)（DB11 表 D.2）"}
+      A:  {name: 第 j 类生态系统面积, symbol: A_j, unit: km², category: area, index: j,
+           source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）",
+           note: "按表E.3 三级生态系统类型分列，不能用 area_km2 共享键"}
+      c:  {name: 第 i 类大气污染物的治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类大气污染物的治理成本，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+      C_lim: {name: 环境空气污染物浓度限值, symbol: "—", unit: "μg/m³", category: policy, table: DB11_E5_2,
+              source_hint: "环境空气功能区质量标准，市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+              derive: "仅用于判定选用净化模型或平衡模型，不进入 B.18、B.43"}
+      C_obs: {name: 大气污染物监测点位浓度算术平均值, symbol: "—", unit: "μg/m³", category: statistic,
+              source_hint: "空气质量监测均值数据表，市生态环境部门，年度更新（DB11 表 D.1）",
+              derive: "与 C_lim 比较以判定方法，不进入 B.18、B.43"}
+    calc:
+      - {id: Qap, expr: "sum_i(sum_j(AP[i,j]*A[j]))", unit: t/a, ref: B.18}
+      - {id: Vap, expr: "sum_i(sum_j(AP[i,j]*A[j])*c[i])", unit: 元/a, ref: B.43}
+    physical: Qap
+    value: Vap
+  - id: db11_m2
+    name: 污染物平衡模型（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.7.3 公式 B.19；B.2.7 公式 B.43"
+    default_for: []
+    priority_note: "污染物浓度未超过环境空气功能区质量标准时采用"
+    index_sets:
+      i: [SO2, NOx, 粉尘]
+    params:
+      AQ: {name: 第 i 类大气污染物排放量, symbol: AQ_i, unit: t/a, category: statistic, index: i,
+           source_hint: "各类大气污染物排放量（SO2/NOx/粉尘排放量），市生态环境部门，年度更新（DB11 表 D.1）"}
+      c:  {name: 第 i 类大气污染物的治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类大气污染物的治理成本，市生态环境部门，低频更新(5年)（DB11 表 D.4）"}
+      C_lim: {name: 环境空气污染物浓度限值, symbol: "—", unit: "μg/m³", category: policy, table: DB11_E5_2,
+              source_hint: "环境空气功能区质量标准，市生态环境部门，低频更新(5年)（DB11 表 D.2）",
+              derive: "仅用于判定选用净化模型或平衡模型，不进入 B.19、B.43"}
+      C_obs: {name: 大气污染物监测点位浓度算术平均值, symbol: "—", unit: "μg/m³", category: statistic,
+              source_hint: "空气质量监测均值数据表，市生态环境部门，年度更新（DB11 表 D.1）",
+              derive: "与 C_lim 比较以判定方法，不进入 B.19、B.43"}
+    calc:
+      - {id: Qap, expr: "sum_i(AQ[i])", unit: t/a, ref: B.19}
+      - {id: Vap, expr: "sum_i(AQ[i]*c[i])", unit: 元/a, ref: B.43}
+    physical: Qap
+    value: Vap
+    notes:
+      - "B.19 中 Q_ap 名为“大气污染物排放总量”，即以排放量作为净化量。"
+  - id: gb_m2
+    name: 空气净化能力法（GB/T 46869-2025 方法 2）
+    standard: "GB/T 46869-2025 A.9.1.2 b) 公式 A.58；A.9.2.2 公式 A.59"
+    default_for: [全国]
+    priority_note: "污染物浓度超过环境空气功能区质量标准时采用方法 2；未超过时采用方法 1（gb_m1）"
+    index_sets:
+      i: [SO2, NOx, 粉尘]
+      j: [常绿阔叶林, 落叶阔叶林, 常绿针叶林, 落叶针叶林, 针阔混交林, 稀疏林, 常绿阔叶灌木林, 落叶阔叶灌木林, 常绿针叶灌木林, 稀疏灌木林, 草甸, 草原, 草丛, 稀疏草地, 森林沼泽, 灌丛沼泽, 草本沼泽, 湖泊, 水库坑塘, 河流, 运河水渠, 水田, 旱地, 乔木园地, 灌木园地, 乔木绿地, 灌木绿地, 草本绿地]
+    params:
+      Q:  {name: 第 j 类生态系统对第 i 类大气污染物的单位面积净化量, symbol: Q_ij, unit: "t/(km²·a)", category: vegetation, index: [i, j],
+           table: GB_C11, source_hint: "各类生态系统对各类大气污染物的净化能力，地面监测（GB 表 B.2）；实测数据或参考文献"}
+      A:  {name: 第 j 类生态系统面积, symbol: A_j, unit: km², category: area, index: j,
+           source_hint: "各类生态系统面积，遥感监测（GB 表 B.2）；自然资源部门或林草部门",
+           note: "按表 C.11 三级生态系统类型分列，不能用 area_km2 共享键"}
+      c:  {name: 第 i 类大气污染物的单位治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类大气污染物的治理成本（GB 表 B.3）；定价部门征收标准"}
+      C_lim: {name: 环境空气污染物浓度限值, symbol: "—", unit: "μg/m³", category: policy, table: GB_C9,
+              derive: "仅用于判定选用方法 1 或方法 2，不进入 A.58、A.59"}
+      C_lim_annual: {name: 环境空气污染物项目年均浓度限值, symbol: "—", unit: "μg/m³", category: policy, table: GB_C10,
+                     derive: "GB 正文未说明表 C.10 的用途；不进入 A.58、A.59"}
+      C_obs: {name: 大气污染物监测点位浓度算术平均值, symbol: "—", unit: "μg/m³", category: statistic,
+              derive: "与 C_lim 比较以判定方法，不进入 A.58、A.59"}
+    calc:
+      - {id: Qap, expr: "sum_i(sum_j(Q[i,j]*A[j]))", unit: t/a, ref: A.58}
+      - {id: Vap, expr: "sum_i(sum_j(Q[i,j]*A[j])*c[i])", unit: 元/a, ref: A.59}
+    physical: Qap
+    value: Vap
+    notes:
+      - "A.59 中 Q_i 为第 i 种污染物的净化量，即 A.58 内层对 j 求和的结果。"
+  - id: gb_m1
+    name: 污染物排放量法（GB/T 46869-2025 方法 1）
+    standard: "GB/T 46869-2025 A.9.1.2 a) 公式 A.57；A.9.2.2 公式 A.59"
+    default_for: []
+    priority_note: "污染物浓度未超过环境空气功能区质量标准时采用方法 1"
+    index_sets:
+      i: [SO2, NOx, 粉尘]
+    params:
+      Qe: {name: 第 i 类大气污染物排放量, symbol: Q_i, unit: t/a, category: statistic, index: i,
+           source_hint: "各类污染物排放量，统计数据（GB 表 B.2）；生态环境部门"}
+      c:  {name: 第 i 类大气污染物的单位治理成本, symbol: c_i, unit: 元/t, category: price, index: i,
+           source_hint: "各类大气污染物的治理成本（GB 表 B.3）；定价部门征收标准"}
+      C_lim: {name: 环境空气污染物浓度限值, symbol: "—", unit: "μg/m³", category: policy, table: GB_C9,
+              derive: "仅用于判定选用方法 1 或方法 2，不进入 A.57、A.59"}
+      C_lim_annual: {name: 环境空气污染物项目年均浓度限值, symbol: "—", unit: "μg/m³", category: policy, table: GB_C10,
+                     derive: "GB 正文未说明表 C.10 的用途；不进入 A.57、A.59"}
+      C_obs: {name: 大气污染物监测点位浓度算术平均值, symbol: "—", unit: "μg/m³", category: statistic,
+              derive: "与 C_lim 比较以判定方法，不进入 A.57、A.59"}
+    calc:
+      - {id: Qap, expr: "sum_i(Qe[i])", unit: t/a, ref: A.57}
+      - {id: Vap, expr: "sum_i(Qe[i]*c[i])", unit: 元/a, ref: A.59}
+    physical: Qap
+    value: Vap
+    notes:
+      - "标准符号为 Q_i；本库参数名写作 Qe，避免与方法 2 的 Q_ij 混淆。"

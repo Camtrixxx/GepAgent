@@ -1,0 +1,359 @@
+code: RS-11
+name: 防风固沙
+group: 调节服务
+spec_code: null
+standards:
+  GB: "A.4"
+  DB11: "B.1.11, B.2.11, C.4"
+definition: >-
+  生态系统通过增加土壤抗风能力，降低风力侵蚀和风沙危害的功能。实物量为防风固沙量，即通过生态系统减少的风蚀量
+  （潜在风蚀量与实际风蚀量的差值），用修正风蚀方程（RWEQ）计算；价值量按防风固沙量和土壤沙化覆沙厚度折算减少的沙化土地面积，
+  用替代成本法（单位面积沙化土地治理费用或单位植被恢复成本）核算。
+applicable_types: [森林, 灌丛, 草地, 荒漠, 农田]
+notes:
+  - "需求说明书未列防风固沙，本库另设 RS-11（见 meta.yaml spec_mapping_notes）。"
+  - "适用类型：GB 表 3 中防风固沙适用森林、灌丛、草地、荒漠、农田，湿地、城市为“—”；DB11 B.1.11 写明核算森林、灌丛、草地、农田、湿地、城市六类。applicable_types 按 GB 表 3 填写。"
+  - "GB 与 DB11 的实物量公式结构不同。GB A.11 是一个直接对单元求和的经验式：Qsf = Σ[0.1699×(WF×EF×SCF×K')^1.3711×(1−C^1.3711)×A]。DB11 B.26～B.32 按 RWEQ 分别算潜在风蚀量 S_L 与实际风蚀量 S_P，需要最大风蚀距离 z。两者数值不能互换。"
+  - "GB A.11 中 A 的单位是 km²，WF 单位 kg/m，标准未给出把结果折算为 t/a 的系数（DB11 B.26 有 ×10^(−3)）。GB 公式按原文转写，单位一致性须业务方确认（GB p26）。"
+  - "GB A.12 Vsf 的单位在 GB 原文写作“元每吨（元/t）”，按公式 Qsf(t/a)/(ρ(t/m³)×h(m))×c(元/m²) 应为 元/a；DB11 B.47 写作元/a。本库按 元/a 处理。"
+  - "C（植被覆盖因子）含义两部标准不同：DB11 C.34 为 C = e^(a_i×SC)，SC 为植被覆盖度，a_i 为不同植被类型的系数，标准未给 a_i 取值（DB11 p30）；GB 未给 C 的推算方法。"
+  - "DB11 C.4.1 中 WF 定义为“12 个月 WF 总和得到多年年均 WF”，各月 WF 按 C.25～C.29 计算后求和。"
+
+methods:
+  - id: db11
+    name: 修正风蚀方程 RWEQ + 替代成本法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.11 公式 B.26～B.32；B.2.11 公式 B.47；C.4 公式 C.25～C.34"
+    default_for: [北京]
+    index_sets:
+      i: 核算单元（栅格或图斑），i=1，2，…，n
+    params:
+      A:
+        name: 核算单元 i 的面积
+        symbol: A_i
+        unit: km²
+        category: area
+        index: i
+        source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1 通用数据）"
+        note: "下标为核算单元，不用共享键 area_km2"
+      z:
+        name: 最大风蚀距离
+        symbol: z
+        unit: m
+        category: erosion_factor
+        note: "标准未给取值"
+      WF:
+        name: 核算单元 i 的气候因子
+        symbol: WF_i
+        unit: kg/m
+        category: erosion_factor
+        index: i
+        source_hint: "站点逐日降雨、逐月温度、逐月风速，逐月土壤湿度、雪盖因子，市气象部门，年度更新（DB11 表 D.1）"
+        derive: >-
+          C.25：WF = Wf×(ρ/g)×SW×SD，12 个月 WF 求和得多年年均 WF。
+          C.26：Wf = u2×(u2 − u1)²×N_d。C.27：SW = [ET_p − (R + I)×(R_d/N_d)]/ET_p。
+          C.28：ET_p = 0.0162×(SR/58.5)×(DT + 17.8)。C.29：ρ = 348×[(1.013 − 0.1183×EL + 0.0048×EL²)/T]
+      Wf:
+        name: 各月多年平均风力因子
+        symbol: Wf
+        unit: "(m/s)³"
+        category: hydromet
+        derive: "Wf = u2×(u2 − u1)²×N_d（C.26）"
+      u1:
+        name: 起沙风速
+        symbol: u_1
+        unit: m/s
+        category: hydromet
+        note: "标准未给取值"
+      u2:
+        name: 气象站各月监测风速
+        symbol: u_2
+        unit: m/s
+        category: hydromet
+        source_hint: "站点逐月风速数据，市气象部门，年度更新（DB11 表 D.1）"
+      N_d:
+        name: 各月风速大于 5 m/s 的平均天数
+        symbol: N_d
+        unit: d
+        category: hydromet
+      rho_air:
+        name: 空气密度
+        symbol: ρ
+        unit: kg/m³
+        category: hydromet
+        derive: "ρ = 348×[(1.013 − 0.1183×EL + 0.0048×EL²)/T]（C.29）"
+      g:
+        name: 重力加速度
+        symbol: g
+        unit: m/s²
+        category: method_constant
+      EL:
+        name: 海拔高度
+        symbol: EL
+        unit: km
+        category: erosion_factor
+        source_hint: "数字高程数据，市规划自然资源部门，低频更新（5 年）（DB11 表 D.2）"
+      T_abs:
+        name: 绝对温度
+        symbol: T
+        unit: K
+        category: hydromet
+        derive: "各月平均气温 t（℃）+ 273.15"
+      SW:
+        name: 各月多年平均土壤湿度因子
+        symbol: SW
+        unit: "1"
+        category: hydromet
+        source_hint: "逐月土壤湿度空间分布图，市气象部门，年度更新（DB11 表 D.1）"
+        derive: "SW = [ET_p − (R + I)×(R_d/N_d)]/ET_p（C.27）"
+      ET_p:
+        name: 各月平均潜在蒸发量
+        symbol: ET_p
+        unit: mm
+        category: hydromet
+        derive: "ET_p = 0.0162×(SR/58.5)×(DT + 17.8)（C.28）"
+      R_mon:
+        name: 各月平均降雨量
+        symbol: R
+        unit: mm
+        category: hydromet
+        source_hint: "站点逐日降雨数据，市气象部门，年度更新（DB11 表 D.1）"
+      I_irr:
+        name: 灌溉量
+        symbol: I
+        unit: mm
+        category: hydromet
+      R_d:
+        name: 各月平均降雨天数
+        symbol: R_d
+        unit: d
+        category: hydromet
+        note: "C.27 写作 (R_i/N_i)；变量表中为 R_d（各月平均降雨天数）、N_d（各月总天数）。N_d 与 C.26 的“各月风速大于 5 m/s 的平均天数”同符号不同义（DB11 p28-29）"
+      N_month:
+        name: 各月总天数
+        symbol: N_d
+        unit: d
+        category: method_constant
+      SR:
+        name: 各月平均太阳总辐射
+        symbol: SR
+        unit: cal/cm²
+        category: hydromet
+      DT:
+        name: 各月平均温度
+        symbol: DT
+        unit: ℃
+        category: hydromet
+        source_hint: "站点逐月温度数据，市气象部门，年度更新（DB11 表 D.1）"
+      SD:
+        name: 雪盖因子
+        symbol: SD
+        unit: "1"
+        category: hydromet
+        source_hint: "逐月雪盖因子空间分布图，值域 [0,1]，市气象部门，年度更新（DB11 表 D.1）"
+      EF:
+        name: 核算单元 i 的土壤侵蚀因子
+        symbol: EF_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "土壤黏粒、砂粒、粉粒、有机质含量空间分布图，低频更新（5 年）（DB11 表 D.2）"
+        derive: "EF = [29.09 + 0.31×sa + 0.17×si + 0.33×(sa/cl) − 2.59×OM − 0.95×CaCO3]/100（C.30）"
+      sa:
+        name: 土壤粗砂含量（0.2～2 mm）
+        symbol: sa
+        unit: "%"
+        category: soil
+      si:
+        name: 土壤粉砂含量
+        symbol: si
+        unit: "%"
+        category: soil
+      cl:
+        name: 土壤黏粒含量
+        symbol: cl
+        unit: "%"
+        category: soil
+      OM:
+        name: 土壤有机质含量
+        symbol: OM
+        unit: "%"
+        category: soil
+      CaCO3:
+        name: 碳酸钙含量
+        symbol: CaCO3
+        unit: "%"
+        category: soil
+        note: "C.30 说明“可不予考虑”"
+      SCF:
+        name: 核算单元 i 的土壤结皮因子
+        symbol: SCF_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        derive: "SCF = 1/[1 + 0.0066×(cl)² + 0.021×(OM)²]（C.31）"
+      Kp:
+        name: 核算单元 i 的地表糙度因子
+        symbol: K'_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "数字高程数据，市规划自然资源部门，低频更新（5 年）（DB11 表 D.2）"
+        derive: "K' = e^(1.86×K_r − 2.41×K_r^0.934 − 0.127×C_rr)（C.32）；K_r = 0.2×(ΔH)²/L（C.33）"
+      K_r:
+        name: 土垄糙度
+        symbol: K_r
+        unit: cm
+        category: erosion_factor
+        derive: "K_r = 0.2×(ΔH)²/L（C.33）"
+      C_rr:
+        name: 随机糙度因子
+        symbol: C_rr
+        unit: cm
+        category: erosion_factor
+        note: "标准未给取值"
+      dH:
+        name: 距离 L 范围内的海拔高程差
+        symbol: ΔH
+        unit: m
+        category: erosion_factor
+        note: "DB11 未写单位"
+      L_relief:
+        name: 地势起伏参数
+        symbol: L
+        unit: "1"
+        category: erosion_factor
+        table: DB11_C4
+        derive: "按 16 km² 内地势起伏度查 DB11 表 C.4（取 5、10 或 50）"
+      C:
+        name: 核算单元 i 的防风固沙植被覆盖因子
+        symbol: C_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        derive: "C = e^(a_i×SC)（C.34）"
+      SC:
+        name: 植被覆盖度
+        symbol: SC
+        unit: "%"
+        category: vegetation
+        source_hint: "植被覆盖度 GIS 图层，值域 [0,100]，市生态环境部门，年度更新（DB11 表 D.1）"
+        note: "C.34 未说明 SC 按百分数还是小数代入"
+      a_veg:
+        name: 不同植被类型的系数
+        symbol: a_i
+        unit: "1"
+        category: method_constant
+        note: "DB11 C.4.5 未给取值（DB11 p30）"
+      rho:
+        name: 土壤容重
+        symbol: ρ
+        unit: t/m³
+        category: soil
+        table: GB_C2
+        refs:
+          - {value: 1.3163, scope: 华北, source: "GB/T 46869-2025 表 C.2 暖温带北部落叶栎林带（华北）", table: GB_C2}
+        note: "DB11 E.3 的 1.3163 t/m³ 是写在减少泥沙淤积下的；防风固沙未单列土壤容重参考值"
+      h:
+        name: 土壤沙化覆沙厚度
+        symbol: h
+        unit: m
+        category: soil
+      c:
+        name: 单位治沙工程的成本或单位植被恢复成本
+        symbol: c
+        unit: 元/m²
+        category: price
+        source_hint: "单位治沙工程成本、单位植被恢复成本，市规划自然资源、园林绿化部门，低频更新（5 年）（DB11 表 D.4）"
+    calc:
+      - {id: Qsf, expr: "sum_i((2*z/(150.71*(WF[i]*EF[i]*SCF[i]*Kp[i])**(-0.3711))**2*(109.8*WF[i]*EF[i]*SCF[i]*Kp[i])*exp(-(z/(150.71*(WF[i]*EF[i]*SCF[i]*Kp[i])**(-0.3711)))**2) - 2*z/((150.71*(WF[i]*EF[i]*SCF[i]*Kp[i])**(-0.3711))*C[i]**(-0.3711))**2*((109.8*WF[i]*EF[i]*SCF[i]*Kp[i])*C[i])*exp(-(z/((150.71*(WF[i]*EF[i]*SCF[i]*Kp[i])**(-0.3711))*C[i]**(-0.3711)))**2))*A[i]*10**(-3))", unit: t/a, ref: "B.26～B.32（Q_L、Q_Lmax、Q_P、Q_Pmax 代入）"}
+      - {id: Vsf, expr: "Qsf/(rho*h)*c", unit: 元/a, ref: B.47}
+    physical: Qsf
+    value: Vsf
+    notes:
+      - "Q_L/Q_P 在 DB11 变量表中分别称“潜在/实际风沙转移量（kg/m）”，但它们在 B.27、B.28 中作 z/Q 的分母，是 RWEQ 中的关键地块长度，量纲上应为 m。calc 单位按 m 写，标准原文单位为 kg/m（DB11 p18）。"
+      - "B.29～B.32 的 Q_Li = 150.71×(WF×EF×SCF×K')^(−0.3711)、Q_Lmaxi = 109.8×WF×EF×SCF×K'、Q_Pi = Q_Li×C_i^(−0.3711)、Q_Pmaxi = Q_Lmaxi×C_i 逐单元计算；calc 的下标只能在 sum_i 内绑定，因此全部代入 Qsf 一式。S_Li = 2z/Q_Li²×Q_Lmaxi×e^(−(z/Q_Li)²)（B.27），S_Pi 同式（B.28）。"
+      - "单位疑点：S_L、S_P 为 kg/m²，A 为 km²。kg/m² × km² = 10^6 kg = 10^3 t，配平应乘 10^3；B.26 原文乘 10^(−3)，两者相差 10^6。本库按原文转写，须业务方确认（DB11 p18）。"
+
+  - id: gb
+    name: 防风固沙经验式 + 替代成本法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.4.1.2 公式 A.11；A.4.2.2 公式 A.12；表 C.2"
+    default_for: [全国]
+    index_sets:
+      i: 核算单元，i=1，2，…，n
+    params:
+      WF:
+        name: 核算单元 i 的气候侵蚀因子
+        symbol: WF_i
+        unit: kg/m
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 防风固沙：气候侵蚀因子（地面监测）"
+        derive: "GB 只写“来自实测数据或参考文献”；可参照 DB11 C.25～C.29"
+      EF:
+        name: 核算单元 i 的土壤侵蚀因子
+        symbol: EF_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 防风固沙：土壤侵蚀因子"
+        derive: "可参照 DB11 C.30：EF = [29.09 + 0.31×sa + 0.17×si + 0.33×(sa/cl) − 2.59×OM − 0.95×CaCO3]/100"
+      SCF:
+        name: 核算单元 i 的土壤结皮因子
+        symbol: SCF_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 防风固沙：土壤结皮因子"
+        derive: "可参照 DB11 C.31：SCF = 1/[1 + 0.0066×(cl)² + 0.021×(OM)²]"
+      Kp:
+        name: 核算单元 i 的地表糙度因子
+        symbol: K'_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 防风固沙：地表糙度因子"
+        derive: "可参照 DB11 C.32、C.33：K' = e^(1.86×K_r − 2.41×K_r^0.934 − 0.127×C_rr)，K_r = 0.2×(ΔH)²/L"
+      C:
+        name: 核算单元 i 的植被覆盖因子
+        symbol: C_i
+        unit: "1"
+        category: erosion_factor
+        index: i
+        source_hint: "GB 表 B.2 防风固沙：植被覆盖因子"
+        derive: "GB 未给推算方法；可参照 DB11 C.34：C = e^(a_i×SC)"
+      A:
+        name: 核算单元 i 的面积
+        symbol: A_i
+        unit: km²
+        category: area
+        index: i
+        source_hint: "GB 表 B.2 防风固沙：各类生态系统面积"
+        note: "下标为核算单元，不用共享键 area_km2"
+      rho:
+        name: 土壤容重
+        symbol: ρ
+        unit: t/m³
+        category: soil
+        source_hint: "土壤调查或文献资料（GB A.4.2.3）"
+        table: GB_C2
+        refs:
+          - {value: 1.3163, scope: 华北, source: "GB/T 46869-2025 表 C.2 暖温带北部落叶栎林带（华北）", table: GB_C2}
+      h:
+        name: 土壤沙化覆沙厚度
+        symbol: h
+        unit: m
+        category: soil
+        source_hint: "实测数据（GB A.4.2.3）"
+      c:
+        name: 单位治沙工程的成本或单位植被恢复成本
+        symbol: c
+        unit: 元/m²
+        category: price
+        source_hint: "定价部门（GB A.4.2.3）；GB 表 B.3 防风固沙：单位治沙工程成本、单位植被恢复成本"
+    calc:
+      - {id: Qsf, expr: "sum_i(0.1699*(WF[i]*EF[i]*SCF[i]*Kp[i])**1.3711*(1 - C[i]**1.3711)*A[i])", unit: t/a, ref: A.11}
+      - {id: Vsf, expr: "Qsf/(rho*h)*c", unit: 元/a, ref: A.12}
+    physical: Qsf
+    value: Vsf
+    notes:
+      - "A.11 原文为 0.169 9×(WF_i×EF_i×SCF_i×K'_i)^1.3711×(1 − C_i^1.3711)×A_i，按页面原图转写（GB p26）。"

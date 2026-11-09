@@ -1,0 +1,222 @@
+code: CS-2
+name: 景观增值
+group: 文化服务
+spec_code: CS-2
+standards:
+  GB: "A.16"
+  DB11: "B.1.14, B.2.14, F.3, F.4"
+definition: >-
+  生态系统为人类提供美学享受，从而提高周边土地、房产价值，产生房屋销售和租赁过程中的自然景观溢价的功能（GB A.16.1.1）；
+  DB11 表述为提高周边酒店客房销售和房产使用价值，产生酒店客房和房产使用过程中的自然景观溢价。实物量为从生态景观获得增值的
+  酒店客房间（晚）数和自住房面积；价值量用市场价值法，按房价（服务价值）乘景观溢价系数计算，酒店与住房两部分相加。
+applicable_types: [城市]
+notes:
+  - "实物量有两个量纲不同的结果：酒店客房 H_l（晚/a，GB 写 d/a）与自住房面积 R_l（m²/a），不能相加。本库 physical 指向 H_l，R_l 作为同名 calc 一并给出。"
+  - "适用生态系统：GB 表 3 仅城市生态系统适用；DB11 B.1.14 正文列森林、灌丛、草地、农田、湿地、城市六类。本库 applicable_types 按 GB 表 3 取城市；公式不按生态系统类型分列。"
+  - "GB 与 DB11 正文公式结构相同（A.80～A.82 对应 B.52～B.54），差别在单位：GB 酒店按“天”（PH 元/d），DB11 按“晚”（PH 元/晚）；DB11 R_l 为“自住房使用面积”，GB 为“自住房面积”。"
+  - "溢价系数 RH、RR 在 GB/DB11 正文中标为百分比，expr 中显式 /100。但按 DB11 F.19/F.29 计算出的 RH、RR 是小数（PR=(P2−P3)/P2 未乘 100），从附录 F 取值代入正文方法时不要再除 100。"
+  - "DB11 F.4 注：自有住房是已由居民持有产权的房屋（含自住房和租赁房），景观房是指能够依托自然景观产生增值的房间。"
+  - "问卷质控 F.3.4.1（酒店问卷，调查员调查）：受访酒店须属于非自然景区范围且含景观客房，最好由酒店负责人或大堂经理等了解销售情况的员工填写；调查人员须详细解释调查内容；按受访者表达能力、答卷态度和答卷完成度判断，不合格剔除；答案合理性：06 题与 07、08、09、10 题相互验证。"
+  - "问卷质控 F.4.4.1（住房问卷，调查员调查）：受访对象须为房屋租赁中介负责人或了解租赁情况的员工；调查人员须详细解释调查内容；按受访者表达能力、答卷态度和答卷完成度判断，不合格剔除；答案合理性：05 题与 06、07 题相互验证。"
+  - "问卷质控 F.3.4.2 / F.4.4.2 a) 数量：样本占总体比重按表 F.3 / 表 F.4，总体<100 取>50%，100～1000 取 20～50%，1000～5000 取 10～30%，5000～10000 取 3～15%，10000～100000 取 1～5%，>100000 取<1%；每个受访对象只能填一份。与 F.1、F.2 不同，F.3、F.4 未写“每独立研究区域 1000 份基本满足”。"
+  - "问卷质控 F.3.4.2 / F.4.4.2 b) 信度：从有效问卷中抽 5% 重复调查，答案重复率>80% 为很好，>70% 为有效，<70% 为无效；或用 Cronbach α，>0.9 内在信度很高，0.7～0.8 量表有问题但仍有参考价值，<0.7 须重新设计。标准未规定 0.8～0.9 区间。"
+  - "问卷质控 F.3.4.2 / F.4.4.2 c) 效度：问卷非量表，效度控制在问卷设计时完成，只能由专家对结果合理性作经验判断，无量化规则。"
+  - "问卷题号与参数（F.3.5 酒店）：A、B、T1～T4 由问卷统计；H_l,a、PH_b、HT_l,b←09、10 题；TRN_2、TRP_2、m_2,j←09 题；TRN_3、TRP_3、m_3,j←10 题；n_i 由有效问卷数统计。"
+  - "问卷题号与参数（F.4.5 住房）：RT1～RT3、E、n_i 由问卷统计；RTA_2、RTP_2、RTA_3、RTP_3、R_l,e、RT_l,e、PR_e←07 题。"
+methods:
+  - id: db11
+    name: 市场价值法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.14 公式 B.35～B.36；B.2.14 公式 B.52～B.54"
+    default_for: [北京]
+    priority_note: ""
+    index_sets:
+      i: 核算区域内各区
+    params:
+      Hli: {name: 第 i 区从生态景观获得升值的酒店客房销售间（晚）数, symbol: H_li, unit: 晚/a, category: statistic, index: i,
+            source_hint: "各区从生态景观获得升值的酒店客房销售数量，市统计、住房城乡建设、文化旅游部门，年度更新（DB11 表 D.1）"}
+      Rli: {name: 第 i 区从生态景观获得升值的自住房使用面积, symbol: R_li, unit: m²/a, category: statistic, index: i,
+            source_hint: "各区从生态景观获得升值的自住房使用面积，市统计、住房城乡建设、文化旅游部门，年度更新（DB11 表 D.1）"}
+      PH:  {name: 酒店房间平均单价, symbol: PH, unit: 元/晚, category: price,
+            source_hint: "市文化旅游、统计部门，年度更新（DB11 表 D.3）",
+            derive: "可按 DB11 F.15 由问卷推算"}
+      RH:  {name: 酒店景观增值房间的景观溢价系数, symbol: RH, unit: "%", category: price,
+            source_hint: "市文化旅游部门，年度更新（DB11 表 D.3）",
+            derive: "可按 DB11 F.19～F.21 由问卷推算（结果为小数，见 notes）"}
+      PR:  {name: 自有住房服务价值, symbol: PR, unit: 元/m², category: price,
+            source_hint: "市住房城乡建设部门，年度更新（DB11 表 D.3）",
+            derive: "可按 DB11 F.24 由问卷推算"}
+      RR:  {name: 自有住房服务价值的景观溢价系数, symbol: RR, unit: "%", category: price,
+            source_hint: "市住房城乡建设部门，年度更新（DB11 表 D.3）",
+            derive: "可按 DB11 F.29～F.31 由问卷推算（结果为小数，见 notes）"}
+    calc:
+      - {id: Hl, expr: "sum_i(Hli[i])", unit: 晚/a, ref: B.35}
+      - {id: Rl, expr: "sum_i(Rli[i])", unit: m²/a, ref: B.36}
+      - {id: VHP, expr: "Hl*PH*RH/100", unit: 元/a, ref: B.53}
+      - {id: VRP, expr: "Rl*PR*RR/100", unit: 元/a, ref: B.54}
+      - {id: VL, expr: "VHP + VRP", unit: 元/a, ref: B.52}
+    physical: Hl
+    value: VL
+    notes:
+      - "B.54 中 R_l 单位为 m²/a、PR 为元/m²，乘积为元/a；PR 实为年度单位面积服务价值（F.28 中 URP 单位为元/(m²·a)）。"
+  - id: db11_f_m1
+    name: 问卷抽样市场价值法——单价法（DB11/T 2059-2022 附录 F.3、F.4）
+    standard: "DB11/T 2059-2022 F.3 公式 F.13～F.15、F.20～F.21；F.4 公式 F.22～F.24、F.30～F.31；合计按 B.52"
+    default_for: []
+    priority_note: "附录 F 为资料性附录。酒店价值量按 F.14、F.15“或”F.16～F.18 计算，住房按 F.23、F.24“或”F.25～F.28 计算，标准未规定优先级；本方法取前一组（单价×溢价），另一组见 db11_f_m2。F.3.2/F.4.2：已有统计调查或部门行政记录等可获得的数据经评估后可直接利用。"
+    index_sets:
+      a: 抽样调查中有自然景观房的各酒店
+      c: [景观房, 非景观房]
+      j: 抽样调查中 c 类样本内各酒店
+      k: 酒店的各房型
+      e: 抽样调查中各受访小区
+      d: [有自然景观, 无自然景观]
+      m: 抽样调查中 d 类内各出租房
+    params:
+      Hla: {name: 抽样调查中第 a 家酒店从城市生态景观获得升值的客房间（晚）数（实际销售）, symbol: "H_l,a", unit: 晚/a,
+            category: survey, index: a, note: "问卷 09、10 题"}
+      H:   {name: 抽样调查中总客房数（实际销售）, symbol: H, unit: 晚/a, category: survey}
+      HS:  {name: 政府部门公布的总客房数（实际销售）, symbol: HS, unit: 晚/a, category: statistic}
+      T1:  {name: 样本中自然景区酒店销售额, symbol: T_1, unit: 万元, category: survey}
+      T2:  {name: 样本中非自然景区有景观房酒店的景观房销售额, symbol: T_2, unit: 万元, category: survey}
+      TRN: {name: c 类样本中第 j 酒店第 k 种房型的销售数量, symbol: "TRN_i,j,k", unit: 晚, category: survey, index: [c, j, k],
+            note: "景观房←09 题，非景观房←10 题"}
+      TRP: {name: c 类样本中第 j 酒店第 k 种房型的销售价格, symbol: "TRP_i,j,k", unit: 元/晚, category: survey, index: [c, j, k],
+            note: "景观房←09 题，非景观房←10 题"}
+      nh:  {name: c 类样本中酒店总数, symbol: n_i, unit: 家, category: survey, index: c, note: "统计有效问卷数量得出"}
+      Rle: {name: 抽样调查中第 e 个小区从城市生态景观获得升值的住房面积, symbol: "R_l,e", unit: m²/a, category: survey, index: e,
+            note: "问卷 07 题"}
+      R:   {name: 抽样调查中受访的总住房面积（实际使用，可用入住率乘小区总住房面积替代）, symbol: R, unit: m², category: survey}
+      RSa: {name: 政府部门提供的总住房面积（实际使用）, symbol: RS, unit: m², category: statistic,
+            note: "F.22 中的 RS；与 F.25、F.28 中同名的 RS（住房总服务价值）不是同一个量"}
+      RT1: {name: 抽样调查中自然景区住房租金总额, symbol: RT_1, unit: 元, category: survey}
+      RT2: {name: 抽样调查中非自然景区有自然景观住房租金总额, symbol: RT_2, unit: 元, category: survey}
+      RTA: {name: d 类中第 m 间房的出租面积, symbol: "RTA_i,j", unit: m², category: survey, index: [d, m], note: "问卷 07 题"}
+      RTP: {name: d 类中第 m 间房的出租单价, symbol: "RTP_i,j", unit: 元/m², category: survey, index: [d, m], note: "问卷 07 题"}
+    calc:
+      - {id: Hl, expr: "sum_a(Hla[a])/H*HS", unit: 晚/a, ref: F.13}
+      - {id: P2, expr: "sum_j(sum_k(TRN[景观房,j,k]*TRP[景观房,j,k])/sum_k(TRN[景观房,j,k]))/nh[景观房]", unit: 元/晚, ref: F.21}
+      - {id: P3, expr: "sum_j(sum_k(TRN[非景观房,j,k]*TRP[非景观房,j,k])/sum_k(TRN[非景观房,j,k]))/nh[非景观房]", unit: 元/晚, ref: F.21}
+      - {id: PRh, expr: "(P2 - P3)/P2", unit: "1", ref: F.20}
+      - {id: Pl, expr: "(T1 + T2)*10**4/sum_a(Hla[a])", unit: 元/晚, ref: F.15}
+      - {id: VHP, expr: "Hl*Pl*PRh", unit: 元/a, ref: F.14}
+      - {id: Rl, expr: "sum_e(Rle[e])/R*RSa", unit: m²/a, ref: F.22}
+      - {id: RP2, expr: "sum_m(RTA[有自然景观,m]*RTP[有自然景观,m])/sum_m(RTA[有自然景观,m])", unit: 元/m², ref: F.31}
+      - {id: RP3, expr: "sum_m(RTA[无自然景观,m]*RTP[无自然景观,m])/sum_m(RTA[无自然景观,m])", unit: 元/m², ref: F.31}
+      - {id: RPR, expr: "(RP2 - RP3)/RP2", unit: "1", ref: F.30}
+      - {id: RPl, expr: "(RT1 + RT2)/sum_e(Rle[e])", unit: 元/m², ref: F.24}
+      - {id: VRP, expr: "Rl*RPl*RPR", unit: 元/a, ref: F.23}
+      - {id: VL, expr: "VHP + VRP", unit: 元/a, ref: B.52}
+    physical: Hl
+    value: VL
+    notes:
+      - "F.15 P_l=(T1+T2)/ΣH_l,a，T1、T2 单位为万元，公式未写换算；本库在 expr 中补 ×10**4 使 P_l 为元/晚。F.15 式中说明把 P_l 单位写成“元每年”，按量纲应为元/晚。"
+      - "F.20 PR 为“溢价系数，%”，但公式 (P2−P3)/P2 得到小数，expr 中不再除 100。"
+      - "F.21 中 P_i：i=2 时为 P2（非自然景区有景观房酒店的景观房单价），i=3 时为 P3（非景观房单价）；先在每家酒店内按房型销量加权，再对 n_i 家酒店简单平均。F.31 则对所有出租房按面积加权，不分小区平均。"
+      - "F.24 RP_l=(RT1+RT2)/ΣR_l,e，标准式中说明把单位写成“平方米每年（m²/a）”，按量纲应为元/m²（租金总额 元 / 面积 m²）；RT 为租金总额，标准未说明是否为年额。"
+      - "F.14 中的 PR 与 F.13 外推后的 H_l 相乘，PR 为非自然景区有景观房酒店的景观房溢价系数；与正文 B.53 的 RH（含自然景区酒店销售额权重）不同。住房 F.23 同理用 RPR 而非 RR。"
+      - "标准中 PR 在正文 B.54 表示自有住房服务价值（元/m²），在 F.14、F.20 表示酒店景观房溢价系数，符号重名；本库在本方法中命名为 PRh。"
+  - id: db11_f_m2
+    name: 问卷抽样市场价值法——服务价值比例法（DB11/T 2059-2022 附录 F.3、F.4）
+    standard: "DB11/T 2059-2022 F.3 公式 F.13、F.16～F.21；F.4 公式 F.22、F.25～F.31；合计按 B.52"
+    default_for: []
+    priority_note: "附录 F 为资料性附录。酒店价值量取 F.16～F.18（“或”的后一组），住房取 F.25～F.28；标准未规定与 db11_f_m1 的优先级。"
+    index_sets:
+      a: 抽样调查中有自然景观房的各酒店
+      b: 抽样调查中各酒店
+      c: [景观房, 非景观房]
+      j: 抽样调查中 c 类样本内各酒店
+      k: 酒店的各房型
+      e: 抽样调查中各受访小区
+      d: [有自然景观, 无自然景观]
+      m: 抽样调查中 d 类内各出租房
+    params:
+      Hla: {name: 抽样调查中第 a 家酒店从城市生态景观获得升值的客房间（晚）数（实际销售）, symbol: "H_l,a", unit: 晚/a,
+            category: survey, index: a, note: "问卷 09、10 题"}
+      H:   {name: 抽样调查中总客房数（实际销售）, symbol: H, unit: 晚/a, category: survey}
+      HS:  {name: 政府部门公布的总客房数（实际销售）, symbol: HS, unit: 晚/a, category: statistic}
+      HT:  {name: 抽样调查中第 b 个酒店的总房间数（实际销售）, symbol: "HT_l,b", unit: 晚/a, category: survey, index: b,
+            note: "问卷 09、10 题"}
+      PHb: {name: 抽样调查中第 b 个酒店房间平均单价（实际销售）, symbol: PH_b, unit: 元/(间·晚), category: survey, index: b,
+            note: "问卷 09、10 题"}
+      TS:  {name: 政府部门公布的总客房销售额（实际销售）, symbol: TS, unit: 元/a, category: statistic}
+      T1:  {name: 样本中自然景区酒店销售额, symbol: T_1, unit: 万元, category: survey}
+      T2:  {name: 样本中非自然景区有景观房酒店的景观房销售额, symbol: T_2, unit: 万元, category: survey}
+      T3:  {name: 样本中非自然景区有景观房酒店的非景观房销售额, symbol: T_3, unit: 万元, category: survey}
+      T4:  {name: 样本中非自然景区无景观房酒店销售额, symbol: T_4, unit: 万元, category: survey}
+      TRN: {name: c 类样本中第 j 酒店第 k 种房型的销售数量, symbol: "TRN_i,j,k", unit: 晚, category: survey, index: [c, j, k],
+            note: "景观房←09 题，非景观房←10 题"}
+      TRP: {name: c 类样本中第 j 酒店第 k 种房型的销售价格, symbol: "TRP_i,j,k", unit: 元/晚, category: survey, index: [c, j, k],
+            note: "景观房←09 题，非景观房←10 题"}
+      nh:  {name: c 类样本中酒店总数, symbol: n_i, unit: 家, category: survey, index: c, note: "统计有效问卷数量得出"}
+      Rle: {name: 抽样调查中第 e 个小区从城市生态景观获得升值的住房面积, symbol: "R_l,e", unit: m²/a, category: survey, index: e,
+            note: "问卷 07 题"}
+      R:   {name: 抽样调查中受访的总住房面积（实际使用，可用入住率乘小区总住房面积替代）, symbol: R, unit: m², category: survey}
+      RSa: {name: 政府部门提供的总住房面积（实际使用）, symbol: RS, unit: m², category: statistic,
+            note: "F.22 中的 RS；与 F.25、F.28 中同名的 RS（住房总服务价值）不是同一个量"}
+      RTl: {name: 抽样调查中第 e 个小区住房景观升值面积, symbol: "RT_l,e", unit: m²/a, category: survey, index: e, note: "问卷 07 题"}
+      PRe: {name: 抽样调查中第 e 个小区住房平均服务价值（可以租金替代）, symbol: PR_e, unit: 元/m², category: survey, index: e,
+            note: "问卷 07 题"}
+      RT1: {name: 抽样调查中自然景区住房租金总额, symbol: RT_1, unit: 元, category: survey}
+      RT2: {name: 抽样调查中非自然景区有自然景观住房租金总额, symbol: RT_2, unit: 元, category: survey}
+      RT3: {name: 抽样调查中非自然景区无自然景观房住房租金总额, symbol: RT_3, unit: 元, category: survey}
+      RTA: {name: d 类中第 m 间房的出租面积, symbol: "RTA_i,j", unit: m², category: survey, index: [d, m], note: "问卷 07 题"}
+      RTP: {name: d 类中第 m 间房的出租单价, symbol: "RTP_i,j", unit: 元/m², category: survey, index: [d, m], note: "问卷 07 题"}
+      TR:  {name: 政府部门提供的住房总面积（实际使用）, symbol: TR, unit: m²/a, category: statistic,
+            note: "与 F.22 的 RS（总住房面积）应为同一数据，标准分别用两个符号且单位分别写 m²/a 和 m²"}
+      URP: {name: 政府部门提供的住房单位面积平均服务价值（可以平均租赁价格替代）, symbol: URP, unit: 元/(m²·a), category: price,
+            source_hint: "自有住房服务价值，市住房城乡建设部门，年度更新（DB11 表 D.3）"}
+    calc:
+      - {id: Hl, expr: "sum_a(Hla[a])/H*HS", unit: 晚/a, ref: F.13}
+      - {id: P2, expr: "sum_j(sum_k(TRN[景观房,j,k]*TRP[景观房,j,k])/sum_k(TRN[景观房,j,k]))/nh[景观房]", unit: 元/晚, ref: F.21}
+      - {id: P3, expr: "sum_j(sum_k(TRN[非景观房,j,k]*TRP[非景观房,j,k])/sum_k(TRN[非景观房,j,k]))/nh[非景观房]", unit: 元/晚, ref: F.21}
+      - {id: PRh, expr: "(P2 - P3)/P2", unit: "1", ref: F.20}
+      - {id: RHs, expr: "(T1 + T2)*PRh/(T1 + T2 + T3 + T4)", unit: "1", ref: F.19}
+      - {id: VH, expr: "RHs*sum_b(HT[b]*PHb[b])", unit: 元/a, ref: F.17}
+      - {id: SH, expr: "T1 + T2 + T3 + T4", unit: 万元, ref: F.18}
+      - {id: HV, expr: "VH/(SH*10**4)*TS", unit: 元/a, ref: F.16}
+      - {id: Rl, expr: "sum_e(Rle[e])/R*RSa", unit: m²/a, ref: F.22}
+      - {id: RP2, expr: "sum_m(RTA[有自然景观,m]*RTP[有自然景观,m])/sum_m(RTA[有自然景观,m])", unit: 元/m², ref: F.31}
+      - {id: RP3, expr: "sum_m(RTA[无自然景观,m]*RTP[无自然景观,m])/sum_m(RTA[无自然景观,m])", unit: 元/m², ref: F.31}
+      - {id: RPR, expr: "(RP2 - RP3)/RP2", unit: "1", ref: F.30}
+      - {id: RRs, expr: "(RT1 + RT2)*RPR/(RT1 + RT2 + RT3)", unit: "1", ref: F.29}
+      - {id: VR, expr: "RRs*sum_e(RTl[e]*PRe[e])", unit: 元/a, ref: F.26}
+      - {id: SR, expr: "RT1 + RT2 + RT3", unit: 元, ref: F.27}
+      - {id: RSv, expr: "TR*URP", unit: 元/a, ref: F.28}
+      - {id: RV, expr: "VR/SR*RSv", unit: 元/a, ref: F.25}
+      - {id: VL, expr: "HV + RV", unit: 元/a, ref: B.52}
+    physical: Hl
+    value: VL
+    notes:
+      - "F.16 HV=(VH/SH)×TS 中 VH 为元/a、SH=T1+…+T4 为万元（F.18），公式未写换算；本库在 expr 中补 ×10**4 使比值无量纲。"
+      - "F.19 RH、F.29 RR 标为“百分比”，但公式结果为小数，expr 中不再除 100。"
+      - "F.16、F.25 的 HV、RV 是外推到总体的酒店、住房景观增值；F.14、F.23 的 VHP、VRP 是另一组算法的同一量，两组不得同时计入。"
+      - "F.13 的 H_l、F.22 的 R_l 在本方法中只作实物量，不进入价值量计算。"
+      - "F.25 中 RS 为“总体的住房总服务价值（元/a）”，由 F.28 RS=TR×URP 得到，本库命名为 RSv；F.22 中 RS 为总住房面积，本库命名为 RSa。"
+  - id: gb
+    name: 市场价值法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.16.1.2 公式 A.78～A.79；A.16.2.2 公式 A.80～A.82"
+    default_for: [全国]
+    priority_note: ""
+    index_sets:
+      i: 核算区域内各区
+    params:
+      Hli: {name: 第 i 区从生态景观获得增值的酒店客房间（天）数, symbol: H_li, unit: d/a, category: statistic, index: i,
+            source_hint: "因生态景观受益的酒店客房间数，统计数据（GB 表 B.2）"}
+      Rli: {name: 第 i 区从生态景观获得增值的自住房面积, symbol: R_li, unit: m²/a, category: statistic, index: i,
+            source_hint: "因生态景观受益的自住房面积，统计数据（GB 表 B.2）"}
+      PH:  {name: 酒店房间平均单价, symbol: PH, unit: 元/d, category: price,
+            source_hint: "酒店房间平均单价（GB 表 B.3）；文化旅游、商务、统计等部门（GB A.16.2.3）"}
+      RH:  {name: 酒店景观增值房间的景观溢价系数, symbol: RH, unit: "%", category: price,
+            source_hint: "酒店景观增值房间的景观溢价系数（GB 表 B.3）；文化旅游、商务、统计等部门（GB A.16.2.3）"}
+      PR:  {name: 自有住房服务价值, symbol: PR, unit: 元/m², category: price,
+            source_hint: "自有住房服务价值（GB 表 B.3）；住房城乡建设、统计等部门（GB A.16.2.3）"}
+      RR:  {name: 自有住房服务价值的景观溢价系数, symbol: RR, unit: "%", category: price,
+            source_hint: "自有住房服务价值的景观溢价系数（GB 表 B.3）；住房城乡建设、统计等部门（GB A.16.2.3）"}
+    calc:
+      - {id: Hl, expr: "sum_i(Hli[i])", unit: d/a, ref: A.78}
+      - {id: Rl, expr: "sum_i(Rli[i])", unit: m²/a, ref: A.79}
+      - {id: VH, expr: "Hl*PH*RH/100", unit: 元/a, ref: A.81}
+      - {id: VR, expr: "Rl*PR*RR/100", unit: 元/a, ref: A.82}
+      - {id: VL, expr: "VH + VR", unit: 元/a, ref: A.80}
+    physical: Hl
+    value: VL

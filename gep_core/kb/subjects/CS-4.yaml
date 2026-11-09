@@ -1,0 +1,97 @@
+code: CS-4
+name: 休闲游憩
+group: 文化服务
+spec_code: null
+standards:
+  GB: "A.15"
+  DB11: "B.1.13, B.2.13, F.2"
+definition: >-
+  生态系统为人类业余时间提供的休闲、运动等服务，使其获得精神放松、心情愉悦等非物质惠益（GB A.15.1.1）；
+  DB11 表述为生态系统为人类日常业余时间提供的经常性休闲、健身等文体活动。实物量为区域内公园、绿地、河湖周边带等
+  休闲活动型自然空间的休闲游憩总人时；价值量用替代成本法，以单位时间人均工资折算。
+applicable_types: [城市]
+notes:
+  - "需求说明书 CS-1 名为“休闲游憩”，但其方法“分区旅行费用法”对应标准的旅游康养（本库 CS-1）。标准中的休闲游憩在需求说明书中无对应科目，本库另设 CS-4（spec_code: null）。"
+  - "适用生态系统：GB 表 3 仅城市生态系统适用；DB11 B.1.13 正文列森林、灌丛、草地、农田、湿地、城市六类。本库 applicable_types 按 GB 表 3 取城市，DB11 方法核算时可按六类口径理解，但公式不按生态系统类型分列。"
+  - "GB 与 DB11 价值量差异：GB A.77 E_t=N_pt×E；DB11 B.51 V_r=N_pt×E×γ×NC，增加工资折算系数 γ（值域（0,1]）和自然景观倾向度 NC（%，值域[0,100]），同样数据下 DB11 结果不高于 GB。"
+  - "单位：GB 写“h·人/a”，DB11 写“人时/a”，同一量。E 的单位 GB 为元/(h·人)，DB11 为元/人时。"
+  - "NC、S_i 在标准中以百分比给出，expr 中显式 /100。"
+  - "问卷质控 F.2.4.1 a)（调查员调查）：在休闲活动型自然空间出口或周边选取去过该空间的人；调查人员须详细解释调查内容；按受访者表达能力、答卷态度和答卷完成度判断，不合格剔除。"
+  - "问卷质控 F.2.4.1 b)（网络调查）：用 00 题与 W00 题验证受访者对调查地点的认知，不合格剔除；按答题时长排序，剔除前后各 5%；用反向题 W09 与 09 验证答题认真性，不合格剔除。"
+  - "问卷质控 F.2.4.2 a) 数量：样本占总体比重按表 F.2，总体<100 人取>50%，100～1000 取 20～50%，1000～5000 取 10～30%，5000～10000 取 3～15%，10000～100000 取 1～5%，>100000 取<1%；经费有限时每个独立研究区域 1000 份基本满足；每位受访者只能填一份。"
+  - "问卷质控 F.2.4.2 b) 信度：从有效问卷中抽 5% 重复调查，答案重复率>80% 为很好，>70% 为有效，<70% 为无效；或用 Cronbach α，>0.9 内在信度很高，0.7～0.8 量表有问题但仍有参考价值，<0.7 须重新设计。标准未规定 0.8～0.9 区间。"
+  - "问卷质控 F.2.4.2 c) 效度：问卷非量表，效度控制在问卷设计时完成，只能由专家对结果合理性作经验判断，无量化规则。"
+  - "问卷题号与参数（F.2.5）：n 由问卷统计；TR_pt←06；TP_pt←07；E_i←05；S_i←08；NC_i←09。网络问卷用 00/W00 判断熟悉程度，W09/09 判断认真程度。"
+methods:
+  - id: db11
+    name: 替代成本法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.13 公式 B.34；B.2.13 公式 B.51"
+    default_for: [北京]
+    priority_note: ""
+    index_sets:
+      i: 核算区域内的各休闲游憩区（公园、绿地、河湖周边带等休闲活动型自然空间）
+    params:
+      Npti: {name: 第 i 个休闲游憩区的人时数, symbol: N_pti, unit: 人时/a, category: statistic, index: i,
+             source_hint: "各休闲游憩区年休闲游憩人时数，按休闲游憩区名录列举，市园林绿化、住房城乡建设部门，年度更新（DB11 表 D.1）"}
+      E:    {name: 核算地区单位时间人均工资, symbol: E, unit: 元/人时, category: price,
+             source_hint: "市统计部门，年度更新（DB11 表 D.3）"}
+      gamma: {name: 工作工资与休闲时间成本的折算系数, symbol: γ, unit: "1", category: method_constant,
+              note: "值域（0,1]，标准未给推荐值"}
+      NC:   {name: 自然空间中访客此行的自然景观倾向度, symbol: NC, unit: "%", category: survey,
+             note: "值域[0,100]，计算方式见 DB11 附录 F.2"}
+    calc:
+      - {id: Npt, expr: "sum_i(Npti[i])", unit: 人时/a, ref: B.34}
+      - {id: Vr, expr: "Npt*E*gamma*NC/100", unit: 元/a, ref: B.51}
+    physical: Npt
+    value: Vr
+  - id: db11_f2
+    name: 问卷抽样替代成本法（DB11/T 2059-2022 附录 F.2）
+    standard: "DB11/T 2059-2022 F.2.1.1 公式 F.7～F.9；F.2.1.2 公式 F.10～F.12"
+    default_for: []
+    priority_note: "附录 F 为资料性附录，给出问卷调查获取参数并由样本外推的参考方法；正文 B.2.13 为默认方法。F.2.2：已有统计调查或部门行政记录等大数据可获得的参数，经评估后可直接利用。"
+    index_sets:
+      i: 抽样调查中的各休闲活动型自然空间
+    params:
+      n:    {name: 抽样调查中样本数量, symbol: n, unit: 人, category: survey, note: "问卷统计得到（F.2.5）"}
+      Npop: {name: 政府部门公布的城市常住人口, symbol: N, unit: 人, category: statistic}
+      JR:   {name: 常住人口中休闲游憩活动参与率, symbol: JR, unit: "1", category: statistic,
+             note: "标准未给单位和来源；按比例（0～1）理解，若取百分数需 /100"}
+      TR:   {name: 样本到第 i 个休闲活动型自然空间的总路程时间, symbol: "TR_pt,i", unit: 人时/a, category: survey, index: i,
+             note: "问卷 06 题"}
+      TP:   {name: 样本在第 i 个休闲活动型自然空间的活动时间, symbol: "TP_pt,i", unit: 人时/a, category: survey, index: i,
+             note: "问卷 07 题"}
+      S:    {name: i 自然空间中受访者此行的平均时间分担度, symbol: S_i, unit: "%", category: survey, index: i,
+             note: "值域[0,100]，100% 表示该自然空间为唯一目的地；问卷 08 题"}
+      E:    {name: i 自然空间中受访者单位时间人均工资, symbol: E_i, unit: 元/人时, category: survey, index: i,
+             note: "问卷 05 题"}
+      NC:   {name: i 自然空间中受访者此行的自然景观倾向度, symbol: NC_i, unit: "%", category: survey, index: i,
+             note: "值域[0,100]，游客认为吸引力只为自然景观时取 100%；问卷 09 题"}
+    calc:
+      - {id: PT, expr: "sum_i(TR[i]*S[i]/100 + TP[i])", unit: 人时, ref: "F.8～F.9"}
+      - {id: Npt, expr: "PT/n*Npop*JR", unit: 人时, ref: F.7}
+      - {id: Et, expr: "sum_i((TR[i]*S[i]/100 + TP[i])*E[i]*NC[i]/100)", unit: 元/a, ref: "F.11～F.12"}
+      - {id: VE, expr: "Npt*Et/PT", unit: 元/a, ref: F.10}
+    physical: Npt
+    value: VE
+    notes:
+      - "F.9 N_pt,i=TR_pt,i×S_i+TP_pt,i 已代入 F.8；F.12 E_t,i=(TR_pt,i×S_i+TP_pt,i)×E_i×NC_i 已代入 F.11。"
+      - "F.12 公式中没有 γ，但 F.2.1.2 的式中说明列出了 γ（工资折算系数），与正文 B.51 含 γ 不一致。本库按公式原文不乘 γ；若需与 B.51 一致，应在 E_t,i 上乘 γ，须业务方确认。"
+      - "F.7 中 n 为样本数量（受访人数），F.8 的求和上限也写作 n，但其下标 i 为自然空间，符号重用，本库按 F.7 的“样本数量”理解 n。"
+      - "VE=N_pt×E_t/PT 等价于用样本的单位人时价值乘以总人时外推。"
+  - id: gb
+    name: 替代成本法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.15.1.2 公式 A.76；A.15.2.2 公式 A.77"
+    default_for: [全国]
+    priority_note: ""
+    index_sets:
+      i: 区域内各休闲游憩区（公园、绿地、河湖周边带等休闲活动型自然空间）
+    params:
+      Npti: {name: 第 i 个休闲游憩区的人时数, symbol: N_pti, unit: h·人/a, category: statistic, index: i,
+             source_hint: "休闲活动型自然空间名录、休闲活动型自然空间年游憩人时数，统计数据（GB 表 B.2）"}
+      E:    {name: 当地单位时间人均工资, symbol: E, unit: 元/(h·人), category: price,
+             source_hint: "核算地区单位时间人均工资（GB 表 B.3）；问卷调查或相关统计数据（GB A.15.2.3）"}
+    calc:
+      - {id: Npt, expr: "sum_i(Npti[i])", unit: h·人/a, ref: A.76}
+      - {id: Et, expr: "Npt*E", unit: 元/a, ref: A.77}
+    physical: Npt
+    value: Et

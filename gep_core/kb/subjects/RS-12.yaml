@@ -1,0 +1,56 @@
+code: RS-12
+name: 海岸防护
+group: 调节服务
+spec_code: null
+standards:
+  GB: "A.5"
+  DB11: null
+definition: >-
+  生态系统降低海浪、避免或减小海堤或海岸侵蚀的功能。实物量为生态系统防护（或替代海堤等防护工程）的海岸带长度；
+  价值量用替代成本法，按海浪防护工程的建设和维护成本评估滨海盐沼、红树林等生态系统的海岸防护价值。
+applicable_types: [森林, 湿地]
+notes:
+  - "北京市没有海岸线，不涉及海岸防护；DB11/T 2059-2022 也未规定本科目。北京核算时本科目不计。"
+  - "需求说明书未列海岸防护，本库另设 RS-12（见 meta.yaml spec_mapping_notes）。"
+  - "适用类型按 GB 表 3：海岸防护仅森林、湿地为“√”。"
+  - "价值公式 A.14 为 Dcl×(Ccl + Pcl×Drcl)：Ccl 是年维护成本，Pcl 是建设成本，Drcl 是年折旧率，与水源涵养、洪水调蓄的 (Cwe + Pwe×Dr) 结构相同。"
+methods:
+  - id: gb
+    name: 替代成本法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.5.1.2 公式 A.13；A.5.2.2 公式 A.14"
+    default_for: [全国]
+    index_sets:
+      i: [森林, 湿地]
+    params:
+      Dcli:
+        name: 第 i 类生态系统防护的海岸带长度
+        symbol: D_cli
+        unit: km
+        category: statistic
+        index: i
+        source_hint: "自然资源部门，或遥感数据分析结合实地调查（GB A.5.1.3）；GB 表 B.2 海岸防护：海岸防护长度"
+      Pcl:
+        name: 海浪防护工程单位长度建设成本
+        symbol: P_cl
+        unit: 元/km
+        category: price
+        source_hint: "水利部门（GB A.5.2.3）；GB 表 B.3 海岸防护：单位长度海浪防护工程建设成本"
+      Ccl:
+        name: 海浪防护工程单位长度年维护成本
+        symbol: C_cl
+        unit: "元/(km·a)"
+        category: price
+        source_hint: "水利部门（GB A.5.2.3）；GB 表 B.3 海岸防护：单位长度海浪防护工程年运营成本"
+      Drcl:
+        name: 海浪防护工程年折旧率
+        symbol: D_rcl
+        unit: "1/a"
+        category: price
+        note: "GB 未给取值和数据来源"
+    calc:
+      - {id: Dcl, expr: "sum_i(Dcli[i])", unit: km, ref: A.13}
+      - {id: Vcl, expr: "Dcl*(Ccl + Pcl*Drcl)", unit: 元/a, ref: A.14}
+    physical: Dcl
+    value: Vcl
+    notes:
+      - "A.13 的 i 为“生态系统类型”。GB 表 3 只有森林、湿地具备海岸防护；A.5.2.1 列举的滨海盐沼、红树林分别属于湿地和森林。"

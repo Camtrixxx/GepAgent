@@ -1,0 +1,159 @@
+code: RS-1
+name: 水源涵养
+group: 调节服务
+spec_code: RS-1
+standards:
+  GB: "A.2"
+  DB11: "B.1.2, B.2.2, C.3, E.2"
+definition: >-
+  生态系统通过其结构和过程拦截滞蓄降水，增强土壤下渗，涵养土壤水分和补充地下水，调节河川流量，
+  增加可利用水资源量的功能。实物量为水源涵养量，用水量平衡法（降水输入量与径流量、蒸散发量之差）
+  或水量供给法计算；价值量用替代成本法（建设蓄水量相当的水利设施所需的成本）。
+applicable_types: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+notes:
+  - "GB A.2 优先用水量平衡法（A.4）；技术参数缺失时可选水量供给法（A.5），且采用水量供给法时物质产品不核算淡水资源（MP-5）价值。DB11 只规定水量平衡法。"
+  - "径流量 R：DB11 B.1.2 规定按附录 C.3 的 SCS-CN 逐日径流模型计算（C.20～C.24）；附录 E.2 给出数据缺乏时的参考算法 R_i=RC_i×P_i（E.1）。GB A.2 正文未给径流量公式，只在表 B.2 列“地表径流系数”，表 C.1 给参考值（与 DB11 表 E.1 数值相同）。"
+  - "径流系数单位：GB 表 C.1、DB11 表 E.1 均为百分数（%），DB11 E.2 写明值域 [0,100]，公式 E.1 直接相乘，故本库 expr 中写 RC[i]/100；但 DB11 表 D.1 把“各类型生态系统径流系数”写为无量纲、值域 [0,1]，两处口径不一致。"
+  - "降雨量：两部标准公式中写作 P_i（第 i 类生态系统降雨量），本库按共享键 precip_mm 取核算区年降雨量（标量，单位 mm，按年计即 mm/a）；如需按生态系统分别取面雨量，应改为局部分列参数。"
+  - "单位换算：A（km²）×（P−R−ET）（mm）×10³ = m³。"
+  - "GB A.2.2.3：水库折旧率参考 NB/T 10857—2021；GB 洪水调蓄 A.6 同名参数则引 SL 654—2014，两处依据不同。两部标准均未给出 Cwe、Pwe、Dr 的参考值。"
+  - "适用生态系统：GB 表 3 七类均核算水源涵养；DB11 表 1 为森林、灌丛、草地、农田、湿地、城市六类（无荒漠）。湿地、城市水体的径流系数参考值为 0。"
+methods:
+  - id: db11_m1
+    name: 水量平衡法 + SCS-CN 径流（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.2 公式 B.2；C.3 公式 C.20～C.24；B.2.2 公式 B.38"
+    default_for: [北京]
+    priority_note: "B.1.2 规定径流量计算方式见附录 C.3；附录 E 参数仅在数据缺乏时参考（见 db11_m2）"
+    index_sets:
+      i: [森林, 灌丛, 草地, 农田, 湿地, 城市]
+      d: 核算年内各日（逐日降雨）
+    params:
+      A:   {name: 第 i 类生态系统的面积, symbol: A_i, unit: km², category: area, index: i, shared_key: area_km2,
+            source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）"}
+      P:   {name: 降雨量, symbol: P_i, unit: mm, category: hydromet, shared_key: precip_mm,
+            source_hint: "站点逐日降雨量（需带站点坐标），市气象部门，年度更新（DB11 表 D.1）",
+            note: "标准单位为 mm/a；标准写作分列 P_i，本库取标量年降雨量"}
+      Pd:  {name: 第 i 类生态系统第 d 日降雨量, symbol: P, unit: mm, category: hydromet, index: [i, d],
+            source_hint: "站点逐日降雨量（需带站点坐标），市气象部门，年度更新（DB11 表 D.1）"}
+      CN:  {name: 径流曲线数值, symbol: CN, unit: "1", category: method_constant, index: [i, d], table: DB11_C2,
+            derive: "CN=f(LC, AMC, K)（C.22），按土地覆盖类型 LC、当日前期土壤湿润度等级 AMC、土壤水文分组 K 查表 C.2",
+            note: "表 C.2 数值为 0～1 小数，与 C.21 要求的 0～100 曲线数不符，湿地取 0 时 C.21 除零；见 tables/DB11_C2 注"}
+      AMC: {name: 前期土壤湿润度等级, symbol: AMC, unit: "1", category: hydromet, index: [i, d], table: DB11_C3,
+            derive: "按前 5 天累计降雨量与生长期/休止期查表 C.3，得 AMC1/AMC2/AMC3"}
+      K:   {name: 土壤水文分组, symbol: K, unit: "1", category: soil, index: i,
+            derive: "C.23：K′≥180 为 A；180>K′≥18 为 B；18>K′>1.8 为 C；K′≤1.8 为 D"}
+      Kp:  {name: 饱和导水率, symbol: K′, unit: mm/h, category: soil, index: i,
+            derive: "C.24：K′=(0.056×Clay+0.016×Sand+0.231×Orga−0.693)×60"}
+      Clay: {name: 单位栅格上的土壤粘粒占比, symbol: Clay, unit: "%", category: soil, index: i,
+             source_hint: "土壤黏粒含量空间分布图，市生态环境部门，低频更新（5 年）（DB11 表 D.2）",
+             note: "C.24 中按百分数数值直接代入"}
+      Sand: {name: 单位栅格上土壤砂粒占比, symbol: Sand, unit: "%", category: soil, index: i,
+             source_hint: "土壤砂粒含量空间分布图，市生态环境部门，低频更新（5 年）（DB11 表 D.2）"}
+      Orga: {name: 单位栅格上土壤有机质含量占比, symbol: Orga, unit: "%", category: soil, index: i,
+             source_hint: "土壤有机质含量空间分布图，市农业农村、生态环境部门，低频更新（5 年）（DB11 表 D.2）"}
+      ET:  {name: 第 i 类生态系统蒸散发量, symbol: ET_i, unit: mm/a, category: hydromet, index: i,
+            source_hint: "年蒸散发量空间分布图，市气象部门，年度更新（DB11 表 D.1）"}
+      Pwe: {name: 水库单位库容的工程造价, symbol: P_we, unit: 元/m³, category: price,
+            source_hint: "水库单位库容建设成本，市水务部门，低频更新（5 年）（DB11 表 D.4）"}
+      Cwe: {name: 水库单位库容的年运营成本, symbol: C_we, unit: "元/(m³·a)", category: price,
+            source_hint: "水库单位库容年运营成本，市水务部门（DB11 表 D.4）"}
+      Dr:  {name: 水库年折旧率, symbol: D_r, unit: "1", category: price}
+    calc:
+      - {id: Qwr, expr: "sum_i(A[i]*(P - sum_d(Piecewise(((Pd[i,d] - 0.2*(25400/CN[i,d] - 254))**2/(Pd[i,d] + 0.8*(25400/CN[i,d] - 254)), Pd[i,d] >= 0.2*(25400/CN[i,d] - 254)), (0, True))) - ET[i])*10**3)", unit: m³/a, ref: "B.2, C.20, C.21"}
+      - {id: Vwr, expr: "Qwr*(Cwe + Pwe*Dr)", unit: 元/a, ref: B.38}
+    physical: Qwr
+    value: Vwr
+    notes:
+      - "C.20～C.24 原文按单位栅格逐日计算：R 为日径流深（mm），年径流量 R_i 为各日之和（标准未明写求和，按 B.2 中 R_i 为 mm/a 推定）。本库把栅格汇总到生态系统类型 i，S=25400/CN−254（C.21）内联在 C.20 中。"
+      - "K、K′、Clay、Sand、Orga、AMC 只用于查表确定 CN，不直接进入计算式。"
+      - "C.24 的 ×60 与单位：括号内结果按 mm/min 计再换算为 mm/h，标准未说明。"
+  - id: db11_m2
+    name: 水量平衡法 + 径流系数（DB11/T 2059-2022 附录 E 参考算法）
+    standard: "DB11/T 2059-2022 B.1.2 公式 B.2；E.2 公式 E.1；B.2.2 公式 B.38"
+    default_for: []
+    priority_note: "附录 E 为资料性参考参数，“数据缺乏时可参考”；本地有实测数据时用 db11_m1"
+    index_sets:
+      i: [森林, 灌丛, 草地, 农田, 湿地, 城市]
+    params:
+      A:   {name: 第 i 类生态系统的面积, symbol: A_i, unit: km², category: area, index: i, shared_key: area_km2,
+            source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）"}
+      P:   {name: 降雨量, symbol: P_i, unit: mm, category: hydromet, shared_key: precip_mm,
+            source_hint: "站点逐日降雨量（需带站点坐标），市气象部门，年度更新（DB11 表 D.1）",
+            note: "标准单位为 mm/a；标准写作分列 P_i，本库取标量年降雨量"}
+      RC:  {name: 第 i 类生态系统的径流系数, symbol: RC_i, unit: "%", category: hydromet, index: i, table: DB11_E2_1,
+            source_hint: "各类型生态系统径流系数，市生态环境部门，年度更新（DB11 表 D.1，写作无量纲 [0,1]）",
+            derive: "表 E.1 按Ⅲ级类型给值；Ⅰ级类型 i 的径流系数需按其下Ⅲ级类型面积加权，标准未规定汇总方法",
+            note: "百分数，expr 中 /100"}
+      ET:  {name: 第 i 类生态系统蒸散发量, symbol: ET_i, unit: mm/a, category: hydromet, index: i,
+            source_hint: "年蒸散发量空间分布图，市气象部门，年度更新（DB11 表 D.1）"}
+      Pwe: {name: 水库单位库容的工程造价, symbol: P_we, unit: 元/m³, category: price,
+            source_hint: "水库单位库容建设成本，市水务部门，低频更新（5 年）（DB11 表 D.4）"}
+      Cwe: {name: 水库单位库容的年运营成本, symbol: C_we, unit: "元/(m³·a)", category: price,
+            source_hint: "水库单位库容年运营成本，市水务部门（DB11 表 D.4）"}
+      Dr:  {name: 水库年折旧率, symbol: D_r, unit: "1", category: price}
+    calc:
+      - {id: Qwr, expr: "sum_i(A[i]*(P - RC[i]/100*P - ET[i])*10**3)", unit: m³/a, ref: "B.2, E.1"}
+      - {id: Vwr, expr: "Qwr*(Cwe + Pwe*Dr)", unit: 元/a, ref: B.38}
+    physical: Qwr
+    value: Vwr
+  - id: gb_m1
+    name: 水量平衡法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.2.1.2.1 公式 A.4；A.2.2.2 公式 A.6"
+    default_for: [全国]
+    priority_note: "GB 首选水量平衡法；技术参数缺失时可选水量供给法（gb_m2）"
+    index_sets:
+      i: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+    params:
+      A:   {name: 第 i 类生态系统面积, symbol: A_i, unit: km², category: area, index: i, shared_key: area_km2,
+            source_hint: "遥感监测（GB 表 B.2 各类生态系统面积）"}
+      P:   {name: 降雨量, symbol: P_i, unit: mm, category: hydromet, shared_key: precip_mm,
+            source_hint: "气象部门或实测（GB A.2.1.3；表 B.2 年降水量，地面监测）",
+            note: "标准单位为 mm/a；标准写作分列 P_i，本库取标量年降雨量"}
+      R:   {name: 地表径流量, symbol: R_i, unit: mm/a, category: hydromet, index: i,
+            source_hint: "气象部门或实测（GB A.2.1.3）；表 B.2 列地表径流系数",
+            derive: "GB 未给公式；可按 地表径流系数（表 C.1，%）×降雨量 推算（与 DB11 E.1 同）"}
+      RC:  {name: 地表径流系数, symbol: "—", unit: "%", category: hydromet, index: i, table: GB_C1,
+            source_hint: "GB 表 B.2 地表径流系数",
+            derive: "用于推算 R，不直接进入 A.4；表 C.1 按Ⅲ级类型给值，需按面积加权到Ⅰ级类型"}
+      ET:  {name: 蒸散发量, symbol: ET_i, unit: mm/a, category: hydromet, index: i,
+            source_hint: "气象部门或实测（GB A.2.1.3；表 B.2 年蒸散发量，遥感监测）"}
+      Cwe: {name: 水库单位库容的年运营成本, symbol: C_we, unit: "元/(m³·a)", category: price,
+            source_hint: "水利部门发布的工程预算数据，按价格指数折算（GB A.2.2.3；表 B.3 水库单位库容年运营成本）"}
+      Pwe: {name: 水库单位库容的工程造价, symbol: P_we, unit: 元/m³, category: price,
+            source_hint: "水利部门发布的工程预算数据，按价格指数折算（GB A.2.2.3；表 B.3 水库单位库容建设成本）"}
+      Dr:  {name: 水库年折旧率, symbol: D_r, unit: "1", category: price,
+            source_hint: "参考 NB/T 10857—2021（GB A.2.2.3）"}
+    calc:
+      - {id: Qwr, expr: "sum_i(A[i]*(P - R[i] - ET[i])*10**3)", unit: m³/a, ref: A.4}
+      - {id: Vwr, expr: "Qwr*(Cwe + Pwe*Dr)", unit: 元/a, ref: A.6}
+    physical: Qwr
+    value: Vwr
+    notes:
+      - "表 C.1 无荒漠生态系统径流系数。"
+  - id: gb_m2
+    name: 水量供给法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.2.1.2.2 公式 A.5；A.2.2.2 公式 A.6"
+    default_for: []
+    priority_note: "技术参数缺失时可选；使用时物质产品不核算淡水资源价值"
+    params:
+      UQw: {name: 核算区内的用水量（包括工业与生活用水量）, symbol: UQ_w, unit: m³/a, category: statistic,
+            source_hint: "统计、水利等部门（GB A.2.1.3；表 B.2 区域用水总量，统计数据）"}
+      TQw: {name: 跨流域净调入水量, symbol: TQ_w, unit: m³/a, category: statistic,
+            source_hint: "统计、水利等部门（GB 表 B.2 跨流域净调入水量）"}
+      LQw: {name: 区域出境水量, symbol: LQ_w, unit: m³/a, category: statistic,
+            source_hint: "统计、水利等部门（GB 表 B.2 区域出境水量）"}
+      EQw: {name: 区域入境水量, symbol: EQ_w, unit: m³/a, category: statistic,
+            source_hint: "统计、水利等部门（GB 表 B.2 区域入境水量）"}
+      Cwe: {name: 水库单位库容的年运营成本, symbol: C_we, unit: "元/(m³·a)", category: price,
+            source_hint: "水利部门发布的工程预算数据，按价格指数折算（GB A.2.2.3）"}
+      Pwe: {name: 水库单位库容的工程造价, symbol: P_we, unit: 元/m³, category: price,
+            source_hint: "水利部门发布的工程预算数据，按价格指数折算（GB A.2.2.3）"}
+      Dr:  {name: 水库年折旧率, symbol: D_r, unit: "1", category: price,
+            source_hint: "参考 NB/T 10857—2021（GB A.2.2.3）"}
+    calc:
+      - {id: Qwr, expr: "(UQw - TQw) + (LQw - EQw)", unit: m³/a, ref: A.5}
+      - {id: Vwr, expr: "Qwr*(Cwe + Pwe*Dr)", unit: 元/a, ref: A.6}
+    physical: Qwr
+    value: Vwr
+    notes:
+      - "UQw 的说明只写“包括工业与生活用水量”，未提农业用水；而 MP-5 淡水资源包括农业用水，口径不一致。"

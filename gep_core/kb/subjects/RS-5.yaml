@@ -1,0 +1,94 @@
+code: RS-5
+name: 气候调节
+group: 调节服务
+spec_code: RS-5
+standards:
+  GB: "A.11（GB 名称：局部气候调节）"
+  DB11: "B.1.9, B.2.9"
+definition: >-
+  生态系统通过植被蒸腾作用和水面蒸发过程吸收能量、调节温湿度的功能。实物量为蒸腾蒸发消耗的总能量，
+  以空调降温、加湿器增湿消耗等量能量所需的电量替代；价值量用替代成本法（人工调节温湿度的电费）。
+applicable_types: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+notes:
+  - "GB A.11 优先采用方法 1（实测生态系统内外温差），无实测数据时用方法 2（蒸散耗能）。DB11 只规定了蒸散耗能法。"
+  - "需求说明书附录 A 中的“等效耗电系数 qe”在两部标准中均无对应符号；与之最接近的方法常数是空调能效比 r 和加湿器耗电量 y。q 是挥发潜热（J/g），两者不可混用。"
+  - "D（开放空调降温天数）按日均气温超过 26℃ 统计，最多不超过 4 个月。"
+methods:
+  - id: db11
+    name: 蒸散耗能法（DB11/T 2059-2022）
+    standard: "DB11/T 2059-2022 B.1.9 公式 B.22～B.24；B.2.9 公式 B.45"
+    default_for: [北京]
+    index_sets:
+      i: [森林, 灌丛, 草地, 农田, 湿地, 城市]
+    params:
+      EPP: {name: 第 i 类生态系统单位面积蒸腾消耗热量, symbol: EPP_i, unit: "kJ/(m²·d)", category: vegetation, index: i,
+            source_hint: "市生态环境部门，低频更新(5年)（DB11 表 D.2）"}
+      S:   {name: 第 i 类生态系统面积, symbol: S_i, unit: km², category: area, index: i, shared_key: area_km2,
+            source_hint: "生态系统分类图，市生态环境部门，年度更新（DB11 表 D.1）"}
+      D:   {name: 开放空调降温的天数, symbol: D, unit: d/a, category: hydromet,
+            source_hint: "市气象部门，年度更新（DB11 表 D.1）"}
+      r:   {name: 空调能效比, symbol: r, unit: "1", category: method_constant}
+      Ewt: {name: 开放空调降温期间水体水面蒸发量, symbol: E_wt, unit: m³/a, category: hydromet,
+            derive: "蒸发器观测蒸发量 × 水面蒸发折算系数 × 水面面积",
+            source_hint: "市气象部门，年度更新（DB11 表 D.1）"}
+      Ewh: {name: 开放加湿器增湿期间水体水面蒸发量, symbol: E_wh, unit: m³/a, category: hydromet,
+            derive: "蒸发器观测蒸发量 × 水面蒸发折算系数 × 水面面积",
+            source_hint: "市气象部门，年度更新（DB11 表 D.1）"}
+      k_evap: {name: 水面蒸发折算系数, symbol: "—", unit: "1", category: method_constant, table: GB_C22,
+               refs: [{value: 0.577, scope: 北京, source: "DB11/T 2059-2022 E.8"}],
+               derive: "用于从蒸发器观测值推算 Ewt、Ewh，不直接进入 B.22～B.24"}
+      rho_w: {name: 水的密度, symbol: ρ_w, unit: g/cm³, category: method_constant}
+      q:   {name: 挥发潜热（蒸发 1 g 水所需热量）, symbol: q, unit: J/g, category: method_constant}
+      y:   {name: 加湿器将 1 m³ 水转化为蒸汽的耗电量, symbol: y, unit: kWh/m³, category: method_constant,
+            refs: [{value: 120, scope: 北京, source: "DB11/T 2059-2022 E.8"}]}
+      Pe:  {name: 当地用电价格, symbol: P_e, unit: 元/kWh, category: price,
+            source_hint: "市发展改革部门，低频更新(5年)（DB11 表 D.4）"}
+    calc:
+      - {id: Ept, expr: "sum_i(EPP[i]*S[i]*D*10**6/(3600*r))", unit: kWh/a, ref: B.23}
+      - {id: Ewe, expr: "Ewt*rho_w*q*10**3/(3600*r) + Ewh*y", unit: kWh/a, ref: B.24}
+      - {id: Ett, expr: "Ept + Ewe", unit: kWh/a, ref: B.22}
+      - {id: Vtt, expr: "Ett*Pe", unit: 元/a, ref: B.45}
+    physical: Ett
+    value: Vtt
+  - id: gb_m2
+    name: 蒸散耗能法（GB/T 46869-2025 方法 2）
+    standard: "GB/T 46869-2025 A.11.1.2 b) 公式 A.64～A.66；A.11.2 公式 A.67"
+    default_for: [全国]
+    priority_note: "GB 优先采用方法 1（实测温差）；方法 2 按数据可得性选用"
+    index_sets:
+      i: [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+    params:
+      EPP: {name: 第 i 类生态系统单位面积植被蒸腾消耗热量, symbol: EPP_i, unit: "kJ/(m²·d)", category: vegetation, index: i}
+      S:   {name: 第 i 类生态系统面积, symbol: S_i, unit: km², category: area, index: i, shared_key: area_km2}
+      D:   {name: 开放空调降温天数, symbol: D, unit: d/a, category: hydromet}
+      r:   {name: 空调能效比, symbol: r, unit: "1", category: method_constant}
+      Ewt: {name: 开放空调降温期间水面蒸发量, symbol: E_wt, unit: m³/a, category: hydromet}
+      Ewh: {name: 开放加湿器增湿期间水面蒸发量, symbol: E_wh, unit: m³/a, category: hydromet}
+      rho_w: {name: 水的密度, symbol: ρ_w, unit: g/cm³, category: method_constant}
+      q:   {name: 挥发潜热, symbol: q, unit: J/g, category: method_constant}
+      y:   {name: 加湿器将 1 m³ 水转化为蒸汽的耗电量, symbol: y, unit: kWh/m³, category: method_constant}
+      Pe:  {name: 当地生活消费电价, symbol: P_e, unit: 元/kWh, category: price, source_hint: "定价部门"}
+    calc:
+      - {id: Ept, expr: "sum_i(EPP[i]*S[i]*D*10**6/(3600*r))", unit: kWh/a, ref: A.65}
+      - {id: Ewe, expr: "Ewt*rho_w*q*10**3/(3600*r) + Ewh*y", unit: kWh/a, ref: A.66}
+      - {id: Ett, expr: "Ept + Ewe", unit: kWh/a, ref: A.64}
+      - {id: Vtt, expr: "Ett*Pe", unit: 元/a, ref: A.67}
+    physical: Ett
+    value: Vtt
+  - id: gb_m1
+    name: 实测温差法（GB/T 46869-2025 方法 1）
+    standard: "GB/T 46869-2025 A.11.1.2 a) 公式 A.63"
+    default_for: []
+    priority_note: "GB 优先方法；需生态系统内外实测温差"
+    index_sets:
+      d: 开放空调降温的各天（日均气温超过 26℃，最多 4 个月）
+    params:
+      dT:  {name: 第 d 天生态系统内外实测温差, symbol: ΔT_i, unit: ℃, category: hydromet, index: d}
+      rho_c: {name: 空气比热容, symbol: ρc, unit: "J/(m³·℃)", category: method_constant}
+      V:   {name: 生态系统内空气体积, symbol: V, unit: m³, category: statistic}
+    calc:
+      - {id: Q, expr: "sum_d(dT[d]*rho_c*V)", unit: J/a, ref: A.63}
+    physical: Q
+    value: null
+    notes:
+      - "GB A.11.2 价值量公式 A.67 只给出 Ett×Pe，方法 1 的热量 Q（J/a）如何折算为电量标准未写明，本库不提供方法 1 的价值量。"

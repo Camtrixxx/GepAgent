@@ -1,0 +1,53 @@
+code: MP-5
+name: 淡水资源
+group: 物质产品
+spec_code: null
+standards:
+  GB: "A.1"
+  DB11: null
+definition: >-
+  生态系统为人类提供的可利用淡水资源。GB 表 2、表 6 的实物量指标为用水量，表 7 的价值量指标为淡水资源产值。
+applicable_types: [森林, 灌丛, 草地, 湿地]
+notes:
+  - "GB 表 A.1 本类包括：淡水资源（农业用水、工业用水、生活用水等）。"
+  - "淡水资源只在 GB 中规定，DB11 无此科目；北京按 DB11 核算时不计。"
+  - "GB A.2.1.2.2：水源涵养（RS-1）采用水量供给法时，物质产品价值不核算淡水资源价值，避免重复计算。"
+  - "GB A.1 公式 A.1 注明获取量单位为 t/a，淡水资源实际按用水量 m³/a 计，价格相应取元/m³。"
+  - "GB A.1 与 DB11 B.1.1/B.2.1 把全部物质产品放在一起规定，不分类别给公式；本库按类别拆成 MP-1～MP-7，各类别分别套用同一组公式，汇总时不得重复计入同一产品。"
+  - "GB A.1.2 规定残值法（A.2）和市场价值法（A.3）两种，未规定优先级。"
+  - "GB A.1.1.2 要求实物量剔除人工、机械等因素的贡献，但市场价值法公式 A.3 直接用产量 × 价格，未写剔除方式；残值法通过扣除劳动者报酬、折旧等体现。"
+  - "各产品计量单位不同（根据产品计量单位确定），价格单位须与产量单位对应（元/t、元/m³、元/kWh 等）。"
+methods:
+  - id: gb_m2
+    name: 市场价值法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.1.1.2 公式 A.1；A.1.2.2.2 公式 A.3"
+    default_for: [全国]
+    priority_note: "GB A.1.2.1 规定运用残值法或市场价值法，未规定优先级；本库以表 7 列在前的市场价值法作全国默认"
+    index_sets:
+      i: 各类用水（GB 表 A.1：农业用水、工业用水、生活用水等）
+    params:
+      E: {name: 生态系统提供的第 i 类物质产品产量, symbol: E_i, unit: "m³/a", category: statistic, index: i,
+          source_hint: "统计、水利等部门（GB A.1.1.3；表 B.2 用水量，统计数据）"}
+      P: {name: 生态系统提供的第 i 类物质产品价格, symbol: P_i, unit: 元/m³, category: price, index: i,
+          source_hint: "定价部门（GB 表 B.3 水价）"}
+    calc:
+      - {id: Vg, expr: "sum_i(E[i]*P[i])", unit: 元/a, ref: A.3}
+    physical: null
+    value: Vg
+    notes:
+      - "实物量公式 A.1 为各产品获取量的并集（∪），不做数值加总，故不设 physical；各产品获取量即参数 E。"
+  - id: gb_m1
+    name: 残值法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.1.2.2.1 公式 A.2"
+    default_for: []
+    priority_note: "GB 未规定残值法与市场价值法的优先级"
+    params:
+      Ew: {name: 生态系统物质产品增加值, symbol: E_w, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Er: {name: 劳动者报酬, symbol: E_r, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Ea: {name: 固定资产折旧, symbol: E_a, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Ee: {name: 生产税净额, symbol: E_e, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+      Eb: {name: 资本正常回报, symbol: E_b, unit: 元/a, category: price, source_hint: "GDP 核算（GB A.1.2.3）"}
+    calc:
+      - {id: Vp, expr: "Ew - Er - Ea - Ee - Eb", unit: 元/a, ref: A.2}
+    physical: null
+    value: Vp

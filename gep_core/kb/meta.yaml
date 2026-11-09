@@ -1,0 +1,73 @@
+# 知识库元数据。格式说明见 SCHEMA.md。
+
+standards:
+  GB:   {title: "GB/T 46869-2025 生态系统评估 陆域生态产品总值核算技术指南", snapshot: docs/GBT46869-2025.txt, pages: pages/GB_p}
+  DB11: {title: "DB11/T 2059-2022 生态产品总值核算技术规范", snapshot: docs/DB11-T2059-2022.txt, pages: pages/DB11_p}
+
+# 地区默认采用的标准：北京市及其辖区用 DB11，其余用 GB
+default_standard:
+  北京: DB11
+  "*": GB
+
+region_parents:
+  海淀: [北京, 华北, 全国]
+  北京: [华北, 全国]
+
+ecosystem_types:
+  GB:   [森林, 灌丛, 草地, 湿地, 荒漠, 农田, 城市]
+  DB11: [森林, 灌丛, 草地, 农田, 湿地, 城市]
+
+# 参数类别 → 可反演性与允许通道（按优先顺序）。对应需求说明书表 5-2，并补充统计、调查两类。
+categories:
+  area:            {label: 面积与地表覆盖, invertible: true,    channels: [lookup, inversion, estimation]}
+  vegetation:      {label: 植被结构与生产力, invertible: true,  channels: [inversion, lookup, estimation]}
+  hydromet:        {label: 水文气象,       invertible: partial, channels: [lookup, inversion, estimation]}
+  erosion_factor:  {label: 侵蚀与地形因子,  invertible: true,    channels: [inversion, lookup, estimation]}
+  soil:            {label: 土壤与地质,     invertible: false,   channels: [lookup, estimation]}
+  statistic:       {label: 统计与监测量（产量、排放量、游客量、库容等）, invertible: false, channels: [lookup, estimation]}
+  survey:          {label: 问卷调查参数,    invertible: false,   channels: [lookup, estimation]}
+  price:           {label: 价格与经济,     invertible: false,   channels: [lookup, estimation]}
+  policy:          {label: 政策与规划,     invertible: false,   channels: [lookup]}
+  method_constant: {label: 方法常数,       invertible: false,   channels: [lookup], locked: true}
+
+# 跨科目共用的参数键：同一地区同一年只取一次（需求说明书 FR-03）
+shared_keys:
+  area_km2:   {name: 生态系统面积, unit: km², category: area, index: ecosystem_type}
+  precip_mm:  {name: 年降水量, unit: mm, category: hydromet}
+  npp:        {name: 净初级生产力, unit: "t/(km²·a)", category: vegetation, index: ecosystem_type,
+               note: "单位以各科目公式为准；不一致时不得共用"}
+  Qsr:        {name: 土壤保持量, unit: t/a, category: statistic, note: "RS-2 的中间结果，面源削减复用"}
+
+# 科目登记表。spec 为需求说明书 V3.1 科目码；GB/DB11 为两部标准中的章节，null 表示该标准未规定。
+subjects:
+  MP-1:  {name: 农产品,       group: 物质产品, spec: MP-1, GB: A.1, DB11: "B.1.1, B.2.1"}
+  MP-2:  {name: 林产品,       group: 物质产品, spec: MP-2, GB: A.1, DB11: "B.1.1, B.2.1"}
+  MP-3:  {name: 牧产品,       group: 物质产品, spec: MP-3, GB: A.1, DB11: "B.1.1, B.2.1"}
+  MP-4:  {name: 渔产品,       group: 物质产品, spec: MP-4, GB: A.1, DB11: "B.1.1, B.2.1"}
+  MP-5:  {name: 淡水资源,     group: 物质产品, spec: null, GB: A.1, DB11: null}
+  MP-6:  {name: 生态能源,     group: 物质产品, spec: null, GB: A.1, DB11: "B.1.1, B.2.1"}
+  MP-7:  {name: 其他物质产品, group: 物质产品, spec: null, GB: A.1, DB11: "B.1.1, B.2.1"}
+  RS-1:  {name: 水源涵养,     group: 调节服务, spec: RS-1, GB: A.2,  DB11: "B.1.2, B.2.2"}
+  RS-2:  {name: 土壤保持,     group: 调节服务, spec: RS-2, GB: A.3,  DB11: "B.1.3, B.1.4, B.2.3, B.2.4"}
+  RS-3:  {name: 固碳,         group: 调节服务, spec: RS-3, GB: A.7,  DB11: "B.1.6, B.2.6"}
+  RS-4:  {name: 氧气提供,     group: 调节服务, spec: RS-4, GB: A.8,  DB11: null}
+  RS-5:  {name: 气候调节,     group: 调节服务, spec: RS-5, GB: A.11, DB11: "B.1.9, B.2.9"}
+  RS-6:  {name: 洪水调蓄,     group: 调节服务, spec: RS-6, GB: A.6,  DB11: "B.1.5, B.2.5"}
+  RS-7:  {name: 空气净化,     group: 调节服务, spec: RS-7, GB: A.9,  DB11: "B.1.7, B.2.7"}
+  RS-8:  {name: 水净化,       group: 调节服务, spec: RS-8, GB: A.10, DB11: "B.1.8, B.2.8"}
+  RS-9:  {name: 噪声消减,     group: 调节服务, spec: RS-9, GB: A.12, DB11: "B.1.10, B.2.10"}
+  RS-10: {name: 作物授粉,     group: 调节服务, spec: RS-10, GB: A.13, DB11: null}
+  RS-11: {name: 防风固沙,     group: 调节服务, spec: null, GB: A.4,  DB11: "B.1.11, B.2.11"}
+  RS-12: {name: 海岸防护,     group: 调节服务, spec: null, GB: A.5,  DB11: null}
+  CS-1:  {name: 旅游康养,     group: 文化服务, spec: CS-1, GB: A.14, DB11: "B.1.12, B.2.12, F.1"}
+  CS-2:  {name: 景观增值,     group: 文化服务, spec: CS-2, GB: A.16, DB11: "B.1.14, B.2.14, F.3, F.4"}
+  CS-3:  {name: 科研与自然教育, group: 文化服务, spec: CS-3, GB: null, DB11: null}
+  CS-4:  {name: 休闲游憩,     group: 文化服务, spec: null, GB: A.15, DB11: "B.1.13, B.2.13, F.2"}
+
+# 需求说明书 V3.1 与标准的对应差异，回答问题时须说明
+spec_mapping_notes:
+  - "需求说明书 CS-1 名为“休闲游憩”，但方法写的是“分区旅行费用法”，对应标准的“旅游康养”（GB A.14 / DB11 B.1.12）。本库 CS-1 按标准命名为旅游康养；标准中的“休闲游憩”另设 CS-4。"
+  - "需求说明书 CS-3“科研与自然教育”在两部标准中均无对应科目，本库只登记、不给方法，须业务方确认依据。"
+  - "需求说明书未列防风固沙、海岸防护、淡水资源、生态能源、其他物质产品；两部标准有，本库另设 RS-11、RS-12、MP-5～MP-7。北京不涉及海岸防护。"
+  - "DB11 把土壤保持拆成“减少泥沙淤积”“面源削减”两个科目；本库 RS-2 合并核算并分别给出两部分价值。"
+  - "DB11 不含氧气提供、作物授粉两个科目；北京核算时按 DB11 不计，按 GB 可计。"

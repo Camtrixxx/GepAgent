@@ -1,0 +1,36 @@
+code: RS-10
+name: 作物授粉
+group: 调节服务
+spec_code: RS-10
+standards:
+  GB: "A.13"
+  DB11: null
+definition: >-
+  在授粉昆虫作为媒介的外力作用下，提高栽培作物花器官的授粉和授精成功率，从而提高作物的座果率、结实率和结籽率，
+  增加产品产量、改善产品品质。实物量为昆虫对各类虫媒传粉作物产量的贡献总和（增产量总和），价值量为增加产量的价值总和（市场价值法）。
+applicable_types: [农田]
+notes:
+  - "DB11/T 2059-2022 没有作物授粉科目，北京按 DB11 核算时不计；按 GB 可计（见 meta.yaml spec_mapping_notes）。"
+  - "GB 表 3 注明作物授粉为可选项：核算作物授粉价值时，建议不核算物质供给中的农产品价值，避免重复计算。"
+  - "单位换算：A.70 中 Y_i 单位为 t/a、D_i 为 %，Q_ps 为 kg/a，公式原文只写 Σ(Y_i × D_i)，未写换算系数。本库 expr 显式写 /100（百分数）和 ×10**3（t→kg），使 Q_ps 单位与 A.71 中 P_i（元/kg）一致；这两个系数是按单位推出的，不是公式原文印出的。"
+  - "A.71 中 Q_i 为授粉服务对第 i 种作物产量的贡献量，即 A.70 求和中的第 i 项。"
+  - "V_ps 单位原文为“根据产品计量单位确定，如元每年（元/a）”。"
+methods:
+  - id: gb
+    name: 作物授粉依赖度法（GB/T 46869-2025）
+    standard: "GB/T 46869-2025 A.13.1.2 公式 A.70；A.13.2.2 公式 A.71"
+    default_for: [全国]
+    index_sets:
+      i: 虫媒传粉作物种类（i = 1，2，3，…，n）
+    params:
+      Y: {name: 第 i 种作物的产量, symbol: Y_i, unit: t/a, category: statistic, index: i,
+          source_hint: "作物产量，统计数据（GB 表 B.2）；统计部门"}
+      D: {name: 第 i 种作物对昆虫授粉的依赖程度（授粉昆虫对第 i 种作物的增产效果）, symbol: D_i, unit: "%", category: statistic, index: i,
+          source_hint: "作物对昆虫授粉依赖程度，地面监测（GB 表 B.2）；监测数据或相关文献资料"}
+      P: {name: 第 i 种作物的价格, symbol: P_i, unit: 元/kg, category: price, index: i,
+          source_hint: "各类作物单价（GB 表 B.3）；统计年鉴或定价部门"}
+    calc:
+      - {id: Qps, expr: "sum_i(Y[i]*D[i]/100*10**3)", unit: kg/a, ref: A.70}
+      - {id: Vps, expr: "sum_i(Y[i]*D[i]/100*10**3*P[i])", unit: 元/a, ref: A.71}
+    physical: Qps
+    value: Vps
