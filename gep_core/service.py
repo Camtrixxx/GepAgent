@@ -46,6 +46,7 @@ class GepService:
         self.root = root
         self.kb = kb or load()
         self.store = Store(root / "gep.sqlite")
+        rules.REGION_PARENTS.update(self.kb.meta.get("region_parents", {}))
 
     # -- knowledge ---------------------------------------------------------
     def _method(self, code: str, region: str, method_id: str | None = None, year: int | None = None) -> Method:

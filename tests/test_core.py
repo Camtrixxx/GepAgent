@@ -176,3 +176,25 @@ def test_non_statutory_two_sources_is_grade_b(svc):
     out = svc.submit(lookup("RS-5.y", 120, "kWh/m³", scope="海淀", source="某研究报告",
                             extra={"second_value": 121}), "RS-5")
     assert out["grade"] == "B"
+
+
+def test_bare_number_snippet_fails_v04(svc):
+    out = svc.submit(lookup("RS-5.y", 120, "kWh/m³", snippet="120"), "RS-5")
+    assert any(f["rule"] == "V-04" and "上下文" in f["detail"] for f in out["failures"])
+
+
+def test_snippet_matches_across_pdf_control_chars(svc):
+    snippet = "表E.7 固定二氧化碳速率相关参数 参数名称 参考值 单位 0.758 (t·C/(hm2·a))"
+    out = svc.submit(lookup("RS-3.ECSR[森林]", 0.758, "t C/(hm²·a)", snippet=snippet,
+                            source="DB11/T 2059-2022 表E.7", data_year=2022), "RS-3")
+    assert not any(f["rule"] == "V-04" for f in out.get("failures", [])), out.get("failures")
+
+
+def test_first_submission_is_downgraded_for_coarser_scope(tmp_path):
+    from gep_core import rules
+    rules.REGION_PARENTS.clear()
+    svc = GepService(tmp_path)
+    out = svc.submit(lookup("RS-3.SCSR[森林]", 0.448, "t C/(hm²·a)", scope="北京", data_year=2022,
+                            snippet="表E.7 固定二氧化碳速率相关参数 参数名称 参考值 单位 0.758 (t·C/(hm2·a)) 0.448"),
+                     "RS-3")
+    assert out["grade"] == "B"

@@ -9,7 +9,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-RULE_VERSION = "2026.11.09-r1"
+RULE_VERSION = "2026.11.09-r2"
 
 # 法定源：标准、统计年鉴、政府公报与价格文件。命中且时空匹配 → A。
 # 法定源：标准、统计年鉴与公报、各级政府及其部门（部、委、局、厅）的发布物
@@ -19,8 +19,10 @@ STATUTORY = re.compile(
     r"发改委|价格)")
 DOWNGRADE = {"A": "B", "B": "C", "C": "C", "D": "D"}
 CITY_LEVEL_OK = {"price", "method_constant"}
+# a bare number like "15320.35" occurs somewhere in almost any long snapshot; demand its label too
+MIN_SNIPPET_CONTEXT = 6
 # 空间层级：区 ⊂ 市 ⊂ 华北 ⊂ 全国
-REGION_PARENTS: dict[str, list[str]] = {}  # filled from kb meta.yaml region_parents by validate()
+REGION_PARENTS: dict[str, list[str]] = {}  # filled from kb meta.yaml region_parents by GepService
 
 UNIT_ALIASES = {"km2": "km²", "m3/a": "m³/a", "t/m3": "t/m³", "元/m3": "元/m³", "kwh/m³": "kWh/m³",
                 "kwh/m3": "kWh/m³", "元/kwh": "元/kWh", "kj/(m2·d)": "kJ/(m²·d)", "g/cm3": "g/cm³"}
@@ -36,7 +38,8 @@ def norm_unit(u: str) -> str:
 
 
 def _norm_text(s: str) -> str:
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", s or ""))
+    # drop whitespace and control chars (PDF extraction leaves NULs where symbols were)
+    return re.sub(r"[\s\x00-\x1f\x7f]+", "", unicodedata.normalize("NFKC", s or ""))
 
 
 def _numbers(s: str) -> list[float]:
@@ -103,7 +106,6 @@ def validate(ev, spec: dict, kb, region: str, year: int, store) -> dict:
         if not ok:
             fails.append({"rule": rid, "code": code, "detail": msg})
 
-    REGION_PARENTS.update(kb.meta.get("region_parents", {}))
     cat = kb.meta["categories"][spec["category"]]
     t = re.search(r"\[(.+)\]$", ev.param_key)
     t = t.group(1) if t else None
@@ -134,8 +136,11 @@ def validate(ev, spec: dict, kb, region: str, year: int, store) -> dict:
         msgs.append("缺来源")
     if ev.channel == "lookup":
         snap = Path(ev.snapshot) if ev.snapshot else None
+        context = re.findall(r"[\u4e00-\u9fffA-Za-z]", unicodedata.normalize("NFKC", ev.snippet or ""))
         if not ev.snippet:
             msgs.append("缺原文片段")
+        elif len(context) < MIN_SNIPPET_CONTEXT:
+            msgs.append(f"原文片段须包含指标名称等上下文（至少 {MIN_SNIPPET_CONTEXT} 个文字），不能只有数字")
         elif not (snap and snap.is_file()):
             msgs.append("快照不存在")
         elif _norm_text(ev.snippet) not in _norm_text(snap.read_text(errors="ignore")):
