@@ -20,3 +20,6 @@ __pycache__/
 # source documents (standards PDFs, requirements doc): kept locally, not in git
 *.pdf
 *.docx
+
+# report build output (regenerate: cd docs/report && make)
+docs/report/*.pdf

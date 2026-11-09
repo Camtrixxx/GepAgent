@@ -1,0 +1,264 @@
+% GEP 核算智能体阶段工作汇报。编译：cd docs/report && make
+\documentclass[UTF8,fontset=fandol,zihao=5,a4paper]{ctexart}
+\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,tabularx,array,enumitem,multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz,caption,fancyhdr,hyperref,float}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{ink}{HTML}{18354A}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{gold}{HTML}{B67827}
+\definecolor{pale}{HTML}{EDF5F7}
+\definecolor{muted}{HTML}{586975}
+\definecolor{warn}{HTML}{B5462F}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,
+ pdftitle={GEP 核算智能体阶段工作汇报},pdfauthor={heyuhang},bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}GEP 核算智能体}
+\fancyhead[R]{\small\color{muted}阶段工作汇报 · 2026 年 11 月}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\ctexset{section={format=\Large\bfseries\color{ink}},subsection={format=\large\bfseries\color{ink}}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\setlist{nosep,leftmargin=1.6em,topsep=4pt}
+\renewcommand{\arraystretch}{1.3}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{0.97\linewidth}{\small #1}}\par\smallskip}
+\newcommand{\done}{\textcolor{teal}{\textbf{已完成}}}
+\newcommand{\partdone}{\textcolor{gold}{\textbf{部分完成}}}
+\newcommand{\todo}{\textcolor{muted}{\textbf{未开始}}}
+\newcommand{\kpi}[2]{\begin{tabular}{@{}c@{}}{\fontsize{20}{22}\selectfont\bfseries\color{teal}#1}\\[1pt]{\small\color{muted}#2}\end{tabular}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{ink} GEP 核算智能体：阶段工作汇报}\par\medskip
+{\large\color{muted} 知识库、确定性核算核心与智能体原型}\par\medskip
+{\small\color{muted} 2026 年 11 月 9 日}
+\end{center}
+\vspace{2mm}
+
+\section*{摘要}
+
+本阶段的目标是在开源智能体框架上搭建 GEP 核算智能体，并与需求说明书对齐。目前完成了三件事：
+
+\begin{enumerate}
+\item \textbf{完整知识库}：把国标 GB/T 46869-2025 和北京地标 DB11/T 2059-2022 的全部核算科目转录为结构化数据。共 22 个科目、65 种计算方法、36 张附录参考值表。
+\item \textbf{确定性核算核心}：定级、六条自动校验规则、九态状态机、审计日志和科目计算全部写成代码，不交给大模型决定。缺参数时返回符号表达式，不以 0 代替。
+\item \textbf{可运行的智能体原型}：基于开源框架 nanobot 和 Kimi 大模型，支持终端和浏览器对话。实测中，智能体能自行联网查到北京市发改委电价表，原文逐字核对通过后定为 A 级证据。
+\end{enumerate}
+
+转录过程中发现标准本身存在 26 处问题，其中 4 处直接影响计算结果，需要业务方确认。下一步建议做任务图界面、遥感反演通道，以及业务方确认问题清单。
+
+\begin{center}
+\begin{tabular}{cccccc}
+\kpi{22}{核算科目} & \kpi{65}{计算方法} & \kpi{36}{参考值表} & \kpi{510}{表格数据行} & \kpi{108}{自动测试} & \kpi{26}{标准问题}
+\end{tabular}
+\end{center}
+
+\section{背景与目标}
+
+\subsection{任务来源}
+
+需求说明书 V3.1 要求系统做到以下几点：
+\begin{itemize}
+\item 回答 GEP 科目“是什么、怎么算、值是多少”三类问题；
+\item 缺失参数按“查证 → 反演 → 评估”三级取数；
+\item 由系统自动校验，不设人工复核；
+\item 所有取值可追溯到来源。
+\end{itemize}
+
+需求说明书只规定了要做什么，没有给实现方案。本阶段的工作是选定技术路线，并把核算依据转成机器可用的形式。
+
+\subsection{核心难点}
+
+GEP 核算对可信度要求很高。通用大模型的问题是会“编造”数值和出处，同一问题多次回答结果也可能不一样。需求说明书则要求“同一输入必得同一结论”“编造来源为 0”。因此，方案的关键是：\textbf{大模型负责理解和检索，核算判断交给确定性代码}。
+
+\section{技术路线}
+
+\subsection{框架选型}
+
+我们调研了通用智能体框架和遥感智能体两类项目，结论如下。
+
+\begin{table}[H]
+\centering\small
+\caption{主要候选项目对比}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+项目 & 许可 & 评价 \\
+\midrule
+\textbf{nanobot}（港大） & MIT & \textbf{选用}。Python 实现，与现有环境一致；核心代码约 2.5 万行，团队能读懂、能改；内置 Kimi、MCP 工具协议、技能、长期记忆和浏览器界面 \\
+DeerFlow 2.0（字节） & MIT & 备选。擅长长任务和深度检索，但依赖重，服务器部署建议 8 核 16G \\
+Hermes Agent & MIT & 主打“自我改进”，与核算要求的确定性冲突 \\
+Pydantic AI 等开发库 & MIT & 只是开发库，界面、记忆都要自己搭 \\
+Earth-Agent 等遥感智能体 & — & 多为科研代码，适合借鉴工具设计，不适合做底座 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+调研中没有找到现成的 GEP 核算智能体，这一方向目前是空白。
+
+\subsection{总体架构}
+
+系统分为对话层和核算层（图~\ref{fig:arch}）。
+\begin{itemize}
+\item \textbf{对话层}：nanobot 加 Kimi，负责理解问题、联网检索、读文档和组织回答。
+\item \textbf{核算层}：我们自己开发的 \texttt{gep\_core}，负责知识库、校验、状态和计算。
+\end{itemize}
+两层之间只通过 12 个标准化工具（MCP 协议）连接。大模型只能“提交候选证据”，不能直接设定状态、等级或计算结果。
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=ink,rounded corners=2pt,fill=white,align=center,minimum height=9mm,inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]},color=ink}]
+\node[box,minimum width=28mm] (user) {用户\\浏览器 / 终端};
+\node[box,right=8mm of user,minimum width=40mm] (llm) {nanobot + Kimi\\理解 · 检索 · 解释};
+\node[box,right=8mm of llm,minimum width=30mm,fill=pale] (mcp) {12 个 MCP 工具\\只能提交候选证据};
+\node[box,below=12mm of mcp,minimum width=30mm] (svc) {业务层\\唯一写入通道};
+\node[box,left=6mm of svc,minimum width=24mm] (rules) {定级 + 六条校验};
+\node[box,left=6mm of rules,minimum width=24mm] (kb) {知识库\\22 科目 65 方法};
+\node[box,below=8mm of svc,minimum width=30mm] (eng) {计算引擎\\数值 / 符号结果};
+\node[box,left=6mm of eng,minimum width=54mm] (db) {证据库 · 状态机 · 只增审计日志};
+\draw[arr] (user)--(llm); \draw[arr] (llm)--(mcp); \draw[arr] (mcp)--(svc);
+\draw[arr] (svc)--(rules); \draw[arr] (rules)--(kb); \draw[arr] (svc)--(eng); \draw[arr] (svc.south west)--(db.north east);
+\begin{scope}[on background layer]
+\node[draw=teal,dashed,rounded corners,fit=(kb)(rules)(svc)(eng)(db),inner sep=4mm,
+  label={[teal,font=\small\bfseries]below:确定性核算核心 gep\_core（自研）}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{系统架构。虚线框内全部是确定性代码，同一输入结果永远一致。}
+\label{fig:arch}
+\end{figure}
+
+\section{主要工作}
+
+\subsection{完整知识库}
+
+我们把两部标准的全部核算科目转录为结构化数据，每个科目一个文件。数据包括：定义、适用生态系统、各方法公式（带公式编号）、参数（符号、单位、类别、数据来源部门、参考值及出处）。
+
+\begin{table}[H]
+\centering\small
+\caption{知识库覆盖范围}
+\begin{tabularx}{\linewidth}{@{}l c Y@{}}
+\toprule
+大类 & 科目数 & 内容 \\
+\midrule
+物质产品 & 7 & 农、林、牧、渔产品，淡水资源，生态能源，其他物质产品 \\
+调节服务 & 12 & 水源涵养、土壤保持、固碳、氧气提供、气候调节、洪水调蓄、空气净化、水净化、噪声消减、作物授粉、防风固沙、海岸防护 \\
+文化服务 & 3 & 旅游康养、景观增值、休闲游憩；含北京地标附录 F 的问卷调查模型与质控规则 \\
+\midrule
+合计 & 22 & 65 种方法（北京地标 28 种、国标 37 种），543 个参数，199 个计算步骤；36 张附录表共 510 行 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{方法选择}：北京及其辖区默认用北京地标，其他地区默认用国标。同一科目有多种方法时全部保留，并记录标准写的优先顺序。例如固碳有生物量法、固碳速率法和 NEP 法三类，共 8 种。
+\item \textbf{转录质量}：PDF 的文字层会把公式上下标弄乱，所以所有公式都对照标准页面截图逐条转录。
+\item \textbf{格式检查}：自动检查程序会拒绝格式错误、未声明的变量、单位不一致和失效的表格引用，目前 0 个错误。
+\item \textbf{与需求说明书的对应}：需求说明书 17 个科目中，16 个在标准中有对应方法。“科研与自然教育”两部标准都没有依据，只登记、不设方法。另有 5 处命名或拆分与标准不一致，已逐条说明。
+\end{itemize}
+
+\subsection{确定性核算核心}
+
+\begin{table}[H]
+\centering\small
+\caption{需求说明书机制的实现情况}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+机制 & 实现方式 \\
+\midrule
+证据定级 & 按需求说明书第 5 章自动判定 A/B/C/D 四级。法定来源为 A；两源一致为 B；单源或两源冲突为 C；评估值为 D。用上级尺度的数据（如华北的值用于海淀）时自动降一级 \\
+六条校验规则 & 口径、量纲、时空、来源、复算、一致，每次写入前全部执行，结论连同规则版本号一起存档 \\
+防编造 & 原文片段必须能在系统自己保存的网页或标准快照中逐字找到；提交的数值必须能从片段中读出，偏差不超过 5\% \\
+状态机 & S0–S8 九种状态。校验不通过时自动回退；同一参数连续 3 次不通过升为“缺失”。没有任何工具能人工改判 \\
+缺值处理 & 只代入通过校验的参数，其余保留为符号，返回带缺失清单的符号表达式，绝不以 0 代替 \\
+审计 & 每次取数、状态变化、明细登记都写入日志。日志只能追加，删除或修改会被数据库直接拒绝 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{智能体原型与实测}
+
+智能体已经可以在终端和浏览器中使用。我们用真实问题测试了全流程。
+
+\begin{table}[H]
+\centering\small
+\caption{实测案例}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+测试问题 & 结果 \\
+\midrule
+海淀区土壤容重取多少 & 从北京地标附录 E.3 查到 1.3163 t/m³。因为该值适用于“华北”，系统自动从 A 级降为 B 级，状态为已确定，校验全部通过 \\
+北京居民电价 & 智能体自行联网找到北京市发改委电价表，存下快照，摘出原文“一档 1-240(含) 不满1千伏 0.4883”。原文逐字核对通过，定为 A 级。随后计算气候调节，系统如实返回“1/20 就绪”和符号表达式 \\
+北京洪水调蓄怎么算 & 按植被、水田、城市水域、水库、湖泊、沼泽六类分别讲解公式和参数，说明与国标的差异，并主动指出标准中湖泊面积口径不明确的地方 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\note{质量保障：108 条自动测试全部通过。测试覆盖需求说明书第 8 章验收用例 3、8、9、10、11，以及片段造假、超期、跨区、三次失败升级、审计不可删等情况；另对全部 65 种方法逐一代入随机值求值，确认都能算出有限数值。}
+
+\section{发现的标准问题}
+
+转录过程中，我们在两部标准中共发现 26 处问题，包括数值、量纲、符号复用和交叉引用，均已记录页码。下面 4 处会直接影响计算结果，需要业务方或标准编制单位确认。
+
+\begin{table}[H]
+\centering\small
+\caption{影响结果的关键问题}
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+科目 & 位置 & 问题 & 影响 \\
+\midrule
+水源涵养 & DB11 表 C.2 & CN 值印成 0–1 的小数，公式要求 0–100；湿地 CN = 0 会除零 & \textcolor{warn}{北京方法无法计算} \\
+防风固沙 & DB11 式 B.26 & 印为 $\times10^{-3}$，按单位推应为 $\times10^{3}$ & \textcolor{warn}{相差 $10^{6}$ 倍} \\
+作物授粉 & GB 式 A.70 & 公式漏了百分数和吨换千克的换算 & 已按单位补齐，待确认 \\
+固碳 & GB 表 C.16/C.17 & 灌丛 26 个值与森林完全相同；红树林速率两表冲突 & 灌丛固碳可能失真 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{与需求说明书的对照}
+
+\begin{table}[H]
+\centering\small
+\caption{P0 级需求完成情况}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+需求 & 状态 & 说明 \\
+\midrule
+FR-02 方法与公式查询 & \done & 覆盖全部科目，带公式编号与出处 \\
+FR-03 取数编排 & \done & 生成取数计划；共用参数（如生态系统面积）只取一次 \\
+FR-05 缺值处理 & \done & 返回符号表达式 \\
+FR-13/14 自动校验与拦截 & \done & 六条规则、自动回退、三次失败升级 \\
+FR-15 审计留痕 & \done & 只能追加；暂未记录操作人角色与来源 IP \\
+FR-01 意图识别与追问 & \partdone & 由大模型按工作流程完成，尚无专门测试集 \\
+FR-04 三级取数 & \partdone & 查证、评估可用；\textbf{反演通道未接入} \\
+FR-16 证据查看 & \partdone & 原文片段与快照已存储，缺依据卡片界面 \\
+FR-07/08/09 任务图 & \partdone & 已有数据接口，\textbf{缺可视化界面} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+按约定，需求说明书第 6 章的 REST 接口和海淀遥感嵌入（embedding）的接入暂不实施。
+
+\section{下一步计划}
+
+\begin{enumerate}
+\item \textbf{任务图界面}：按需求说明书第 4 章实现科目与参数的可视化，包括状态着色、依据卡片和筛选。数据接口已经具备。
+\item \textbf{遥感反演通道}：接入现有的玄女表征模型，用少量样本估计植被覆盖度、植被覆盖因子等参数。这样三级取数就完整了，土壤保持、防风固沙这类需要栅格数据的科目也能计算。
+\item \textbf{标准问题确认}：把 26 处问题清单（附页码）交业务方确认，优先处理上表中的 4 处。
+\item \textbf{试点核算}：选定海淀 2025 年，从气候调节、洪水调蓄等数据条件较好的科目开始，跑出第一份带完整证据链的核算结果。
+\end{enumerate}
+
+\section*{需要协调的事项}
+
+\begin{itemize}
+\item 请业务方确认标准问题清单，特别是前 4 处关键问题。
+\item 需求说明书中的“科研与自然教育”科目在两部标准中都没有依据，需要明确核算方法的出处。
+\item 试点所需的统计数据，例如生态系统分类图、气象站逐日数据、水库库容，最好由业务方协助提供，这样能减少大模型联网检索带来的不确定性。
+\end{itemize}
+
+\end{document}
