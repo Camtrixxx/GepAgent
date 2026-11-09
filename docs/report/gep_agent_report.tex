@@ -28,14 +28,14 @@
 \newcommand{\note}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{0.97\linewidth}{\small #1}}\par\smallskip}
 \newcommand{\done}{\textcolor{teal}{\textbf{已完成}}}
 \newcommand{\partdone}{\textcolor{gold}{\textbf{部分完成}}}
-\newcommand{\todo}{\textcolor{muted}{\textbf{未开始}}}
 \newcommand{\kpi}[2]{\begin{tabular}{@{}c@{}}{\fontsize{20}{22}\selectfont\bfseries\color{teal}#1}\\[1pt]{\small\color{muted}#2}\end{tabular}}
+\newcommand{\tool}[1]{\texttt{\small #1}}
 
 \begin{document}
 
 \begin{center}
 {\LARGE\bfseries\color{ink} GEP 核算智能体：阶段工作汇报}\par\medskip
-{\large\color{muted} 知识库、确定性核算核心与智能体原型}\par\medskip
+{\large\color{muted} 知识库、确定性核算层与智能体原型}\par\medskip
 {\small\color{muted} 2026 年 11 月 9 日}
 \end{center}
 \vspace{2mm}
@@ -46,7 +46,7 @@
 
 \begin{enumerate}
 \item \textbf{完整知识库}：把国标 GB/T 46869-2025 和北京地标 DB11/T 2059-2022 的全部核算科目转录为结构化数据。共 22 个科目、65 种计算方法、36 张附录参考值表。
-\item \textbf{确定性核算核心}：定级、六条自动校验规则、九态状态机、审计日志和科目计算全部写成代码，不交给大模型决定。缺参数时返回符号表达式，不以 0 代替。
+\item \textbf{确定性核算层}：自研的独立后端，负责定级、六条自动校验规则、九态状态机、审计日志和科目计算，全部由代码决定，不交给大模型。核算层通过 12 个标准化工具接入智能体；大模型只能提交候选证据，无权改判。缺参数时返回符号表达式，不以 0 代替。
 \item \textbf{可运行的智能体原型}：基于开源框架 nanobot 和 Kimi 大模型，支持终端和浏览器对话。实测中，智能体能自行联网查到北京市发改委电价表，原文逐字核对通过后定为 A 级证据。
 \end{enumerate}
 
@@ -54,7 +54,7 @@
 
 \begin{center}
 \begin{tabular}{cccccc}
-\kpi{22}{核算科目} & \kpi{65}{计算方法} & \kpi{36}{参考值表} & \kpi{510}{表格数据行} & \kpi{108}{自动测试} & \kpi{26}{标准问题}
+\kpi{22}{核算科目} & \kpi{65}{计算方法} & \kpi{36}{参考值表} & \kpi{12}{核算工具} & \kpi{108}{自动测试} & \kpi{26}{标准问题}
 \end{tabular}
 \end{center}
 
@@ -100,37 +100,281 @@ Earth-Agent 等遥感智能体 & — & 多为科研代码，适合借鉴工具�
 
 调研中没有找到现成的 GEP 核算智能体，这一方向目前是空白。
 
-\subsection{总体架构}
+\subsection{分层架构}
 
-系统分为对话层和核算层（图~\ref{fig:arch}）。
+系统自上而下分为五层（图~\ref{fig:layers}）：
 \begin{itemize}
-\item \textbf{对话层}：nanobot 加 Kimi，负责理解问题、联网检索、读文档和组织回答。
-\item \textbf{核算层}：我们自己开发的 \texttt{gep\_core}，负责知识库、校验、状态和计算。
+\item \textbf{交互层}：用户在浏览器或终端里提问。
+\item \textbf{智能体层}：开源的 nanobot 框架加 Kimi 大模型。负责理解问题、联网检索、阅读文档、组织回答。
+\item \textbf{工具接口层}：12 个按 MCP 协议定义的工具，是智能体调用核算层的唯一通道。
+\item \textbf{核算层}：自研的 \texttt{gep\_core}，负责知识库、定级、校验、状态和计算。
+\item \textbf{数据层}：知识库文件、证据数据库、来源快照。
 \end{itemize}
-两层之间只通过 12 个标准化工具（MCP 协议）连接。大模型只能“提交候选证据”，不能直接设定状态、等级或计算结果。
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[font=\small,
-  box/.style={draw=ink,rounded corners=2pt,fill=white,align=center,minimum height=9mm,inner sep=4pt},
-  arr/.style={-{Stealth[length=2mm]},color=ink}]
-\node[box,minimum width=28mm] (user) {用户\\浏览器 / 终端};
-\node[box,right=8mm of user,minimum width=40mm] (llm) {nanobot + Kimi\\理解 · 检索 · 解释};
-\node[box,right=8mm of llm,minimum width=30mm,fill=pale] (mcp) {12 个 MCP 工具\\只能提交候选证据};
-\node[box,below=12mm of mcp,minimum width=30mm] (svc) {业务层\\唯一写入通道};
-\node[box,left=6mm of svc,minimum width=24mm] (rules) {定级 + 六条校验};
-\node[box,left=6mm of rules,minimum width=24mm] (kb) {知识库\\22 科目 65 方法};
-\node[box,below=8mm of svc,minimum width=30mm] (eng) {计算引擎\\数值 / 符号结果};
-\node[box,left=6mm of eng,minimum width=54mm] (db) {证据库 · 状态机 · 只增审计日志};
-\draw[arr] (user)--(llm); \draw[arr] (llm)--(mcp); \draw[arr] (mcp)--(svc);
-\draw[arr] (svc)--(rules); \draw[arr] (rules)--(kb); \draw[arr] (svc)--(eng); \draw[arr] (svc.south west)--(db.north east);
-\begin{scope}[on background layer]
-\node[draw=teal,dashed,rounded corners,fit=(kb)(rules)(svc)(eng)(db),inner sep=4mm,
-  label={[teal,font=\small\bfseries]below:确定性核算核心 gep\_core（自研）}] {};
-\end{scope}
+\begin{tikzpicture}[font=\footnotesize,
+  gcell/.style={draw=ink,fill=white,rounded corners=2pt,align=center,inner sep=2pt},
+  glname/.style={align=center,font=\footnotesize\bfseries,color=ink,text width=22mm},
+  gconn/.style={{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]},color=ink},
+  gcl/.style={font=\scriptsize,color=muted,anchor=west}]
+\draw[ink!50,rounded corners=3pt] (0,0) rectangle (16,-1.4);
+\draw[ink!50,rounded corners=3pt,fill=ink!3] (0,-1.9) rectangle (16,-4.1);
+\draw[ink,dashed,rounded corners=3pt,fill=gold!6] (0,-4.6) rectangle (16,-6.2);
+\draw[teal,thick,rounded corners=3pt,fill=pale] (0,-6.7) rectangle (16,-8.9);
+\draw[ink!50,rounded corners=3pt,fill=ink!3] (0,-9.4) rectangle (16,-10.8);
+\node[glname] at (1.3,-0.7) {交互层};
+\node[glname] at (1.3,-3.0) {智能体层\\{\scriptsize\mdseries nanobot（开源）}};
+\node[glname] at (1.3,-5.4) {工具接口层\\{\scriptsize\mdseries MCP 协议}};
+\node[glname,color=teal] at (1.3,-7.8) {核算层\\{\scriptsize\mdseries gep\_core（自研）}};
+\node[glname] at (1.3,-10.1) {数据层};
+% interaction
+\node[gcell,minimum width=30mm,minimum height=8mm] at (5.0,-0.7) {浏览器界面};
+\node[gcell,minimum width=30mm,minimum height=8mm] at (8.6,-0.7) {终端};
+\node[gcell,dashed,draw=muted,text=muted,minimum width=34mm,minimum height=8mm] at (12.4,-0.7) {任务图界面（规划中）};
+% agent
+\node[gcell,minimum width=34mm,minimum height=14mm] (kimi) at (4.6,-3.0) {\textbf{Kimi 大模型}\\理解问题 · 检索\\组织回答};
+\node[gcell,draw=teal,minimum width=34mm,minimum height=14mm] (skill) at (8.4,-3.0) {\textbf{工作流程 Skill}\\写给模型的规则\\不编造 · 不心算 · 不改判};
+\node[gcell,minimum width=28mm,minimum height=14mm] at (11.8,-3.0) {\textbf{内置工具}\\联网搜索\\读文件};
+\node[gcell,minimum width=22mm,minimum height=14mm] at (14.75,-3.0) {\textbf{会话}\\\textbf{与记忆}};
+\draw[-{Stealth[length=1.5mm]},teal,thick] (skill.west)--(kimi.east);
+% tools
+\node[gcell,minimum width=40mm,minimum height=11mm] at (5.2,-5.4) {\textbf{知识查询（4 个）}\\科目 · 方法 · 参考表 · 原文};
+\node[gcell,minimum width=42mm,minimum height=11mm] at (9.6,-5.4) {\textbf{取数（5 个）}\\计划 · 快照 · 提交证据 · 明细 · 缺失};
+\node[gcell,minimum width=34mm,minimum height=11mm] at (13.6,-5.4) {\textbf{计算与查看（3 个）}\\计算 · 任务图 · 审计};
+% core
+\foreach \x/\t in {4.0/{\textbf{业务层}\\service\\{\scriptsize 唯一写入通道}},
+                   6.6/{\textbf{知识库}\\kb\\{\scriptsize 公式展开 · 选方法}},
+                   9.2/{\textbf{定级与校验}\\rules\\{\scriptsize A–D · V-01～V-06}},
+                   11.8/{\textbf{计算引擎}\\engine\\{\scriptsize 数值 / 符号结果}},
+                   14.4/{\textbf{存储}\\store\\{\scriptsize 状态机 · 审计}}}
+  \node[gcell,draw=teal,text width=21mm,minimum height=14mm] at (\x,-7.8) {\t};
+% data
+\node[gcell,minimum width=40mm,minimum height=9mm] at (5.2,-10.1) {知识库文件（YAML）\\22 科目 · 36 张表};
+\node[gcell,minimum width=42mm,minimum height=9mm] at (9.6,-10.1) {证据库（SQLite）\\证据 · 状态 · 明细 · 审计};
+\node[gcell,minimum width=34mm,minimum height=9mm] at (13.6,-10.1) {来源快照\\网页 · PDF · 标准全文};
+% connectors
+\draw[gconn] (8.6,-1.4)--(8.6,-1.9) node[gcl,midway,xshift=1mm]{自然语言提问 / 回答};
+\draw[gconn] (8.6,-4.1)--(8.6,-4.6) node[gcl,midway,xshift=1mm]{模型选择工具、填写参数（JSON）};
+\draw[gconn] (8.6,-6.2)--(8.6,-6.7) node[gcl,midway,xshift=1mm]{函数调用（核算层作为子进程运行）};
+\draw[gconn] (8.6,-8.9)--(8.6,-9.4) node[gcl,midway,xshift=1mm]{读写};
 \end{tikzpicture}
-\caption{系统架构。虚线框内全部是确定性代码，同一输入结果永远一致。}
-\label{fig:arch}
+\caption{分层架构。Skill 是写给模型看的流程说明，载入模型上下文后起作用（绿色箭头）。智能体只能经过工具接口层（虚线框）调用核算层；核算层（蓝绿色）及以下全部是确定性代码，同一输入结果永远一致。}
+\label{fig:layers}
+\end{figure}
+
+\subsection{核算层的定位}
+
+核算层是一个\textbf{独立的后端系统}，不是一个普通的工具调用，也不是 Skill。三者的分工如下：
+
+\begin{table}[H]
+\centering\small
+\caption{Skill、工具接口与核算层的分工}
+\begin{tabularx}{\linewidth}{@{}l Y Y l@{}}
+\toprule
+组成 & 是什么 & 放在哪里 & 由谁执行 \\
+\midrule
+工作流程 Skill & 一份说明书，规定步骤和硬性规则 & 载入大模型的上下文 & 大模型照着做 \\
+12 个工具 & 函数接口，规定能做哪些操作、参数格式 & nanobot 启动时拉起核算层进程，把工具清单交给大模型 & 大模型决定调哪个 \\
+核算层 & 知识库、规则、状态机、计算引擎和数据库 & 工具背后的代码和数据 & 代码执行，结果确定 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+打个比方：智能体是操作员，Skill 是操作规程，工具是仪表盘上的按钮，核算层是按钮后面的设备和账本。核算层和一般工具（如联网搜索）有三点不同：
+
+\begin{enumerate}
+\item \textbf{有状态}：一般工具调用完就结束。核算层长期保存每个参数的证据、状态和审计日志，是系统里唯一的权威记录。
+\item \textbf{有裁决权}：大模型只能提交候选证据。能否入库、定几级、算出多少，都由核算层决定，大模型无法改动。
+\item \textbf{可独立复用}：核算层不依赖智能体。后续的任务图界面、对外接口可以直接调用业务层；如果更换智能体框架，核算层不用改。
+\end{enumerate}
+
+\section{核算层的执行过程}
+
+核算层对外有两条主要路径：\textbf{写入路径}，即提交证据；\textbf{计算路径}，即计算科目。其他工具都是只读的。
+
+\subsection{工具接口}
+
+\begin{table}[H]
+\centering\small
+\caption{核算层开放的 12 个工具}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+类别 & 工具 & 作用 \\
+\midrule
+\multirow{4}{*}{知识查询} & \tool{list\_subjects} & 列出全部科目及其在两部标准中的章节 \\
+ & \tool{get\_subject\_method} & 科目定义、各方法的公式与参数，标出该地区默认方法 \\
+ & \tool{get\_reference\_table} & 读取附录参考值表，可按省份、生态类型过滤 \\
+ & \tool{search\_standard} & 在标准全文中逐字检索原文 \\
+\midrule
+\multirow{5}{*}{取数} & \tool{plan\_subject} & 生成取数计划：参数键、当前状态、允许通道、参考值、数据来源部门 \\
+ & \tool{snapshot\_url} & 由核算层自己抓取网页或 PDF，存为快照 \\
+ & \tool{submit\_evidence} & 提交候选证据，自动定级、校验、更新状态 \\
+ & \tool{set\_index\_members} & 登记作物、景区、道路等明细清单 \\
+ & \tool{mark\_missing} & 三条通道都失败时把参数标为缺失 \\
+\midrule
+\multirow{3}{*}{计算与查看} & \tool{compute\_subject} & 计算实物量和价值量；参数不全时返回符号表达式 \\
+ & \tool{get\_graph} & 任务图数据：节点、边、状态汇总 \\
+ & \tool{get\_audit} & 查询审计日志（只读） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+工具清单里有意没有“设置状态”“修改等级”“解锁”这类操作，所以大模型从接口上就无法改判。
+
+\subsection{写入路径：提交一条证据}
+
+大模型每找到一个参数值，就调用 \tool{submit\_evidence} 提交。核算层按图~\ref{fig:write} 的六步处理。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  gstp/.style={draw=ink,fill=white,rounded corners=2pt,text width=64mm,align=left,inner sep=4pt},
+  gdec/.style={draw=gold,fill=gold!8,rounded corners=2pt,text width=64mm,align=left,inner sep=4pt},
+  grej/.style={draw=warn,fill=warn!6,rounded corners=2pt,text width=44mm,align=left,inner sep=4pt},
+  gokb/.style={draw=teal,fill=pale,rounded corners=2pt,text width=60mm,align=left,inner sep=4pt},
+  gbad/.style={draw=warn,fill=warn!6,rounded corners=2pt,text width=60mm,align=left,inner sep=4pt},
+  garr/.style={-{Stealth[length=1.8mm]},color=ink},
+  gyn/.style={font=\scriptsize,color=muted},
+  node distance=4mm]
+\node[gstp,fill=pale] (s0) {\textbf{入口}：大模型调用 \tool{submit\_evidence}，提交数值、单位、通道、来源、原文片段、快照路径、数据年份、适用范围};
+\node[gdec,below=of s0] (s1) {\textbf{（1） 参数定位}：这个参数是否属于该科目在该地区所用的方法？};
+\node[gstp,below=of s1] (s2) {\textbf{（2） 自动定级}：按通道和来源判定等级与目标状态。法定来源为 A，两源一致为 B，单源或两源冲突为 C，反演达标为 B，评估为 D；用上级尺度的数据时降一级};
+\node[gstp,below=of s2] (s3) {\textbf{（3） 六条校验}：口径、量纲、时空、来源、复算、一致依次执行。前一条失败也继续执行，一次列出全部问题};
+\node[gdec,below=of s3] (s4) {\textbf{（4） 锁定检查}：这个参数是否已有锁定的合格值？};
+\node[gstp,below=of s4] (s5) {\textbf{（5） 落库}：写入证据记录和审计日志，日志带规则版本和结论};
+\node[gdec,below=of s5] (s6) {\textbf{（6） 校验结论}：六条是否全部通过？};
+\node[grej,right=7mm of s1] (r1) {返回参数错误和该方法的有效参数清单，不写库};
+\node[grej,right=7mm of s4] (r4) {拒绝修改，须先解锁，不写库};
+\node[gokb,anchor=north] (y) at ($(s6.south)+(-3.25,-0.9)$) {\textbf{通过}：状态置为目标状态。A/B 级查证 → S2，反演达标 → S5，评估 → S7。S2、S5 自动锁定，可计入正式成果；C 级停在 S3，不计入};
+\node[gbad,anchor=north] (n) at ($(s6.south)+(3.25,-0.9)$) {\textbf{不通过}：失败次数加 1，状态回退到 S3（查证、评估）或 S6（反演），返回失败的规则和原因码；连续 3 次不通过 → S8 缺失};
+\draw[garr] (s0)--(s1);
+\draw[garr] (s1)--node[gyn,right]{是}(s2);
+\draw[garr] (s2)--(s3); \draw[garr] (s3)--(s4);
+\draw[garr] (s4)--node[gyn,right]{否}(s5);
+\draw[garr] (s5)--(s6);
+\draw[garr] (s1)--node[gyn,above]{否}(r1);
+\draw[garr] (s4)--node[gyn,above]{是}(r4);
+\draw[garr] (s6.south)--++(0,-0.45)-|node[gyn,above,pos=0.25]{是}(y.north);
+\draw[garr] (s6.south)--++(0,-0.45)-|node[gyn,above,pos=0.25]{否}(n.north);
+\end{tikzpicture}
+\caption{写入路径。黄色为判断，红色为拒绝。第 （2） 步到第 （6） 步全部是确定性规则。}
+\label{fig:write}
+\end{figure}
+
+这条路径有三个关键设计：
+\begin{itemize}
+\item \textbf{快照由核算层自己抓取}。大模型只能提供网址，网页内容由核算层下载保存。校验时，提交的原文片段必须能在快照里逐字找到，数值必须能从片段里读出。大模型即使编造了片段，也过不了校验。
+\item \textbf{规则一次列全}。六条规则无论前面是否失败都全部执行，大模型能一次看到所有问题，有针对性地补证据。
+\item \textbf{合格即锁定}。S2、S5 参数通过校验后自动锁定，之后再提交同一参数会被拒绝，避免合格值被覆盖。解锁没有开放给智能体。
+\end{itemize}
+
+\subsection{参数状态机}
+
+每个参数都处在 S0–S8 九种状态之一（图~\ref{fig:state}）。状态只能由核算层根据定级和校验结果改变。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  gsbox/.style={draw=ink,fill=white,rounded corners=3pt,minimum width=23mm,minimum height=9mm,align=center},
+  gacc/.style={gsbox,draw=teal,fill=teal!15},
+  gtrial/.style={gsbox,draw=gold,fill=gold!14},
+  gmiss/.style={gsbox,draw=warn,fill=warn!10},
+  garr/.style={-{Stealth[length=1.8mm]},color=ink},
+  gback/.style={-{Stealth[length=1.8mm]},color=warn,dashed},
+  glb/.style={font=\scriptsize,color=muted,fill=white,inner sep=1pt}]
+\node[gsbox] (S0) at (0,0) {S0 未取数};
+\node[gsbox] (S1) at (4.2,0) {S1 查证中};
+\node[gacc] (S2) at (9.6,0) {S2 已确定\\A / B 级};
+\node[gsbox] (S3) at (4.2,-2.6) {S3 待反演};
+\node[gsbox] (S4) at (9.6,-2.6) {S4 反演中};
+\node[gacc] (S5) at (14.2,-2.6) {S5 已反演\\B 级，附误差};
+\node[gsbox] (S6) at (9.6,-5.2) {S6 待评估};
+\node[gtrial] (S7) at (14.2,-5.2) {S7 已评估\\D 级，仅试算};
+\node[gmiss] (S8) at (4.2,-5.2) {S8 缺失};
+\draw[garr] (S0)--node[glb,above]{发起取数}(S1);
+\draw[garr] (S1)--node[glb,above]{法定源 / 两源一致}(S2);
+\draw[garr] (S1)--node[glb,right]{无来源 / 两源冲突}(S3);
+\draw[garr] (S3)--node[glb,above]{可反演}(S4);
+\draw[garr] (S4)--node[glb,above]{精度达标}(S5);
+\draw[garr] (S4)--node[glb,right]{精度不达标}(S6);
+\draw[garr] (S6)--node[glb,above]{类比区 / $\geq$3 篇文献}(S7);
+\draw[garr] (S6)--node[glb,above]{三条通道均失败}(S8);
+\draw[garr] (S3)--node[glb,right,align=left]{连续 3 次\\校验不通过}(S8);
+\draw[garr] (S3.south east)++(0,0) to[out=-30,in=180] node[glb,pos=0.45,below left=-1pt]{不可反演类别} (S6.west);
+\draw[gback] (S2.east)-|node[glb,pos=0.25,above]{校验不通过，回退至 S3}(15.9,0)|-(15.9,-1.3)-|(S3.north);
+\draw[gback] (S5.east)-|(16.2,-2.6)|-node[glb,pos=0.75,below]{校验不通过，回退至 S6}(9.6,-6.5)--(S6.south);
+\draw[garr,dashed] (S8.west)-|node[glb,pos=0.7,left,align=right]{补齐数据后\\重新取数}(S0.south);
+\end{tikzpicture}
+\caption{参数状态机。蓝绿色状态可计入正式成果，金色仅可用于试算，红色为缺失；红色虚线为校验不通过时的回退。S1、S4 是进行中状态，当前实现中每次提交直接落到结果状态。}
+\label{fig:state}
+\end{figure}
+
+校验结论（V0 未校验、V1 通过、V2 不通过）与状态分开记录。只有状态为 S2 或 S5、且校验结论为 V1 的参数，才会参与正式计算。
+
+\subsection{计算路径：计算一个科目}
+
+大模型调用 \tool{compute\_subject} 时，核算层按图~\ref{fig:compute} 的四步计算。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  gsbox/.style={draw=ink,fill=white,rounded corners=2pt,text width=25mm,align=center,minimum height=16mm,inner sep=2pt},
+  gout/.style={draw=teal,fill=pale,rounded corners=2pt,text width=24mm,align=center,minimum height=11mm,inner sep=2pt},
+  garr/.style={-{Stealth[length=1.8mm]},color=ink}]
+\node[gsbox] (c1) at (1.35,0) {\textbf{（1） 选方法}\\北京及辖区用 DB11\\其他地区用 GB};
+\node[gsbox] (c2) at (4.45,0) {\textbf{（2） 绑定明细}\\作物、景区、道路等已登记清单};
+\node[gsbox] (c3) at (7.55,0) {\textbf{（3） 取合格参数}\\只取 S2/S5 且校验通过的值};
+\node[gsbox] (c4) at (10.65,0) {\textbf{（4） 代入公式}\\符号计算，未就绪参数保留为符号};
+\node[gout] (o1) at (14.6,0.9) {\textbf{数值结果}\\实物量 + 价值量};
+\node[gout,draw=gold,fill=gold!8] (o2) at (14.6,-0.9) {\textbf{符号表达式}\\+ 缺失参数清单};
+\draw[garr] (c1)--(c2); \draw[garr] (c2)--(c3); \draw[garr] (c3)--(c4);
+\draw[garr] (c4.east)--node[above,font=\scriptsize,sloped,color=muted]{全部就绪}(o1.west);
+\draw[garr] (c4.east)--node[below,font=\scriptsize,sloped,color=muted]{仍有缺失}(o2.west);
+\end{tikzpicture}
+\caption{计算路径。缺参数时不报错、不填 0，而是返回剩余未知量组成的表达式，并列出还缺哪些参数。}
+\label{fig:compute}
+\end{figure}
+
+举例：海淀 2025 年气候调节按北京地标方法共需 20 个参数。只有电价通过校验时，核算层返回“1/20 就绪”，给出代入电价后的表达式，并列出其余 19 个缺失参数。
+
+\subsection{一次完整请求}
+
+图~\ref{fig:seq} 是实测中“查北京电价并计算气候调节”这一请求的完整调用过程。大模型按 Skill 规定的流程决定下一步做什么，所有判断和计算都在核算层完成。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  gactor/.style={draw=ink,fill=pale,rounded corners=2pt,minimum width=27mm,minimum height=8mm,align=center,font=\small\bfseries},
+  gmsg/.style={-{Stealth[length=1.6mm]},color=ink},
+  gret/.style={-{Stealth[length=1.6mm]},color=muted,dashed},
+  glbl/.style={above,inner sep=1.5pt},
+  glife/.style={color=muted!50}]
+\node[gactor] at (0,0) {用户};
+\node[gactor] at (4,0) {Kimi（nanobot）};
+\node[gactor,draw=teal,fill=teal!12] at (9,0) {核算层};
+\node[gactor] at (13.5,0) {外部网站};
+\draw[glife] (0,-0.4)--(0,-12.0); \draw[glife] (4,-0.4)--(4,-12.0);
+\draw[glife,teal] (9,-0.4)--(9,-12.0); \draw[glife] (13.5,-0.4)--(13.5,-12.0);
+\draw[gmsg] (0,-1.0)--(4,-1.0) node[glbl,midway]{查电价，并算海淀气候调节};
+\draw[gmsg] (4,-1.8)--(9,-1.8) node[glbl,midway]{\tool{plan\_subject}(RS-5, 海淀, 2025)};
+\draw[gret] (9,-2.5)--(4,-2.5) node[glbl,midway]{20 个参数键；电价只能查证或评估};
+\draw[gmsg] (4,-3.3)--(13.5,-3.3) node[glbl,pos=0.75]{联网搜索：北京居民电价};
+\draw[gret] (13.5,-3.9)--(4,-3.9) node[glbl,pos=0.25]{候选网址};
+\draw[gmsg] (4,-4.7)--(9,-4.7) node[glbl,midway]{\tool{snapshot\_url}(网址)};
+\draw[gmsg] (9,-5.3)--(13.5,-5.3) node[glbl,midway]{核算层自己抓取网页};
+\draw[gret] (13.5,-5.9)--(9,-5.9) node[glbl,midway]{网页正文};
+\node[draw=teal,fill=pale,rounded corners=2pt,font=\scriptsize] at (9,-6.45) {存为快照};
+\draw[gret] (9,-7.0)--(4,-7.0) node[glbl,midway]{快照路径 + 正文预览};
+\draw[gmsg] (4,-7.8)--(9,-7.8) node[glbl,midway]{\tool{submit\_evidence}(0.4883, 片段, 快照)};
+\node[draw=teal,fill=pale,rounded corners=2pt,text width=36mm,align=center,font=\scriptsize] at (9,-8.6) {定级 A；六条校验全部通过\\状态 S2 并锁定；写审计};
+\draw[gret] (9,-9.4)--(4,-9.4) node[glbl,midway]{已接受：A 级，S2};
+\draw[gmsg] (4,-10.1)--(9,-10.1) node[glbl,midway]{\tool{compute\_subject}(RS-5, 海淀, 2025)};
+\draw[gret] (9,-10.8)--(4,-10.8) node[glbl,midway]{符号表达式；1/20 就绪；缺失清单};
+\draw[gret] (4,-11.6)--(0,-11.6) node[glbl,midway]{电价 0.4883（A 级）；缺 19 项};
+\end{tikzpicture}
+\caption{“查北京电价并计算气候调节”的调用时序。实线为调用，虚线为返回。网页由核算层自己抓取，提交的原文片段在快照中逐字核对。}
+\label{fig:seq}
 \end{figure}
 
 \section{主要工作}
@@ -162,7 +406,7 @@ Earth-Agent 等遥感智能体 & — & 多为科研代码，适合借鉴工具�
 \item \textbf{与需求说明书的对应}：需求说明书 17 个科目中，16 个在标准中有对应方法。“科研与自然教育”两部标准都没有依据，只登记、不设方法。另有 5 处命名或拆分与标准不一致，已逐条说明。
 \end{itemize}
 
-\subsection{确定性核算核心}
+\subsection{需求机制的落实}
 
 \begin{table}[H]
 \centering\small
@@ -247,7 +491,7 @@ FR-07/08/09 任务图 & \partdone & 已有数据接口，\textbf{缺可视化界
 \section{下一步计划}
 
 \begin{enumerate}
-\item \textbf{任务图界面}：按需求说明书第 4 章实现科目与参数的可视化，包括状态着色、依据卡片和筛选。数据接口已经具备。
+\item \textbf{任务图界面}：按需求说明书第 4 章实现科目与参数的可视化，包括状态着色、依据卡片和筛选。数据接口已经具备，界面直接调用核算层，不经过大模型。
 \item \textbf{遥感反演通道}：接入现有的玄女表征模型，用少量样本估计植被覆盖度、植被覆盖因子等参数。这样三级取数就完整了，土壤保持、防风固沙这类需要栅格数据的科目也能计算。
 \item \textbf{标准问题确认}：把 26 处问题清单（附页码）交业务方确认，优先处理上表中的 4 处。
 \item \textbf{试点核算}：选定海淀 2025 年，从气候调节、洪水调蓄等数据条件较好的科目开始，跑出第一份带完整证据链的核算结果。
