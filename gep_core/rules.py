@@ -40,7 +40,9 @@ def _norm_text(s: str) -> str:
 
 
 def _numbers(s: str) -> list[float]:
-    return [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", _norm_text(s))]
+    # keep whitespace: table rows like "2858.04 15320.35" must stay two numbers
+    text = unicodedata.normalize("NFKC", s or "").replace(",", "")
+    return [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", text)]
 
 
 def scope_relation(region: str, scope: str | None) -> str:
