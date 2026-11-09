@@ -165,3 +165,14 @@ def test_numbers_in_table_row_are_not_merged():
     from gep_core.rules import _numbers
     assert 15320.35 in _numbers("海淀区 2858.04 15320.35")
     assert 873601.15 in _numbers("北京市 873,601.15")
+
+
+def test_statutory_source_with_agreeing_second_source_is_grade_a(svc):
+    out = svc.submit(lookup("RS-5.y", 120, "kWh/m³", scope="海淀", extra={"second_value": 121}), "RS-5")
+    assert out["grade"] == "A"
+
+
+def test_non_statutory_two_sources_is_grade_b(svc):
+    out = svc.submit(lookup("RS-5.y", 120, "kWh/m³", scope="海淀", source="某研究报告",
+                            extra={"second_value": 121}), "RS-5")
+    assert out["grade"] == "B"

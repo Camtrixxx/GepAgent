@@ -61,14 +61,16 @@ def grade(ev, spec: dict, region: str) -> tuple[str | None, str, list[str]]:
     notes: list[str] = []
     x = ev.extra or {}
     if ev.channel == "lookup":
+        # §5.3: 法定源 → A；否则两源独立且差异 ≤10% → B；两源冲突或单一非法定源 → C
         second = x.get("second_value")
         if second is not None and ev.value:
             diff = abs(second - ev.value) / abs(ev.value)
             if diff > 0.10:
                 return "C", "S3", [f"两源差异 {diff:.1%} >10%"]
-            g = "B"
-        elif STATUTORY.search(ev.source or ""):
+        if STATUTORY.search(ev.source or ""):
             g = "A"
+        elif second is not None:
+            g = "B"
         else:
             return "C", "S3", ["单一非法定来源"]
         # 价格与方法常数由市级定价部门 / 标准统一给出，市级即法定尺度，不降级（待与业务确认）
