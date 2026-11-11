@@ -151,9 +151,9 @@ class Store:
         return {"accepted": False, "state": back, "check_state": "V2", "evidence_id": cur_eid,
                 "failures": verdict["failures"], "error": "E_CHECK_FAILED"}
 
-    def unlock(self, region, year, key, actor):
+    def unlock(self, region, year, key, actor, reason=None):
         self._set_state(region, year, key, actor, locked=0, check_state="V0")
-        self.audit(actor, region, year, key, "解锁")
+        self.audit(actor, region, year, key, "解锁", "reason", None, reason)
 
     def mark_missing(self, region, year, key, actor, reason):
         self._set_state(region, year, key, actor, state="S8")

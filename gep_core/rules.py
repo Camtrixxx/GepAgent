@@ -97,7 +97,7 @@ def grade(ev, spec: dict, region: str) -> tuple[str | None, str, list[str]]:
     return None, "S3", [f"未知通道 {ev.channel}"]
 
 
-def validate(ev, spec: dict, kb, region: str, year: int, store) -> dict:
+def validate(ev, spec: dict, kb, region: str, year: int, store, replacing: bool = False) -> dict:
     """Run V-01～V-06; all rules run even after a failure (§4.6 step 2)."""
     res, fails = [], []
 
@@ -167,7 +167,7 @@ def validate(ev, spec: dict, kb, region: str, year: int, store) -> dict:
     if ev.value is not None and ev.value_low is not None and ev.value_high is not None:
         if not (ev.value_low <= ev.value <= ev.value_high):
             msgs.append("值不在区间内")
-    prev = store.accepted_value(region, year, ev.param_key)
+    prev = None if replacing else store.accepted_value(region, year, ev.param_key)
     if prev and prev["value"] is not None and ev.value is not None and \
             abs(prev["value"] - ev.value) > 1e-9 * max(1, abs(prev["value"])):
         msgs.append(f"同参数已有锁定值 {prev['value']}（证据 #{prev['id']}）")

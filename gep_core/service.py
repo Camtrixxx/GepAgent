@@ -39,6 +39,24 @@ def _clean(d: dict) -> dict:
     return {k: v for k, v in d.items() if v not in (None, [], {}, "")}
 
 
+def _headline(res: dict) -> dict:
+    """Value of a compute result: full value, labelled partial subtotal, or nothing."""
+    v = res.get("value_yuan")
+    if isinstance(v, float):
+        return {"kind": "computed", "value": v}
+    last = (res.get("steps") or [{}])[-1]
+    if last.get("partial"):
+        return {"kind": "partial", "value": last["partial"]["value"], "covers": last["partial"]["covers"]}
+    return {"kind": "none", "value": None}
+
+
+def _delta(before: dict, after: dict) -> dict | None:
+    if before["value"] is None or after["value"] is None:
+        return None
+    d = after["value"] - before["value"]
+    return {"abs": d, "rel": d / before["value"] if before["value"] else None}
+
+
 class GepService:
     def __init__(self, root: Path = ROOT, kb: KB | None = None):
         root.mkdir(parents=True, exist_ok=True)
@@ -196,14 +214,112 @@ class GepService:
         self.store.commit()
         return self.store.state(region, year, key)
 
-    def unlock(self, region, year, key, actor):
+    def unlock(self, region, year, key, actor, reason=None):
         region = norm_region(region)
-        self.store.unlock(region, year, key, actor)
+        self.store.unlock(region, year, key, actor, reason)
         self.store.commit()
         return self.store.state(region, year, key)
 
+    # -- user edits (not exposed to the agent) ----------------------------
+    def snapshot_text(self, text: str, title: str, actor: str = "user") -> dict:
+        """Store source text supplied by a person (pasted or extracted from an upload) as a snapshot."""
+        text = unicodedata.normalize("NFKC", text or "").strip()
+        if len(text) < 10:
+            return {"error": "E_SOURCE", "message": "来源原文过短"}
+        digest = hashlib.sha256(text.encode()).hexdigest()[:16]
+        path = self.root / "snapshots" / f"user-{digest}.txt"
+        path.write_text(f"USER-SUPPLIED: {title}\nBY: {actor}\n\n{text}")
+        self.store.audit(actor, None, None, str(path), "上传来源", "title", None, title)
+        self.store.commit()
+        return {"snapshot": str(path), "chars": len(text), "preview": re.sub(r"\s+", " ", text[:800])}
+
+    def snapshot_file(self, data: bytes, filename: str, actor: str = "user") -> dict:
+        """Extract text from an uploaded PDF / Word / text file and store it as a snapshot."""
+        import io
+        name = filename.lower()
+        if name.endswith(".pdf"):
+            import pypdf
+            text = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(data)).pages)
+        elif name.endswith(".docx"):
+            import docx
+            text = "\n".join(p.text for p in docx.Document(io.BytesIO(data)).paragraphs)
+        else:
+            text = data.decode("utf-8", errors="ignore")
+        return self.snapshot_text(text, filename, actor)
+
+    def check_candidate(self, ev: Evidence, code: str) -> dict:
+        """Dry run: grade and validate a candidate as a replacement, without writing anything."""
+        ev.region = norm_region(ev.region)
+        hit = self.kb.spec_for_key(code, ev.param_key)
+        if hit is None:
+            m = self._method(code, ev.region, None, ev.year)
+            k = m.keys().get(ev.param_key)
+            hit = (m, *k) if k else None
+        if hit is None:
+            return {"error": "E_PARAM", "message": f"{ev.param_key} 不是 {code} 的参数"}
+        g, target, notes = rules.grade(ev, hit[2], ev.region)
+        ev.grade = g
+        verdict = rules.validate(ev, hit[2], self.kb, ev.region, ev.year, self.store, replacing=True)
+        return {"grade": g, "target_state": target, "grading_notes": notes, **verdict}
+
+    def change_param(self, ev: Evidence, code: str, reason: str, actor: str) -> dict:
+        """Replace a parameter value. Checks first; only a passing candidate unlocks and replaces.
+
+        A failing candidate leaves the current accepted value and lock untouched.
+        """
+        if not (reason or "").strip():
+            return {"error": "E_REASON", "message": "修改须填写原因"}
+        ev.region = norm_region(ev.region)
+        before = self.store.accepted_value(ev.region, ev.year, ev.param_key)
+        pre = self.check_candidate(ev, code)
+        if pre.get("error") or pre["check_state"] == "V2" or pre["target_state"] not in ("S2", "S5", "S7"):
+            return {"changed": False, "reason": "候选值未通过审核，原值保持不变", **pre}
+        if self.store.state(ev.region, ev.year, ev.param_key)["locked"]:
+            self.store.unlock(ev.region, ev.year, ev.param_key, actor, reason)
+        out = self.submit(ev, code, actor)
+        after = ev.value
+        impact = self.impact(ev.region, ev.year, {ev.param_key: after},
+                             baseline={ev.param_key: before["value"]} if before else None)
+        return {"changed": out.get("check_state") == "V1", "before": before and before["value"],
+                "after": after, **out, "impact": impact}
+
+    # -- what-if and change propagation ----------------------------------
+    def what_if(self, code: str, region: str, year: int, overrides: dict[str, float],
+                method_id: str | None = None) -> dict:
+        """Trial calculation with overridden values. Nothing is written; results are labelled 试算."""
+        region = norm_region(region)
+        base = self.compute(code, region, year, method_id)
+        trial = self.compute(code, region, year, method_id, overrides=overrides)
+        return {"trial": True, "overrides": overrides, "baseline": _headline(base), "result": _headline(trial),
+                "delta": _delta(_headline(base), _headline(trial)), "steps": trial.get("steps"),
+                "missing": trial.get("missing")}
+
+    def impact(self, region: str, year: int, changes: dict[str, float],
+               baseline: dict[str, float] | None = None) -> list[dict]:
+        """Subjects affected by changed parameter values, with before/after headline values."""
+        region = norm_region(region)
+        out = []
+        for code in sorted({c for k in changes for c in self.kb.subjects_using(k)}):
+            # the region's default method if it uses the changed keys, else the first method that does
+            default = self._method(code, region, None, year)
+            cands = [default] + [self._method(code, region, mid, year) for mid in self.kb.methods[code]
+                                 if mid != default.id]
+            m = next((c for c in cands if set(changes) & set(c.keys())), None)
+            if m is None:
+                continue
+            keys = set(m.keys())
+            mine = {k: v for k, v in changes.items() if k in keys}
+            base = {k: v for k, v in (baseline or {}).items() if k in keys}
+            before = _headline(self.compute(code, region, year, m.id, overrides=base or None))
+            after = _headline(self.compute(code, region, year, m.id, overrides=mine))
+            out.append({"subject": code, "name": self.kb.subjects[code]["name"], "method": m.id,
+                        "default_method": m.id == default.id, "params": sorted(mine),
+                        "before": before, "after": after, "delta": _delta(before, after)})
+        return out
+
     # -- read path -------------------------------------------------------
-    def compute(self, code: str, region: str, year: int, method_id: str | None = None) -> dict:
+    def compute(self, code: str, region: str, year: int, method_id: str | None = None,
+                overrides: dict[str, float] | None = None) -> dict:
         region = norm_region(region)
         try:
             m = self._method(code, region, method_id, year)
@@ -216,7 +332,14 @@ class GepService:
                 vals[key] = ev["value"]
                 prov[key] = {"grade": ev["grade"], "state": self.store.state(region, year, key)["state"],
                              "source": ev["source"], "evidence_id": ev["id"]}
-        return {"region": region, "year": year, **engine.compute(self.kb, m, vals, prov)}
+        for key, v in (overrides or {}).items():
+            if key in m.keys() and v is not None:
+                vals[key] = float(v)
+                prov[key] = {"grade": "试算", "source": "试算值（未审核，不计入正式结果）"}
+        res = {"region": region, "year": year, **engine.compute(self.kb, m, vals, prov)}
+        if overrides:
+            res["trial"] = True
+        return res
 
     def graph(self, region: str, year: int) -> dict:
         region = norm_region(region)

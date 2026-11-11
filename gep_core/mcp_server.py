@@ -113,6 +113,15 @@ def compute_subject(code: str, region: str, year: int, method_id: str = "") -> d
 
 
 @mcp.tool()
+def what_if(code: str, region: str, year: int, overrides: dict[str, float], method_id: str = "") -> dict:
+    """试算：用假设值替换参数，看科目结果如何变化。只读，不写入任何数据，结果标注“试算”，不得当作正式结果。
+    overrides 的键用 plan_subject 返回的 param_key，例如 {"RS-3.S[森林]": 16000}。"""
+    res = svc.what_if(code, region, year, overrides, method_id or None)
+    res["trace_text"] = engine.trace_text(res.pop("steps") or [])
+    return res
+
+
+@mcp.tool()
 def get_graph(region: str, year: int) -> dict:
     """返回任务图：科目与参数节点（状态、校验结论、等级、值）、依赖/复用边与状态汇总。"""
     return svc.graph(region, year)
