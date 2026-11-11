@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server.fastmcp import FastMCP  # noqa: E402
 
+from gep_core import engine  # noqa: E402
 from gep_core.service import GepService  # noqa: E402
 from gep_core.store import Evidence  # noqa: E402
 
@@ -102,8 +103,13 @@ def mark_missing(code: str, region: str, year: int, param_key: str, reason: str)
 @mcp.tool()
 def compute_subject(code: str, region: str, year: int, method_id: str = "") -> dict:
     """按已通过校验（S2/S5 且 V1）的参数计算科目实物量和价值量；有参数未就绪时返回符号表达式和缺失清单，
-    绝不以 0 代入。"""
-    return svc.compute(code, region, year, method_id or None)
+    绝不以 0 代入。返回的 trace_text 是逐步计算过程（公式编号、代入的数值及等级来源、每步结果），
+    回答用户时应原样展示；partial 是已知部分小计，只能说明进展，不得当作科目结果。"""
+    res = svc.compute(code, region, year, method_id or None)
+    if "steps" in res:
+        res["trace_text"] = engine.trace_text(res.pop("steps"))
+        res.pop("parts", None)  # long symbolic strings; the trace already shows each step
+    return res
 
 
 @mcp.tool()

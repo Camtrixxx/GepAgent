@@ -209,12 +209,14 @@ class GepService:
             m = self._method(code, region, method_id, year)
         except KeyError as e:
             return {"error": "ENOT_SUPPORTED", "message": str(e)}
-        vals = {}
+        vals, prov = {}, {}
         for key in m.keys():
             ev = self.store.accepted_value(region, year, key)
             if ev is not None and ev["value"] is not None:
                 vals[key] = ev["value"]
-        return {"region": region, "year": year, **engine.compute(self.kb, m, vals)}
+                prov[key] = {"grade": ev["grade"], "state": self.store.state(region, year, key)["state"],
+                             "source": ev["source"], "evidence_id": ev["id"]}
+        return {"region": region, "year": year, **engine.compute(self.kb, m, vals, prov)}
 
     def graph(self, region: str, year: int) -> dict:
         region = norm_region(region)

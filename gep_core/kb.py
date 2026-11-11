@@ -33,8 +33,12 @@ class Method:
     index_sets: dict[str, list[str] | str]
     params: dict[str, dict]
     calc: list[dict]
-    exprs: dict[str, sp.Expr] = field(default_factory=dict)  # calc id → expanded expression
+    exprs: dict[str, sp.Expr] = field(default_factory=dict)  # calc id → fully substituted expression
     open_index: list[str] = field(default_factory=list)
+    # per-step view for calculation traces: earlier calc ids stay as symbols
+    local_text: dict[str, str] = field(default_factory=dict)  # calc id → expanded expr text
+    local_exprs: dict[str, sp.Expr] = field(default_factory=dict)
+    terms: dict[str, list[tuple[str, str, sp.Expr]]] = field(default_factory=dict)  # top-level sum split
 
     @property
     def computable(self) -> bool:
@@ -121,8 +125,11 @@ def expand(expr: str, index_sets: dict, bound: dict[str, str] | None = None) -> 
     return re.sub(r"([A-Za-z_]\w*)\[([^\[\]]+)\]", sub, expr)
 
 
-def parse(expr: str, index_sets: dict) -> sp.Expr:
-    text = expand(expr, index_sets)
+def parse(expr: str, index_sets: dict, bound: dict[str, str] | None = None) -> sp.Expr:
+    return parse_text(expand(expr, index_sets, bound))
+
+
+def parse_text(text: str) -> sp.Expr:
     names = set(re.findall(r"[A-Za-z_一-鿿…][\w一-鿿…]*", text))
     local = {n: sp.Symbol(n) for n in names if n not in FUNCS}
     # Replace CJK-containing names with ASCII aliases for the parser, then map back.
@@ -146,11 +153,29 @@ def build_method(code: str, m: dict, members: dict[str, list[str]] | None = None
                        and any(f"sum_{k}(" in c["expr"] or f"[{k}]" in c["expr"] for c in meth.calc)]
     local = {}
     for c in meth.calc:
-        e = parse(c["expr"], index_sets)
-        e = e.subs({sp.Symbol(k): v for k, v in local.items()})
+        text = expand(c["expr"], index_sets)
+        e_local = parse_text(text)
+        e = e_local.subs({sp.Symbol(k): v for k, v in local.items()})
         local[c["id"]] = e
         meth.exprs[c["id"]] = e
+        meth.local_text[c["id"]], meth.local_exprs[c["id"]] = text, e_local
+        split = _top_level_sum(c["expr"])
+        if split:
+            var, body = split
+            vals = index_sets[var] if isinstance(index_sets[var], list) else ["*"]
+            meth.terms[c["id"]] = [(v, t := expand(body, index_sets, {var: v}), parse_text(t)) for v in vals]
     return meth
+
+
+def _top_level_sum(expr: str) -> tuple[str, str] | None:
+    """'sum_i(body)' spanning the whole expression → (i, body)."""
+    m = re.match(r"\s*sum_([a-zA-Z])\(", expr)
+    if not m:
+        return None
+    close = _match_paren(expr, m.end() - 1)
+    if expr[close + 1:].strip():
+        return None
+    return m.group(1), expr[m.end():close]
 
 
 @lru_cache(maxsize=1)
