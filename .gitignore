@@ -23,3 +23,6 @@ __pycache__/
 
 # report build output (regenerate: cd docs/report && make)
 docs/report/*.pdf
+
+# workbench logs
+logs/

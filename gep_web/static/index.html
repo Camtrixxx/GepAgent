@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEP 核算工作台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">GEP 核算工作台</div>
+  <label>地区 <input id="region" value="海淀" size="6"></label>
+  <label>核算年 <input id="year" type="number" value="2025" style="width:5.5em"></label>
+  <button id="reload" class="ghost">刷新</button>
+  <div id="total" class="total"></div>
+  <div class="spacer"></div>
+  <label class="who">操作人 <input id="actor" placeholder="姓名" size="6"></label>
+  <button id="toggle-chat" class="ghost">智能体</button>
+</header>
+
+<main class="layout">
+  <nav id="subjects" class="subjects" aria-label="科目列表"></nav>
+
+  <section class="detail">
+    <div id="empty" class="empty">从左侧选择一个科目</div>
+    <div id="subject" hidden>
+      <div class="subject-head">
+        <div>
+          <h1 id="s-title"></h1>
+          <div id="s-meta" class="muted"></div>
+        </div>
+        <label class="method">方法 <select id="s-method"></select></label>
+      </div>
+      <div id="trial-banner" class="trial-banner" hidden></div>
+      <div class="tabs" role="tablist">
+        <button data-tab="calc" class="on">计算过程</button>
+        <button data-tab="params">参数</button>
+        <button data-tab="audit">审计记录</button>
+        <button data-tab="about">科目说明</button>
+      </div>
+      <div id="tab-calc" class="tab"></div>
+      <div id="tab-params" class="tab" hidden></div>
+      <div id="tab-audit" class="tab" hidden></div>
+      <div id="tab-about" class="tab" hidden></div>
+    </div>
+  </section>
+
+  <aside id="chat" class="chat">
+    <div class="chat-head">智能体 <span id="agent-status" class="dot"></span></div>
+    <div id="chat-log" class="chat-log"></div>
+    <form id="chat-form" class="chat-form">
+      <textarea id="chat-input" rows="3" placeholder="例如：帮我查海淀区 2025 年的灌丛面积"></textarea>
+      <button type="submit">发送</button>
+    </form>
+  </aside>
+</main>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-head"><b id="drawer-title"></b><button class="ghost" data-close>关闭</button></div>
+  <div id="drawer-body" class="drawer-body"></div>
+</div>
+
+<dialog id="edit">
+  <form method="dialog" id="edit-form">
+    <h2 id="edit-title"></h2>
+    <p id="edit-current" class="muted"></p>
+    <div class="grid2">
+      <label>数值 <input name="value" type="number" step="any" required></label>
+      <label>单位 <input name="unit" required></label>
+      <label>来源名称 <input name="source" required placeholder="如：北京市统计局《北京统计年鉴2025》"></label>
+      <label>数据年份 <input name="data_year" type="number" required></label>
+      <label>适用范围 <input name="scope" required placeholder="海淀 / 北京 / 全国"></label>
+      <label>第二来源数值（可选） <input name="second_value" type="number" step="any"></label>
+    </div>
+    <fieldset>
+      <legend>来源原文（系统会在其中逐字核对）</legend>
+      <div class="src-row">
+        <input type="file" id="src-file" accept=".pdf,.docx,.txt">
+        <span class="muted">或直接粘贴：</span>
+      </div>
+      <textarea id="src-text" rows="4" placeholder="粘贴来源文件中含该数值的一段原文"></textarea>
+      <div id="src-status" class="muted"></div>
+    </fieldset>
+    <label>原文片段（从上面原文中摘出含数值和指标名称的一句）<textarea name="snippet" rows="2" required></textarea></label>
+    <label id="reason-row">修改原因 <input name="reason" placeholder="已锁定的参数必须填写"></label>
+    <div id="edit-result"></div>
+    <div class="actions">
+      <button type="button" id="edit-check" class="ghost">预检</button>
+      <button type="button" id="edit-submit">提交</button>
+      <button value="cancel" class="ghost">取消</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

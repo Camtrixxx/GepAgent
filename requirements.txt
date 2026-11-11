@@ -1,5 +1,6 @@
 # Python 3.11. nanobot is installed from third_party/nanobot (pip install -e), which brings
 # mcp, httpx, pydantic, pypdf, readability-lxml and pyyaml.
 sympy>=1.14
+fastapi>=0.115   # workbench backend (uvicorn comes with nanobot)
 pytest>=9.0
 pymupdf>=1.24      # only for scripts/render_pages.py

@@ -65,7 +65,8 @@ class Evidence:
 
 class Store:
     def __init__(self, path: str | Path):
-        self.db = sqlite3.connect(str(path))
+        # web workers call from a thread pool; callers serialize access (see gep_web.app LOCK)
+        self.db = sqlite3.connect(str(path), check_same_thread=False, timeout=15)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
 
