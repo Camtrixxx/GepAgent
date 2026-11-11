@@ -2,11 +2,11 @@
   "agents": {
     "defaults": {
       "workspace": "${GEP_HOME}/workspace",
-      "modelPreset": "kimi",
-      "model": "kimi-k3.1-pro",
+      "modelPreset": "kimi-k2",
+      "model": "kimi-k2.6",
       "provider": "moonshot",
       "maxTokens": 8192,
-      "contextWindowTokens": 200000,
+      "contextWindowTokens": 262144,
       "temperature": 0.1,
       "fallbackModels": [],
       "maxToolIterations": 200,
@@ -897,6 +897,11 @@
       "temperature": 0.1,
       "reasoningEffort": null,
       "api": null
+    },
+    "kimi-k2": {
+      "provider": "moonshot",
+      "model": "kimi-k2.6",
+      "contextWindowTokens": 262144
     }
   }
 }
