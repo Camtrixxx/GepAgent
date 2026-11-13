@@ -2,11 +2,11 @@
   "agents": {
     "defaults": {
       "workspace": "${GEP_HOME}/workspace",
-      "modelPreset": "kimi-k2",
-      "model": "kimi-k2.6",
+      "modelPreset": "kimi",
+      "model": "kimi-k3.1-pro",
       "provider": "moonshot",
       "maxTokens": 8192,
-      "contextWindowTokens": 262144,
+      "contextWindowTokens": 1048576,
       "temperature": 0.1,
       "fallbackModels": [],
       "maxToolIterations": 200,
@@ -14,7 +14,7 @@
       "maxToolResultChars": 16000,
       "providerRetryMode": "standard",
       "toolHintMaxLength": 40,
-      "reasoningEffort": null,
+      "reasoningEffort": "low",
       "api": null,
       "timezone": "UTC",
       "timezoneMode": "auto",
@@ -883,7 +883,7 @@
       "maxTokens": 8192,
       "contextWindowTokens": 1048576,
       "temperature": 0.1,
-      "reasoningEffort": null,
+      "reasoningEffort": "low",
       "api": null
     },
     "kimi-fast": {

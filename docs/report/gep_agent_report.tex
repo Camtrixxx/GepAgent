@@ -1,478 +1,649 @@
-% GEP 核算智能体阶段工作汇报。编译：cd docs/report && make
-\documentclass[UTF8,fontset=fandol,zihao=5,a4paper]{ctexart}
-\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
-\usepackage{amsmath,booktabs,tabularx,array,enumitem,multirow}
+% GEP 核算智能体的设计与实现。编译：cd docs/report && make
+% 作者：heyuhang。玄女反演为规划能力，不属于已实现实验结果。
+\documentclass[UTF8,fontset=fandol,zihao=-4,a4paper,oneside,openany]{ctexrep}
+\usepackage[left=22mm,right=22mm,top=25mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,enumitem}
 \usepackage[table]{xcolor}
-\usepackage{tikz,caption,fancyhdr,hyperref,float}
+\usepackage{tikz,caption,fancyhdr,hyperref,graphicx,float}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
-\definecolor{ink}{HTML}{18354A}
-\definecolor{teal}{HTML}{087E8B}
-\definecolor{gold}{HTML}{B67827}
-\definecolor{pale}{HTML}{EDF5F7}
-\definecolor{muted}{HTML}{586975}
-\definecolor{warn}{HTML}{B5462F}
-\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,
- pdftitle={GEP 核算智能体阶段工作汇报},pdfauthor={heyuhang},bookmarksnumbered=true}
+\definecolor{ink}{HTML}{243C37}
+\definecolor{green}{HTML}{397662}
+\definecolor{pale}{HTML}{EFF5F1}
+\definecolor{gold}{HTML}{A56E2A}
+\definecolor{warm}{HTML}{FCF4E8}
+\definecolor{muted}{HTML}{61716C}
+\definecolor{line}{HTML}{D6E2DA}
+\newcommand{\ReportTitle}{GEP 核算智能体的设计与实现}
+\newcommand{\ReportSubtitle}{双层架构、自主核算与玄女 embedding 反演接入方案}
+\title{\ReportTitle}
+\author{heyuhang}
+\date{2026 年 11 月 11 日}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=green,urlcolor=green,
+ pdftitle={GEP 核算智能体的设计与实现},pdfauthor={heyuhang},
+ pdfsubject={双层架构、自主核算与玄女 embedding 反演接入方案},
+ bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=0}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{muted}GEP 核算智能体}
-\fancyhead[R]{\small\color{muted}阶段工作汇报 · 2026 年 11 月}
+\fancyhead[L]{\small 技术报告\quad heyuhang}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
 \fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\ctexset{section={format=\Large\bfseries\color{ink}},subsection={format=\large\bfseries\color{ink}}}
-\setlength{\parskip}{4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\ctexset{
+ chapter={format=\zihao{3}\bfseries\centering,beforeskip=12pt,afterskip=22pt},
+ section={format=\zihao{4}\bfseries,beforeskip=14pt,afterskip=7pt},
+ subsection={format=\normalsize\bfseries,beforeskip=10pt,afterskip=5pt}}
+\linespread{1.25}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{3em}
-\setlist{nosep,leftmargin=1.6em,topsep=4pt}
-\renewcommand{\arraystretch}{1.3}
-\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\setlist{nosep,leftmargin=2em,topsep=5pt}
+\renewcommand{\arraystretch}{1.35}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,justification=centering}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{0.97\linewidth}{\small #1}}\par\smallskip}
-\newcommand{\done}{\textcolor{teal}{\textbf{已完成}}}
-\newcommand{\partdone}{\textcolor{gold}{\textbf{部分完成}}}
-\newcommand{\kpi}[2]{\begin{tabular}{@{}c@{}}{\fontsize{20}{22}\selectfont\bfseries\color{teal}#1}\\[1pt]{\small\color{muted}#2}\end{tabular}}
-\newcommand{\tool}[1]{\texttt{\small #1}}
+\newcommand{\src}[1]{\textsuperscript{\cite{#1}}}
+\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par\smallskip}
+\newcommand{\planned}[1]{\par\smallskip\noindent\colorbox{warm}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par\smallskip}
+\tikzset{
+ box/.style={draw=line,fill=white,rounded corners=3pt,align=center,inner sep=5pt,font=\small},
+ future/.style={box,draw=gold,dashed,fill=warm},
+ arrow/.style={-{Stealth[length=2mm]},draw=green,thick},
+ forecast/.style={-{Stealth[length=2mm]},draw=gold,thick,dashed},
+ smallnote/.style={font=\scriptsize,text=muted,align=center}}
 
 \begin{document}
-
-\begin{center}
-{\LARGE\bfseries\color{ink} GEP 核算智能体：阶段工作汇报}\par\medskip
-{\large\color{muted} 知识库、确定性核算层与智能体原型}\par\medskip
-{\small\color{muted} 2026 年 11 月 9 日}
-\end{center}
-\vspace{2mm}
-
-\section*{摘要}
-
-本阶段的目标是在开源智能体框架上搭建 GEP 核算智能体，并与需求说明书对齐。目前完成了三件事：
-
-\begin{enumerate}
-\item \textbf{完整知识库}：把国标 GB/T 46869-2025 和北京地标 DB11/T 2059-2022 的全部核算科目转录为结构化数据。共 22 个科目、65 种计算方法、36 张附录参考值表。
-\item \textbf{确定性核算层}：自研的独立后端，负责定级、六条自动校验规则、九态状态机、审计日志和科目计算，全部由代码决定，不交给大模型。核算层通过 12 个标准化工具接入智能体；大模型只能提交候选证据，无权改判。缺参数时返回符号表达式，不以 0 代替。
-\item \textbf{可运行的智能体原型}：基于开源框架 nanobot 和 Kimi 大模型，支持终端和浏览器对话。实测中，智能体自行从北京市园林绿化局和生态环境部的公开数据里查到海淀区森林面积和全国碳价，审核通过后估算出海淀区森林的固碳价值约 422 万元/年。
-\end{enumerate}
-
-转录过程中发现标准本身存在 26 处问题，其中 4 处直接影响计算结果，需要业务方确认。下一步建议做任务图界面、遥感反演通道，以及业务方确认问题清单。
-
-\begin{center}
-\begin{tabular}{cccccc}
-\kpi{22}{核算科目} & \kpi{65}{计算方法} & \kpi{36}{参考值表} & \kpi{12}{核算工具} & \kpi{128}{自动测试} & \kpi{26}{标准问题}
-\end{tabular}
-\end{center}
-
-\section{背景与目标}
-
-\subsection{什么是 GEP}
-
-GEP（Gross Ecosystem Product，生态产品总值）是一个地区的森林、草地、湿地、农田等生态系统在一年里为人们提供的产品和服务，折算成钱的总和。可以把它理解为“生态系统的 GDP”：GDP 衡量经济活动的产出，GEP 衡量生态系统的产出。
-
-GEP 由三大类构成（图~\ref{fig:gep}）。每一类又分成若干\textbf{科目}，例如调节服务下有水源涵养、固碳、气候调节等。
-
-\begin{figure}[htbp]
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\pdfbookmark[0]{封面}{cover}
 \centering
-\begin{tikzpicture}[font=\small,
-  gcat/.style={draw=ink,fill=white,rounded corners=3pt,text width=36mm,align=center,minimum height=20mm,inner sep=4pt},
-  gop/.style={font=\Large\bfseries,color=ink}]
-\node[gcat] at (0,0) {\textbf{物质产品}\\[3pt]{\footnotesize 粮食、木材、畜产品、水产品、清洁能源}};
-\node[gop] at (2.25,0) {+};
-\node[gcat,draw=teal,fill=pale] at (4.5,0) {\textbf{调节服务}\\[3pt]{\footnotesize 涵养水源、保持水土、固碳、净化空气和水、调节气候、调蓄洪水}};
-\node[gop] at (6.75,0) {+};
-\node[gcat] at (9.0,0) {\textbf{文化服务}\\[3pt]{\footnotesize 旅游康养、休闲游憩、景观增值}};
-\node[gop] at (11.25,0) {=};
-\node[draw=teal,thick,fill=teal!15,rounded corners=3pt,minimum width=18mm,minimum height=20mm,align=center,font=\large\bfseries] at (12.7,0) {GEP\\[2pt]{\footnotesize\mdseries 元/年}};
-\node[font=\footnotesize,color=muted] at (6.3,-1.65) {每个科目：价值量（元） ＝ 实物量（立方米、吨、千瓦时……） × 单价};
+\vspace*{15mm}
+{\zihao{2}\bfseries 技\quad 术\quad 报\quad 告\par}
+\vspace{28mm}
+{\fontsize{25}{35}\selectfont\bfseries\color{ink}\ReportTitle\par}
+\vspace{10mm}
+{\zihao{4}双层架构、自主核算与\par
+玄女 embedding 反演接入方案\par}
+\vspace{13mm}
+{\color{line}\rule{0.78\linewidth}{0.7pt}\par}
+\vspace{23mm}
+{\zihao{3}作\quad 者：\texttt{heyuhang}\par}
+\vspace{9mm}
+{\normalsize 文档类型：系统设计与实现技术报告\par}
+\vfill
+{\zihao{4}2026 年 11 月 11 日\par}
+\vspace{13mm}
+\end{titlepage}
+
+\pagenumbering{Roman}
+\hypersetup{pageanchor=true}
+\chapter*{摘\quad 要}
+\addcontentsline{toc}{chapter}{摘要}
+生态产品总值（Gross Ecosystem Product，GEP）核算涉及多类生态服务、
+异构数据来源与不同标准方法。自然语言交互能够降低使用门槛，但仅依赖大模型生成公式、
+数值和来源，难以保证结果的可重复性与证据可追溯性。针对这一问题，
+本文介绍一个采用双层架构的 GEP 核算智能体：上层基于 nanobot 与 Kimi K3.1 Pro，
+负责理解需求、检索资料和编排工具；下层以确定性代码维护标准知识库、
+证据校验、参数状态、数值计算与审计记录。
+
+系统分别处理正式核算、部分结果、标准试算与辅助计算。
+正式核算仅代入满足状态和校验条件的参数，缺项保持未知；
+试算与辅助计算保留假设、来源、单位和逐步推导，不自动写入正式参数。
+前端以中文步骤呈现检索与计算过程，支持来源查看和情景比较。
+以海淀 1200 亩林地固碳估算为例，系统能够完成单位换算、价格情景分析和年度差额计算。
+既有回归记录包含 265 项 Python 测试、7 项前端显示与事件流测试，
+以及四个真实模型业务样本；这些结果支持已覆盖功能的可运行性，
+尚不足以证明所有核算场景的稳定通过率。
+
+为补足部分遥感参数，本文进一步提出玄女 embedding 数据集的反演接入方案：
+将数据适配、同口径标签校准、独立验证和受控预测作为核算层扩展，
+输出带单位、区间、覆盖范围与版本标识的候选参数，再进入统一业务入口校验。
+该能力尚未实现，数据规格与反演精度均有待确认。
+本文的主要工作是明确智能体自主探索与确定性核算之间的职责边界，
+形成面向普通用户、可复核且便于扩展的实现路径。
+
+\vspace{8mm}
+\noindent\textbf{关键词：}生态产品总值；智能体；确定性核算；证据追溯；遥感表征；参数反演
+
+\clearpage
+\pdfbookmark[0]{目录}{contents}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\linespread{1.0}\selectfont
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{绪论}
+\label{chap:introduction}
+\section{背景与问题}
+GEP 以年度价值表达生态系统提供的物质产品、调节服务和文化服务。
+现有项目以 GB/T 46869-2025《生态系统评估 陆域生态产品总值核算技术指南》
+和 DB11/T 2059-2022《生态产品总值核算技术规范》为主要方法依据。\src{gb,db}
+核算既需要地区与年份相匹配的数据，也需要正确处理标准方法、
+生态类型、参数单位和汇总范围。不同科目的价值不能脱离这些条件直接相加。
+
+实际使用中，用户往往只提出“这片森林一年值多少钱”等宽泛问题，
+并不提供方法编号、参数清单或完整数据。系统因此需要同时解决三类问题：
+一是从问题中识别可计算的对象与范围；二是在分散的网页、标准和统计资料中寻找依据；
+三是将证据、计算步骤和最终结果关联起来，使用户能够核对数字的来历。
+
+大模型适合承担需求理解、信息检索与任务编排，但核算结论还依赖数值执行、
+证据状态及方法约束。本文将这些职责分开实现，避免把语言生成能力直接等同于核算可靠性。
+
+\section{设计目标与研究范围}
+本项目的目标是在保持架构简洁的前提下，优先交付有依据、可解释的结果。
+系统允许自主选择方法、检索公开数据和进行辅助推导；
+当完整结果暂不可得时，可以报告适用范围清楚的部分结果或情景估算。
+“优先交付”不意味着允许补造来源、将未知项置零，或将局部估值表述为完整 GEP。
+
+本文讨论的是当前工程原型及后续接入方案，不将其表述为已完成业务认证的生产系统。
+玄女 embedding 反演属于规划内容，现阶段没有数据接入或模型效果可供报告。
+正式数据的来源认证、完整量纲推导和语义校验仍存在需要完善的环节。\src{implementation,core}
+
+\section{工作内容与文章组织}
+本文主要说明三方面工作：双层架构与工具调用边界；区分正式核算和探索性估算的计算与证据机制；
+面向玄女 embedding 数据集的受控反演扩展方案。实现与验证记录均以当前仓库资料为依据。
+
+第二章介绍总体架构；第三章说明核算方法与证据管理；第四章通过具体算例解释交互和计算过程；
+第五章提出反演接入方案；第六章归纳已有验证及局限；第七章总结实现特点与下一阶段工作。
+
+\chapter{系统总体架构}
+\label{chap:architecture}
+\section{双层职责划分}
+系统由智能体交互与编排层、确定性核算层组成。
+上层使用 nanobot 与 Kimi K3.1 Pro 理解用户需求，结合核算 Skill 选择工具、
+检索网页、定位原文和组织回答。下层的 \texttt{gep\_core} 维护知识库、
+证据规则、状态、计算与审计，决定哪些参数可用于正式结果。\src{implementation,core}
+
+MCP（Model Context Protocol）用于连接智能体与核算工具，是接口协议而不是额外的智能体层。
+工作台的数据查看与用户修改请求可以直接调用同一业务入口；
+模型侧则通过 MCP 提交参数和调用计算。图~\ref{fig:architecture} 给出了当前实现及玄女扩展位置。
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tikzpicture}
+  \node[box,fill=pale,text width=146mm,minimum height=9mm] (user) at (8.1,0.1)
+    {\textbf{用户：}自然语言提问，查看金额、计算步骤与来源};
+  \draw[arrow] (user.south)--(8.1,-0.8);
+  \draw[green,rounded corners=5pt,fill=pale] (0,-0.8) rectangle (16.2,-3.15);
+  \node[anchor=west,font=\small\bfseries,text=green] at (0.3,-1.12)
+    {上层\quad 智能体交互与编排};
+  \node[box,text width=37mm,minimum height=12mm] (ui) at (2.5,-2.18)
+    {对话工作台\\{\footnotesize 提问 · 历史 · 结果详情}};
+  \node[box,draw=green,text width=50mm,minimum height=12mm] (agent) at (8.1,-2.18)
+    {\textbf{nanobot + Kimi K3.1 Pro}\\{\footnotesize 理解范围 · 选方法 · 检索 · 工具编排}};
+  \node[box,text width=35mm,minimum height=12mm] (web) at (13.7,-2.18)
+    {公开资料与网页\\{\footnotesize 搜索 · 阅读 · 原文定位}};
+  \draw[arrow,<->] (ui.east)--(agent.west);
+  \draw[arrow,<->] (agent.east)--(web.west);
+  \node[box,draw=green,fill=white,text width=73mm,minimum height=7mm] (mcp) at (8.1,-3.72)
+    {\textbf{MCP 工具接口}\quad {\footnotesize 传入参数，返回证据与步骤}};
+  \draw[arrow] (agent.south)--(mcp.north);
+  \draw[green,rounded corners=5pt,fill=pale] (0,-4.3) rectangle (16.2,-10.1);
+  \node[anchor=west,font=\small\bfseries,text=green] at (0.3,-4.64)
+    {下层\quad 确定性核算\quad \texttt{gep\_core}};
+  \node[box,text width=116mm,minimum height=9mm] (service) at (8.1,-5.6)
+    {\textbf{统一业务入口}\quad{\footnotesize 方法选择 · 证据提交 · 计算调用 · 记录管理}};
+  \node[box,text width=38mm,minimum height=20mm] (rules) at (2.7,-7.6)
+    {定级与规则校验\\{\footnotesize 口径 · 单位 · 时空 · 来源\\通过后代入正式核算}};
+  \node[box,text width=38mm,minimum height=20mm] (calc) at (8.1,-7.6)
+    {标准计算与辅助算术\\{\footnotesize 完整 / 部分 / 试算结果\\计算步骤与原始依据}};
+  \node[future,text width=38mm,minimum height=20mm] (inverse) at (13.5,-7.6)
+    {\textbf{玄女反演适配}\\{\footnotesize 规划 · 尚未实现\\候选参数与验证产物}};
+  \draw[arrow] (mcp.south)--(service.north);
+  \draw[arrow] (2.7,-6.05)--(rules.north)
+    node[midway,left,font=\scriptsize,text=muted]{证据提交};
+  \draw[arrow] (service.south)--(calc.north)
+    node[midway,left,font=\scriptsize,text=muted]{试算 / 辅助计算};
+  \draw[arrow] (rules.east)--(calc.west);
+  \draw[arrow] (ui.west)--(-0.15,-2.18)|-(service.west);
+  \node[box,text width=91mm,minimum height=9mm] (data) at (5.5,-9.4)
+    {核算数据与记录\quad{\footnotesize 标准知识库 · 证据 / 审计 · 来源快照}};
+  \draw[arrow,<->] (rules.south)--(2.7,-8.95);
+  \draw[arrow,<->] (calc.south)--(8.1,-8.95);
+  \draw[forecast] (inverse.north)--(13.5,-6.05)
+    node[midway,right,font=\scriptsize,text=gold]{统一入口校验};
+  \node[future,text width=62mm,minimum height=10mm] (xn) at (12.8,-11.05)
+    {\textbf{玄女 embedding 数据集（待接入）}};
+  \draw[forecast] (13.5,-10.55)--(inverse.south);
+  \node[smallnote,text width=56mm] at (3,-10.98)
+    {\textcolor{green}{实线：当前已实现}\\\textcolor{gold}{橙色虚线：拟建能力与连接}};
 \end{tikzpicture}
-\caption{GEP 的构成。各科目先算实物量，再乘以单价换成钱，最后加总。}
-\label{fig:gep}
+}
+\caption{系统双层架构。实线表示现有能力，橙色虚线表示尚未实现的玄女反演接入；正式参数与辅助试算沿不同路径进入计算。}
+\label{fig:architecture}
 \end{figure}
 
-每个科目都分两步算：先算\textbf{实物量}，例如涵养了多少立方米水、固定了多少吨二氧化碳；再乘以单价换算成\textbf{价值量}（元）。很多服务没有市场价格，标准多采用“替代成本”的思路：如果没有这片生态系统，要花多少钱用人工手段达到同样效果。
+\section{工具接口与运行形态}
+当前工作台采用 FastAPI 与原生 HTML/CSS/JS，一个 Web 进程管理智能体运行时及 MCP 子进程。
+该部署形态减少了重复服务与数据通道。Web 查询和模型工具访问同一核算数据目录，
+使界面查看、证据提交与计算结果共享业务状态。
 
-\note{\textbf{举例：气候调节。}植被蒸腾和水面蒸发会吸收热量、增加湿度，起到降温增湿的作用。标准把这部分能量折算成“开空调、开加湿器要耗多少电”，再乘以当地电价，就是气候调节的价值。按北京地标，算这一个科目就需要各类生态系统的面积和蒸腾热量、空调降温天数、空调能效比、水面蒸发量、电价等 20 个参数。}
+核算层提供 15 个 MCP 工具，覆盖方法与参考值查询、取数计划、来源快照、
+证据提交、标准计算、情景试算、辅助算术与记录查看。
+其中 \texttt{compute\_subject} 读取已通过校验的参数，
+\texttt{what\_if} 以覆盖值执行标准模型试算，
+\texttt{calculate} 完成有界算术、单位换算及多步骤推导。
+三类工具的数值执行均由代码完成，但正式入账条件不同。
 
-GEP 核算结果可用于生态保护补偿、政府绩效考核、生态环境损害赔偿、生态资源权益交易等（GB/T 46869-2025 第 1 章）。难点在于数据：一个地区要核算十几个科目、几百个参数，数据分散在统计年鉴、政府公报、气象水文监测、遥感影像和学术文献中，而且每个数都要能说清楚来源。这正是引入智能体的原因。
+浏览器智能体禁用通用 shell、任意文件写入和 CLI 安装工具。
+对话只开放查询任务需要的搜索、网页读取和 GEP 工具。
+此处的约束缩小了运行时能力范围，但不替代部署时的访问控制与权限管理。
 
-\subsection{任务来源}
+\section{知识库与数据组织}
+当前知识库登记 23 个科目，其中 22 个具有标准方法，共包含 65 种方法和 36 张参考表。
+“科研与自然教育”因两份标准中没有对应方法，仅登记而不生成正式核算算法。
+方法以 YAML 描述公式、参数、单位、适用生态类型及参考依据；
+计算引擎据此展开方法并生成逐步记录。\src{kb}
 
-需求说明书 V3.1 要求系统做到以下几点：
-\begin{itemize}
-\item 回答 GEP 科目“是什么、怎么算、值是多少”三类问题；
-\item 缺失参数按“查证 → 反演 → 评估”三级取数；
-\item 由系统自动校验，不设人工复核；
-\item 所有取值可追溯到来源。
-\end{itemize}
+SQLite 保存证据、参数状态、明细清单与审计记录；
+来源快照用于原文核对，辅助计算记录单独保存输入、依据和中间步骤。
+数据存储属于核算层的组成部分。未来玄女适配器也复用这一入口和记录机制，
+无需再引入一个独立的推理智能体。
 
-需求说明书只规定了要做什么，没有给实现方案。本阶段的工作是选定技术路线，并把核算依据转成机器可用的形式。
+\chapter{核算方法与证据管理}
+\label{chap:accounting}
+\section{正式核算、部分结果与辅助计算}
+核算层以参数状态和校验结果限制正式输入。设方法所需参数集合为 $P$，
+当前可用参数集合记为
+\begin{equation}
+ \begin{split}
+ A=\{p\in P\mid{}&e(p)\ne\varnothing,\ v(p)\ne\varnothing,\\
+ &\operatorname{state}(p)\in\{\mathrm{S2},\mathrm{S5}\},
+ \ \operatorname{check}(p)=\mathrm{V1}\}.
+ \end{split}
+ \label{eq:accepted}
+\end{equation}
+其中 $e(p)$ 表示对应证据，$v(p)$ 为证据中的数值；
+S2 为已确定参数，S5 为反演预留的可用状态，V1 表示校验通过。
+S5 的存在并不意味着反演通道已经接入。
+对于 $P\setminus A$ 中的参数，引擎保留符号表达，不将未知值代入为零。
 
-\subsection{核心难点}
-
-GEP 核算对可信度要求很高。通用大模型的问题是会“编造”数值和出处，同一问题多次回答结果也可能不一样。需求说明书则要求“同一输入必得同一结论”“编造来源为 0”。因此，方案的关键是：\textbf{大模型负责理解和检索，核算判断交给确定性代码}。
-
-\section{技术路线}
-
-\subsection{框架选型}
-
-我们调研了通用智能体框架和遥感智能体两类项目，结论如下。
-
+仅当方法允许独立分项求值时，系统才报告已知部分的小计，并同时保存包含的生态类型或对象范围。
+部分小计用于解释已取得的数据能够支持什么结果，不能被视作完整科目金额。
+表~\ref{tab:paths} 对比了正式路径与试算路径。
 \begin{table}[H]
 \centering\small
-\caption{主要候选项目对比}
-\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\caption{正式核算与试算、辅助计算的处理差异}
+\label{tab:paths}
+\begin{tabularx}{\linewidth}{@{}p{23mm} Y Y@{}}
 \toprule
-项目 & 许可 & 评价 \\
+ & \textbf{正式核算路径} & \textbf{试算与辅助计算路径} \\
 \midrule
-\textbf{nanobot}（港大） & MIT & \textbf{选用}。Python 实现，与现有环境一致；核心代码约 2.5 万行，团队能读懂、能改；内置 Kimi、MCP 工具协议、技能、长期记忆和浏览器界面 \\
-DeerFlow 2.0（字节） & MIT & 备选。擅长长任务和深度检索，但依赖重，服务器部署建议 8 核 16G \\
-Hermes Agent & MIT & 主打“自我改进”，与核算要求的确定性冲突 \\
-Pydantic AI 等开发库 & MIT & 只是开发库，界面、记忆都要自己搭 \\
-Earth-Agent 等遥感智能体 & — & 多为科研代码，适合借鉴工具设计，不适合做底座 \\
+输入 & 可用状态 S2/S5 且校验 V1；反演状态已预留，通道尚未接入 &
+带来源、用户输入或明确假设的参数 \\
+执行 & 按选定标准方法计算，保留公式编号与逐步代入 &
+标准模型情景试算；或有界算术执行单位换算、多步推导与比较 \\
+缺数据 & 保留未知量；有可计算分项时返回覆盖范围与部分结果 &
+可以交付有依据的已知部分，但不能用未知项补零凑总额 \\
+保存 & 证据、状态、校验结论与审计记录 &
+试算不写正式参数；辅助计算另存输入、假设、表达式与中间值 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-调研中没有找到现成的 GEP 核算智能体，这一方向目前是空白。
+标准试算使用相同方法但替换指定参数，不写入正式参数。
+辅助计算允许执行有界的算术表达式，逐项声明输入值、单位、来源或假设，
+并保存原表达式、数字代入和中间结果。
+工具返回的最后一步可能是差额、单位面积指标或单位换算结果，不能默认将其解释为总价值。
 
-\subsection{分层架构}
+\section{证据校验与状态更新}
+候选证据进入统一业务入口后，系统依据参数类别进行定级和六项校验，
+返回逐项校验结论，并保存规则版本、总体校验状态及证据与变更记录。
+表~\ref{tab:validation} 列出当前检查范围。\src{core}
+\begin{table}[H]
+\centering\small
+\caption{当前证据校验内容}
+\label{tab:validation}
+\begin{tabularx}{\linewidth}{@{}p{23mm} Y@{}}
+\toprule
+\textbf{校验项} & \textbf{当前检查内容} \\
+\midrule
+口径与通道 & 参数类别、生态类型下标及允许的取数方式 \\
+计量单位 & 申报单位与方法要求的单位是否一致 \\
+时空范围 & 数据年份与核算年的关系、适用地区是否匹配 \\
+来源记录 & 来源字段、快照中的原文片段；反演通道预留验证字段 \\
+数值核对 & 查证数值能否在片段中匹配；反演预留复算检查 \\
+一致性 & 数值与申报区间、已有锁定参数是否冲突 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-系统自上而下分为五层（图~\ref{fig:layers}）：
-\begin{itemize}
-\item \textbf{交互层}：用户在浏览器或终端里提问。
-\item \textbf{智能体层}：开源的 nanobot 框架加 Kimi 大模型。负责理解问题、联网检索、阅读文档、组织回答。
-\item \textbf{工具接口层}：12 个按 MCP 协议定义的工具，是智能体调用核算层的唯一通道。
-\item \textbf{核算层}：自研的 \texttt{gep\_core}，负责知识库、定级、校验、状态和计算。
-\item \textbf{数据层}：知识库文件、证据数据库、来源快照。
-\end{itemize}
+原文核对以保存的快照为依据，数值检查要求候选值能够在原文片段中匹配。
+单位与时空检查用于识别不满足方法条件的数据。
+对于已锁定参数，普通提交不能直接覆盖；用户修改需要提供原因，
+业务入口先校验候选值，再执行替换并记录变更。
+模型没有直接设置等级、状态或解锁的工具。
 
-\begin{figure}[htbp]
+\section{可追溯性与可靠性边界}
+本文所述可重复性针对固定输入、方法及知识库版本下的核算执行。
+网页检索结果、模型选用的资料和自然语言回答仍可能变化，
+因此不能把确定性计算扩展为整个智能体流程的确定性保证。
+
+当前规则是工程约束而非完整的来源认证体系。
+来源定级含名称匹配，双源比较尚未自动确认发布方独立性；
+原文数字匹配不能可靠确定表头、地区列与指标归属。
+单位字符串检查也不等同于完整量纲推导。
+辅助计算所声明的来源与单位更不能视为已经审核通过。
+
+系统在应用层保留追加式审计记录，用于回看参数与状态变更；
+这不等同于具备外部见证的密码学存证。
+完整结果、部分结果、试算和引用已有成果在呈现时应保持区分，
+不同口径、重叠服务或同一服务的替代方法不得直接相加。
+
+\chapter{交互流程与计算算例}
+\label{chap:case}
+\section{面向普通用户的任务流程}
+用户只需描述对象和目标。系统结合页面地区、年份及对话上下文明确范围，
+选择可计算方法并查找依据，再调用数值工具产生结果。
+前端展示真实搜索词、来源链接、读取活动和计算步骤，不展示模型内部推理文本。
+图~\ref{fig:workflow} 概括了这一流程。
+\begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\footnotesize,
-  gcell/.style={draw=ink,fill=white,rounded corners=2pt,align=center,inner sep=2pt},
-  glname/.style={align=center,font=\footnotesize\bfseries,color=ink,text width=22mm},
-  gconn/.style={{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]},color=ink},
-  gcl/.style={font=\scriptsize,color=muted,anchor=west}]
-\draw[ink!50,rounded corners=3pt] (0,0) rectangle (16,-1.4);
-\draw[ink!50,rounded corners=3pt,fill=ink!3] (0,-1.9) rectangle (16,-4.1);
-\draw[ink,dashed,rounded corners=3pt,fill=gold!6] (0,-4.6) rectangle (16,-6.2);
-\draw[teal,thick,rounded corners=3pt,fill=pale] (0,-6.7) rectangle (16,-8.9);
-\draw[ink!50,rounded corners=3pt,fill=ink!3] (0,-9.4) rectangle (16,-10.8);
-\node[glname] at (1.3,-0.7) {交互层};
-\node[glname] at (1.3,-3.0) {智能体层\\{\scriptsize\mdseries nanobot（开源）}};
-\node[glname] at (1.3,-5.4) {工具接口层\\{\scriptsize\mdseries MCP 协议}};
-\node[glname,color=teal] at (1.3,-7.8) {核算层\\{\scriptsize\mdseries gep\_core（自研）}};
-\node[glname] at (1.3,-10.1) {数据层};
-% interaction
-\node[gcell,minimum width=30mm,minimum height=8mm] at (5.0,-0.7) {浏览器界面};
-\node[gcell,minimum width=30mm,minimum height=8mm] at (8.6,-0.7) {终端};
-\node[gcell,dashed,draw=muted,text=muted,minimum width=34mm,minimum height=8mm] at (12.4,-0.7) {任务图界面（规划中）};
-% agent
-\node[gcell,minimum width=34mm,minimum height=14mm] (kimi) at (4.6,-3.0) {\textbf{Kimi 大模型}\\理解问题 · 检索\\组织回答};
-\node[gcell,draw=teal,minimum width=34mm,minimum height=14mm] (skill) at (8.4,-3.0) {\textbf{工作流程 Skill}\\写给模型的规则\\不编造 · 不心算 · 不改判};
-\node[gcell,minimum width=28mm,minimum height=14mm] at (11.8,-3.0) {\textbf{内置工具}\\联网搜索\\读文件};
-\node[gcell,minimum width=22mm,minimum height=14mm] at (14.75,-3.0) {\textbf{会话}\\\textbf{与记忆}};
-\draw[-{Stealth[length=1.5mm]},teal,thick] (skill.west)--(kimi.east);
-% tools
-\node[gcell,minimum width=40mm,minimum height=11mm] at (5.2,-5.4) {\textbf{知识查询（4 个）}\\科目 · 方法 · 参考表 · 原文};
-\node[gcell,minimum width=42mm,minimum height=11mm] at (9.6,-5.4) {\textbf{取数（5 个）}\\计划 · 快照 · 提交证据 · 明细 · 缺失};
-\node[gcell,minimum width=34mm,minimum height=11mm] at (13.6,-5.4) {\textbf{计算与查看（3 个）}\\计算 · 任务图 · 审计};
-% core
-\foreach \x/\t in {4.0/{\textbf{业务层}\\service\\{\scriptsize 唯一写入通道}},
-                   6.6/{\textbf{知识库}\\kb\\{\scriptsize 公式展开 · 选方法}},
-                   9.2/{\textbf{定级与校验}\\rules\\{\scriptsize A–D · V-01～V-06}},
-                   11.8/{\textbf{计算引擎}\\engine\\{\scriptsize 数值 / 符号结果}},
-                   14.4/{\textbf{存储}\\store\\{\scriptsize 状态机 · 审计}}}
-  \node[gcell,draw=teal,text width=21mm,minimum height=14mm] at (\x,-7.8) {\t};
-% data
-\node[gcell,minimum width=40mm,minimum height=9mm] at (5.2,-10.1) {知识库文件（YAML）\\22 科目 · 36 张表};
-\node[gcell,minimum width=42mm,minimum height=9mm] at (9.6,-10.1) {证据库（SQLite）\\证据 · 状态 · 明细 · 审计};
-\node[gcell,minimum width=34mm,minimum height=9mm] at (13.6,-10.1) {来源快照\\网页 · PDF · 标准全文};
-% connectors
-\draw[gconn] (8.6,-1.4)--(8.6,-1.9) node[gcl,midway,xshift=1mm]{自然语言提问 / 回答};
-\draw[gconn] (8.6,-4.1)--(8.6,-4.6) node[gcl,midway,xshift=1mm]{模型选择工具、填写参数（JSON）};
-\draw[gconn] (8.6,-6.2)--(8.6,-6.7) node[gcl,midway,xshift=1mm]{函数调用（核算层作为子进程运行）};
-\draw[gconn] (8.6,-8.9)--(8.6,-9.4) node[gcl,midway,xshift=1mm]{读写};
+\resizebox{\linewidth}{!}{
+\begin{tikzpicture}
+ \foreach \x/\name/\title/\body in {
+  1.8/a/{明确范围}/{海淀 · 2024 年\\仅估森林固碳},
+  6.0/b/{查找依据}/{标准参考系数\\公开碳价与原文},
+  10.2/c/{调用工具}/{面积换算 · 标准试算\\价格情景与差额},
+  14.4/d/{解释结果}/{中文步骤 · 单位\\来源 · 假设与缺口}}
+  \node[box,text width=31mm,minimum height=21mm] (\name) at (\x,0)
+    {\textbf{\title}\\[3pt]{\footnotesize\body}};
+ \draw[arrow] (a)--(b);\draw[arrow] (b)--(c);\draw[arrow] (c)--(d);
 \end{tikzpicture}
-\caption{分层架构。Skill 是写给模型看的流程说明，载入模型上下文后起作用（绿色箭头）。智能体只能经过工具接口层（虚线框）调用核算层；核算层（蓝绿色）及以下全部是确定性代码，同一输入结果永远一致。}
-\label{fig:layers}
+}
+\caption{从自然语言任务到可核对结果的处理流程}
+\label{fig:workflow}
 \end{figure}
 
-\subsection{核算层的定位}
+检索与计算之间设有交付约束：在当前运行时，每轮对话最多执行八次网页查询，
+随后优先用已取得的资料计算有依据的结果或说明关键缺口。
+这一限制用于控制持续检索，不能保证每个问题都在固定时间内得到完整 GEP。
 
-核算层是一个\textbf{独立的后端系统}，不是 Skill，也不只是一个普通的工具调用。打个比方：智能体是操作员，Skill 是操作规程（写给大模型看的流程说明），工具是仪表盘上的按钮，核算层是按钮后面的设备和账本。
+\section{算例设置与来源范围}
+选取真实验收中的 1200 亩林地问题：
+“海淀有片 1200 亩林地，一年吸收二氧化碳值多少？碳价涨两成会怎样？”
+页面范围为海淀、2024 年。为演示固碳估算，假设整片林地均按森林生态系统处理，
+采用标准参考速率和公开碳价，不将其解释为地块实测结果。\src{acceptance}
 
-核算层和联网搜索这类一般工具有三点不同：
-\begin{enumerate}
-\item \textbf{有状态}：一般工具调用完就结束；核算层长期保存每个参数的证据、状态和审计日志，是系统里唯一的权威记录。
-\item \textbf{有裁决权}：大模型只能提交候选证据，能否入库、定几级、算出多少，都由核算层决定。
-\item \textbf{可独立复用}：核算层不依赖智能体。后续的任务图界面可以直接调用它；如果更换智能体框架，核算层不用改。
-\end{enumerate}
+\begin{table}[H]
+\centering\small
+\caption{1200 亩林地算例的输入与依据}\label{tab:case-inputs}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{31mm}>{\raggedright\arraybackslash}p{33mm}Y@{}}
+\toprule
+输入 & 取值与单位 & 依据及适用说明\\
+\midrule
+林地面积 & 1200 亩 & 用户给定；全域视为森林是算例假设\\
+植被固碳速率 & 0.758 吨碳/(公顷·年) & DB11/T 2059-2022 表 E.7 参考值\\
+土壤固碳速率 & 0.448 吨碳/(公顷·年) & 同一标准参考值，不是地块实测值\\
+二氧化碳价格 & 111 元/吨 & 验收中查得的北京 2024 年碳配额线上成交均价\\
+价格变化 & 上涨 20\% & 用户指定的价格情景\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{核算层如何工作}
+\section{计算方法与情景比较}
+在该算例的森林范围内，年度二氧化碳量与价值分别为
+\begin{align}
+ Q_{\mathrm{CO_2}} &= S(r_{\mathrm{veg}}+r_{\mathrm{soil}})\frac{44}{12},\label{eq:co2}\\
+ V &= Q_{\mathrm{CO_2}}p,\label{eq:value}\\
+ V' &= Q_{\mathrm{CO_2}}p(1+\delta),\qquad \Delta V=V'-V.\label{eq:scenario}
+\end{align}
+式中，$S$ 为以公顷计的面积，$r_{\mathrm{veg}}$ 与 $r_{\mathrm{soil}}$
+分别为植被和土壤固碳速率，$p$ 为每吨二氧化碳价格，$\delta=0.2$。
+$44/12$ 用于将碳质量换算为二氧化碳质量。
+表~\ref{tab:case-steps} 给出逐步数字代入。
+\begin{table}[H]
+\centering\small
+\caption{面积换算、年度价值与涨价差额的逐步计算}
+\label{tab:case-steps}
+\begin{tabularx}{\linewidth}{@{}l Y r@{}}
+\toprule
+\textbf{步骤} & \textbf{数值代入} & \textbf{结果} \\
+\midrule
+面积换算 & $1200 \div 15$ & 80 公顷 \\
+合计固碳速率 & $0.758+0.448$ & 1.206 吨碳/(公顷·年) \\
+换算二氧化碳量 & $80\times1.206\times44/12$ & 353.76 吨/年 \\
+按基准价格估值 & $353.76\times111$ & 39,267.36 元/年 \\
+碳价上涨 20\% & $111\times1.2$ & 133.2 元/吨 \\
+按新价格估值 & $353.76\times133.2$ & 47,120.832 元/年 \\
+计算年度增量 & $47,120.832-39,267.36$ & 7,853.472 元/年 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-一句话概括：\textbf{智能体负责“找数”，核算层负责“审数”和“算数”}。每个参数都要走图~\ref{fig:flow} 的三步。
+基准年度估值为 39,267.36 元，碳价上涨两成后为 47,120.832 元，
+年度差额为 7,853.472 元。该结果只覆盖所设森林范围的固碳服务，
+不能代表森林全部生态价值，也不是可直接获得的现金收入或可交易碳信用额度。
 
-\begin{figure}[htbp]
+\section{过程呈现与历史记录}
+界面先给出金额、范围与简短说明，再展开最近一次计算。
+默认使用“年吸收二氧化碳量”“年度估算价值”等中文名称和常用单位，
+变量名与原始代码公式保留在可展开详情中。
+用户能够继续查看输入依据、来源原文及修改记录，
+基准值、价格情景和差额分别保存。
+
+计算卡片绑定当次工具记录，而不是重新查询正式库中的其他结果。
+对于只有旧文字日志的记录，显示层保留已有数值精度，不依据已取整输入重新运算；
+无法识别的旧格式保留原文查阅。年度总额与每公顷指标单独标明，
+避免将辅助计算的最后一个值误作为总额。
+
+\chapter{玄女 embedding 反演接入方案}
+\label{chap:inversion}
+\section{能力定位与当前状态}
+玄女 embedding 数据集拟作为部分遥感参数的特征来源。
+现阶段仅有反演类别许可、证据字段与状态门槛的代码预留，
+没有玄女数据加载、模型训练、推理或可调用的反演工具。
+本章属于拟建方案，不构成已实现功能或实验效果。\src{core,limits}
+
+Embedding 表示空间对象的特征，不能直接作为面积、生产力或固碳速率代入核算。
+设空间对象 $i$ 的特征为 $\mathbf z_i$，
+经同口径标签样本校准的模型可写为
+\begin{equation}
+ \hat y_i=f_\theta(\mathbf z_i,\mathbf c_i),
+ \label{eq:inversion}
+\end{equation}
+其中 $\mathbf c_i$ 为经验证后可选的协变量，$\theta$ 为固定版本的模型参数。
+该式描述拟采用的映射关系，不指定玄女数据的实际向量维度、分辨率或模型类型。
+这些规格均需以数据集交付资料为准。
+
+\section{数据适配、模型校准与受控预测}
+拟将反演适配器与预测执行器放在核算层内部，通过受控工具接受参数、
+地区与时间范围请求。离线阶段使用标签样本完成模型校准和独立验证，
+在线阶段只调用已经登记版本且适用范围明确的模型。
+预测结果以候选参数与验证产物形式返回统一业务入口，而不由模型直接写入正式状态。
+图~\ref{fig:inversion} 给出拟建流程。
+\begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\small,
-  gstep/.style={draw=ink,fill=white,rounded corners=3pt,text width=40mm,align=left,inner sep=5pt,minimum height=31mm},
-  garr/.style={-{Stealth[length=2.2mm]},color=ink,thick}]
-\node[gstep] (a) at (0,0) {\textbf{第一步　找数据}\\[1pt]{\footnotesize\color{muted}智能体（大模型）完成}\\[4pt]查标准附录\\上网找统计公报、年鉴、\\价格文件\\把数值和原文一起交上来};
-\node[gstep,draw=teal,fill=pale] (b) at (5.4,0) {\textbf{第二步　审数据}\\[1pt]{\footnotesize\color{muted}核算层（规则代码）完成}\\[4pt]核对原文是否真实存在\\按来源定等级（A/B/C/D）\\六项自动检查\\通过就锁定，不再改动};
-\node[gstep,draw=teal,fill=pale] (c) at (10.8,0) {\textbf{第三步　算结果}\\[1pt]{\footnotesize\color{muted}核算层（规则代码）完成}\\[4pt]只用审核通过的数\\按标准公式计算\\数不全时，给出公式和\\缺失清单，不填 0};
-\draw[garr] (a)--(b); \draw[garr] (b)--(c);
-\node[draw=warn,fill=warn!6,rounded corners=3pt,text width=44mm,align=center,inner sep=4pt,font=\footnotesize] (r) at (5.4,-3.1) {审核不通过：退回，继续找\\连续 3 次不通过，记为“缺失”};
-\draw[garr,color=warn] (b)--(r);
-\draw[garr,color=warn,dashed] (r.west)-|(a.south);
+\resizebox{\linewidth}{!}{
+\begin{tikzpicture}
+ \node[future,text width=42mm,minimum height=13mm] (emb) at (2.6,0)
+  {玄女 embedding\\{\footnotesize 版本 · 时空范围 · 质量掩膜}};
+ \node[future,text width=42mm,minimum height=13mm] (label) at (2.6,-1.9)
+  {同口径标签样本\\{\footnotesize 实测 / 已验证专题数据}};
+ \node[future,text width=43mm,minimum height=13mm] (align) at (8.1,0)
+  {数据适配与时空对齐\\{\footnotesize 位置、年份、尺度一致}};
+ \node[future,text width=43mm,minimum height=13mm] (train) at (8.1,-1.9)
+  {离线校准与独立验证\\{\footnotesize 冻结可用模型与版本}};
+ \node[future,text width=42mm,minimum height=13mm] (predict) at (13.6,0)
+  {受控参数预测\\{\footnotesize 数值 · 单位 · 区间 · 覆盖率}};
+ \node[box,draw=green,fill=pale,text width=42mm,minimum height=13mm] (accept) at (13.6,-1.9)
+  {现有校验与标准计算\\{\footnotesize 接入校验需随反演扩展}};
+ \draw[forecast] (emb)--(align);
+ \draw[forecast] (label)--(train);
+ \draw[forecast] (align)--(train);
+ \draw[forecast] (align)--(predict);
+ \draw[forecast] (train.east)--(10.95,-1.9)--(10.95,-0.6)--(predict.south west);
+ \draw[forecast] (predict)--(accept);
 \end{tikzpicture}
-\caption{一个参数从找到算的三步。蓝绿色两步由代码完成，结果每次都一样。}
-\label{fig:flow}
+}
+\caption{玄女 embedding 数据集的拟建反演流程，橙色虚线均为规划能力}
+\label{fig:inversion}
 \end{figure}
 
-\subsection{第一步：找数据}
+首期宜选择生态类型面积或植被覆盖度中的一个参数。
+对于生态类型面积，可先在明确空间单元上预测类型，再按有效单元面积汇总：
+\begin{equation}
+ \hat S_k=\sum_{i\in\Omega_{\mathrm{valid}}} a_i
+ \mathbb{I}(\hat c_i=k).
+ \label{eq:area}
+\end{equation}
+其中 $a_i$ 为单元面积，$\hat c_i$ 为预测类别，$\Omega_{\mathrm{valid}}$ 为有效覆盖范围。
+式~\eqref{eq:area} 仅定义汇总口径；分类误差、缺测与边界单元处理仍须验证，
+不能将无效覆盖部分当作零面积。植被覆盖度及覆盖因子则需按具体标准完成比例或百分数换算。
 
-智能体按工作流程说明（Skill）行事。它先向核算层要一份“取数计划”，知道这个科目需要哪些参数、每个参数允许用什么办法取。然后去标准附录、政府网站等处找数，找到后把\textbf{数值连同原文}一起提交。
+生物量和生产力需要相应标签与独立验证，水文参数与侵蚀因子需逐项论证。
+价格、政策、问卷统计量及当前不允许反演的土壤参数继续使用现有取数通道。
+接入 embedding 并不意味着土壤保持、防风固沙等栅格科目立即获得全部必要输入。
 
-网页由核算层自己下载保存，智能体只能告诉它网址。这样，智能体提交的原文能不能对上，核算层可以自己核对。
-
-\subsection{第二步：审数据}
-
-审核分三件事，全部由代码自动完成。
-
-\textbf{一是核对原文。}提交的原文必须能在核算层保存的网页或标准全文里一字不差地找到，提交的数字也必须能从这句原文里读出来。编造的原文和数字过不了这一关。
-
-\textbf{二是定等级。}按来源可靠程度分四级：
-\begin{itemize}
-\item \textbf{A 级}：标准、统计年鉴、政府公报等法定来源；
-\item \textbf{B 级}：两个独立来源相差不超过 10\%，或遥感估算精度达标。用上级地区的数据（如用华北的值核算海淀）时，也从 A 降为 B；
-\item \textbf{C 级}：只有一个非法定来源，或两个来源相差超过 10\%。不能用，要继续找；
-\item \textbf{D 级}：既查不到、也无法用遥感估算时，参照类似地区或多篇文献给出的区间，只能用于试算。
-\end{itemize}
-
-\textbf{三是六项检查。}每次提交都把六项全部检查一遍，有问题一次列全。
-
+\section{最小数据契约与验证要求}
+反演结果需要同时携带数据版本、时空范围、单位、区间和验证依据。
+表~\ref{tab:contract} 定义了拟接入时的最小契约，不预设数据集尚未确认的规格。
 \begin{table}[H]
 \centering\small
-\caption{六项自动检查}
-\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\caption{玄女反演接入的最小数据与产物契约}
+\label{tab:contract}
+\begin{tabularx}{\linewidth}{@{}p{24mm} Y@{}}
 \toprule
-检查 & 查什么 & 不通过的例子 \\
+\textbf{对象} & \textbf{必须随数据与产物提供的内容} \\
 \midrule
-口径 & 是否按生态类型分别取值；价格类参数有没有被错误地用遥感估算 & 用遥感去估电价 \\
-单位 & 单位是否与公式要求一致 & 公式要千克，提交的是吨 \\
-时间和地点 & 数据年份是否在核算年前后 3 年内；地区是否对得上 & 用 2015 年的数据核算 2025 年 \\
-来源 & 原文能否在保存的网页或标准中逐字找到 & 原文是编的，找不到 \\
-复算 & 提交的数字能否从原文中读出（误差不超过 5\%） & 原文写 0.4883，提交的是 0.6 \\
-一致 & 同一参数前后取值是否一致 & 已锁定的面积又交来一个不同的值 \\
+数据集 & 版本、覆盖地区与时间、坐标系、空间分辨率、向量维度、质量掩膜、读取方式 \\
+标签与模型 & 标签值、单位、测量方法及来源；样本清单、模型版本、训练与验证划分 \\
+参数结果 & 参数键、核算地区与年份、数值与区间、有效覆盖率、空间聚合方法、产物标识 \\
+验证记录 & 空间或时间隔离验证的误差、区间覆盖情况、适用范围、可复算的输入与输出 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-审核结束后，每个参数会落在下面几种状态之一。只有前两种能进入正式结果。
+验证应读取受控工具生成的产物，不能接受智能体口头填写的精度结论。
+相似度可用于辅助识别模型适用范围，但不等于预测置信度。
+当前代码中的样本数、相似度和误差门槛只是预留规则；
+上线前需明确误差指标定义，并通过空间或时间隔离的样本验证误差及区间覆盖。
 
+遇到缺测、覆盖不足或明显超出训练范围的输入时，预测器应返回缺口或不适用原因，
+而不是强制给出数值。区域汇总误差及其对价值结果的影响也应独立评估，
+不能简单假设相邻像元误差相互独立。
+
+\section{分阶段实施与准入条件}
+反演接入按数据对齐、单参数验证、受控试算和限域接入逐步推进，
+各阶段以可核验的产物作为进入下一阶段的条件，见表~\ref{tab:roadmap}。
 \begin{table}[H]
 \centering\small
-\caption{参数状态（括号内为需求说明书中的编号）}
-\begin{tabularx}{\linewidth}{@{}l Y l@{}}
+\caption{玄女反演接入的分阶段实施路径}
+\label{tab:roadmap}
+\begin{tabularx}{\linewidth}{@{}p{27mm} Y Y@{}}
 \toprule
-状态 & 含义 & 能否用于正式结果 \\
+\textbf{阶段} & \textbf{产出} & \textbf{进入下一阶段的条件} \\
 \midrule
-已确定（S2） & 查到 A 级或 B 级来源，审核通过，已锁定 & \textcolor{teal}{\textbf{可以}} \\
-已反演（S5） & 遥感估算精度达标，审核通过，已锁定 & \textcolor{teal}{\textbf{可以}}，须附误差 \\
-已评估（S7） & 参照类似地区或文献给出区间 & \textcolor{gold}{\textbf{只能试算}} \\
-待处理（S0、S1、S3、S4、S6） & 还没找、正在找，或审核没通过被退回 & 不可以 \\
-缺失（S8） & 三种办法都失败，或连续 3 次审核不通过 & 不可以，列入缺口清单 \\
+1\quad 数据对齐 & 玄女数据清单、标签样本与读取适配器 & 明确时空范围、坐标系、分辨率、维度、质量与访问条件 \\
+2\quad 单参数验证 & 一个参数的离线模型及独立验证报告 & 按区域/时间留出验证；误差、区间覆盖与有效覆盖率达到约定要求 \\
+3\quad 受控试算 & 反演工具、参数卡片、完整版本与来源记录 & 仅试算；异常可拒绝、过程可复算，核算结果与独立算例一致 \\
+4\quad 限域接入 & 固定版本的参数证据与正式计算链路 & 验证产物核验、权限与审计到位；限定参数、地区和时段逐步扩展 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{第三步：算结果}
+启动前需确认玄女数据的覆盖范围、读取接口、质量信息及可用标签。
+正式接入还依赖验证产物核验、独立复算、权限和审计机制完善。
+这些工作完成前，反演结果只宜用于限定范围的试算。
 
-计算时，核算层只代入状态为“已确定”或“已反演”的参数。参数齐了，就按标准公式算出实物量和价值量；还缺参数时，核算层不会用 0 或经验值凑数，而是返回带未知量的公式，并列出还缺哪些参数。
+\chapter{验证结果与讨论}
+\label{chap:evaluation}
+\section{验证依据与方法}
+本章归纳仓库既有验收记录，不宣称本次文档改版重新进行了模型实验。
+验证包括核心规则与数值计算测试、接口契约测试、前端显示与 SSE 事件流测试，
+以及真实模型业务用例。\src{acceptance}
 
-整个过程中，智能体能调用的只有 12 个操作，比如查公式、提交证据、计算。这里面没有“改状态”“改等级”“解锁”这类操作，所以智能体无法干预审核结论。
+最近一次项目回归记录为 265 项 Python 测试和 7 项前端显示与事件流测试通过；
+桌面与手机浏览器检查覆盖计算卡片、来源链接、历史恢复、取消及边界情况。
+浏览器测试模拟聊天传输，其中专门的计算回归使用真实核算工具生成事件。
+该测试方式验证了工具记录到界面展示的链路，但不等同于浏览器驱动的真实模型端到端测试。
 
-\subsection{一个实际例子：估算海淀区的固碳价值}
+真实模型验收使用 Kimi K3.1 Pro，在独立会话和隔离数据库中运行。
+测试没有向正式数据库写入验收数据。
+题目既包含宽泛估值，也包含价格情景与错误口径识别，
+关注是否交付有依据的数字、是否保留范围，以及缺数据时是否避免错误补零。
 
-下面用固碳科目演示从“找数”到“估算价值”的全过程。数据均为智能体实际查到、并经核算层审核通过的结果。
-
-\textbf{怎么算。}按北京地标的固碳速率法：
-\[
-\text{固碳量（吨 CO}_2\text{/年）} = \sum_{\text{各类生态系统}} \bigl(\text{植被固碳速率} + \text{土壤固碳速率}\bigr) \times \text{面积} \times \tfrac{44}{12}
-\]
-\[
-\text{固碳价值（元/年）} = \text{固碳量} \times \text{碳价}
-\]
-其中 44/12 是把“吨碳”换算成“吨二氧化碳”的系数。按森林、灌丛、草地、农田、湿地、城市六类生态系统分别计算，共需 19 个参数。
-
-\textbf{找到了什么。}这 19 个参数分属三种来源，智能体分别去找：
-
+\section{代表性业务用例}
 \begin{table}[H]
 \centering\small
-\caption{海淀区固碳科目的已确定参数（部分）}
-\begin{tabularx}{\linewidth}{@{}l r l Y c@{}}
+\caption{真实模型验收的代表性结果}\label{tab:experiments}
+\begin{tabularx}{\linewidth}{@{}p{32mm}Yp{20mm}@{}}
 \toprule
-参数 & 取值 & 单位 & 来源与原文 & 等级 \\
+用户问题 & 结果与范围 & 耗时/秒\\
 \midrule
-森林面积 & 15\,320.35 & 公顷 & 北京市园林绿化局《2025 年森林资源情况》，分区统计表中“海淀区”一列 & A \\
-湿地面积 & 960.37 & 公顷 & 同上 & A \\
-森林植被固碳速率 & 0.758 & 吨碳/(公顷·年) & 北京地标表 E.7 参考值 & B \\
-森林土壤固碳速率 & 0.448 & 吨碳/(公顷·年) & 同上 & B \\
-碳价 & 62.36 & 元/吨 CO$_2$ & 生态环境部发布：2025 年全国碳市场“全年交易均价为 62.36 元/吨”；上海环境能源交易所数据可交叉核对 & A \\
+海淀的森林值多少钱 & 基于2024年资料估算森林固碳部分约752.05万元/年；未当作森林全部价值 & 301.6\\
+1200亩林地，碳价涨两成 & 基准39,267.36元/年，涨价后47,120.832元/年，差额可追溯 & 245.4\\
+海淀2024年生态总价值 & 找到已发布可比GEP-R 80.33亿元；属于成果引用，完整GEP未重算 & 218.0\\
+年降雨量乘工程造价 & 识别指标和价格口径错误；未将反例金额表述为有效估值 & 193.0\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-固碳速率定为 B 级而不是 A 级，是因为北京地标给的是全市统一的参考值，用到海淀区时属于“上级地区的数据”，系统自动降了一级。
+表~\ref{tab:experiments} 的耗时包含初始化与模型、工具执行，
+受网络搜索和模型服务影响。这四个样本支持系统在相应任务中完成检索、
+计算或边界判断，但样本规模不足以估计稳定通过率。
+模型与工作流曾同时调整，现有记录不是单因素对照实验，
+不能据此将改善单独归因于模型切换。
 
-\textbf{算出了什么。}以森林为例，五个参数都已确定，可以直接算出：
-\[
-(0.758 + 0.448) \times 15\,320.35 \times \tfrac{44}{12} \approx 6.77 \text{ 万吨 CO}_2\text{/年}
-\]
-\[
-6.77 \text{ 万吨} \times 62.36 \text{ 元/吨} \approx 422 \text{ 万元/年}
-\]
+\section{局限性与改进方向}
+首先，数据来源与指标语义的自动核验仍不完备。
+其次，知识库检查和公式可求值不等同于所有业务口径已确认。
+当前记录的 26 项待确认事项包含标准歧义、缺数据与实现约定，
+其中 CN 表值和防风固沙单位换算等会影响特定方法；
+接入遥感数据不能替代这些业务确认。\src{limits}
 
-\textbf{还缺什么。}19 个参数中已确定 8 个。其余缺的主要是两类：
-\begin{itemize}
-\item \textbf{灌丛、草地、农田、城市绿地的面积}：智能体在公开统计中没有查到海淀区的分项数据。这类数据适合从生态系统分类图或遥感影像中获取，正是下一步遥感反演通道要解决的。
-\item \textbf{湿地、草地等的固碳速率}：北京地标只给了森林、灌丛和草地土壤的参考值，其余要查文献或实测。
-\end{itemize}
+再次，宽泛问题的真实处理时间仍约为数分钟，需要进一步优化检索与资料复用。
+登录角色、关系任务图和完整需求接口也尚未完善。
+玄女反演尚未实现，因此当前测试结果不包含遥感参数预测准确率，
+不能用于推断未来反演能力的效果。
 
-因此核算层给出的结果是：\textbf{森林部分约 422 万元/年}，加上一个包含其余未知参数的表达式，并附上缺失清单。它不会把缺的部分当作 0，从而报出一个“看起来完整”但实际偏低的总数。
+\chapter{结论与展望}
+本文围绕自然语言 GEP 核算任务，介绍了将智能体编排与确定性核算分离的双层实现。
+该结构使需求理解、网页检索与方法组织具有灵活性，同时将数值执行、
+正式参数准入和审计记录保留在可复核的业务代码中。
+通过区分正式结果、部分结果、试算和已有成果引用，系统能够在数据不完整时交付有限但明确的结论。
 
-\note{这次实测还暴露并修复了核算层的 4 个问题：
-\begin{enumerate}
-\item 用户写“北京市海淀区”时，地区名没有统一成“海淀”；
-\item 生态环境部这类部委发布的数据没有被识别为法定来源；
-\item 原文在表格里时，相邻的数字会被连成一个；
-\item 智能体只提交一个孤立数字作为“原文”时，系统没有拦下。
-\end{enumerate}
-四个问题都已补上自动测试。}
+1200 亩林地算例说明，面积换算、标准参数代入、价格情景和差额计算可以形成连续的用户可见记录。
+现有验证支持已覆盖场景的可运行性，来源核验、语义约束和更广泛业务评估仍需继续完善。
 
-\section{主要工作}
+后续工作将优先完成玄女 embedding 数据集的规格核验与一个参数的离线校准，
+再推进受控试算、验证产物核验和限定范围接入。
+扩展过程继续复用当前业务入口、证据状态和计算引擎，
+以保持架构简洁，并使新增反演能力具备与现有核算一致的追溯要求。
 
-\subsection{完整知识库}
-
-我们把两部标准的全部核算科目转录为结构化数据，每个科目一个文件。数据包括：定义、适用生态系统、各方法公式（带公式编号）、参数（符号、单位、类别、数据来源部门、参考值及出处）。
-
-\begin{table}[H]
-\centering\small
-\caption{知识库覆盖范围}
-\begin{tabularx}{\linewidth}{@{}l c Y@{}}
-\toprule
-大类 & 科目数 & 内容 \\
-\midrule
-物质产品 & 7 & 农、林、牧、渔产品，淡水资源，生态能源，其他物质产品 \\
-调节服务 & 12 & 水源涵养、土壤保持、固碳、氧气提供、气候调节、洪水调蓄、空气净化、水净化、噪声消减、作物授粉、防风固沙、海岸防护 \\
-文化服务 & 3 & 旅游康养、景观增值、休闲游憩；含北京地标附录 F 的问卷调查模型与质控规则 \\
-\midrule
-合计 & 22 & 65 种方法（北京地标 28 种、国标 37 种），543 个参数，199 个计算步骤；36 张附录表共 510 行 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{itemize}
-\item \textbf{方法选择}：北京及其辖区默认用北京地标，其他地区默认用国标。同一科目有多种方法时全部保留，并记录标准写的优先顺序。例如固碳有生物量法、固碳速率法和 NEP 法三类，共 8 种。
-\item \textbf{转录质量}：PDF 的文字层会把公式上下标弄乱，所以所有公式都对照标准页面截图逐条转录。
-\item \textbf{格式检查}：自动检查程序会拒绝格式错误、未声明的变量、单位不一致和失效的表格引用，目前 0 个错误。
-\item \textbf{与需求说明书的对应}：需求说明书 17 个科目中，16 个在标准中有对应方法。“科研与自然教育”两部标准都没有依据，只登记、不设方法。另有 5 处命名或拆分与标准不一致，已逐条说明。
-\end{itemize}
-
-\subsection{需求机制的落实}
-
-\begin{table}[H]
-\centering\small
-\caption{需求说明书机制的实现情况}
-\begin{tabularx}{\linewidth}{@{}l Y@{}}
-\toprule
-机制 & 实现方式 \\
-\midrule
-证据定级 & 按需求说明书第 5 章自动判定 A/B/C/D 四级。法定来源为 A；两源一致为 B；单源或两源冲突为 C；评估值为 D。用上级尺度的数据（如华北的值用于海淀）时自动降一级 \\
-六条校验规则 & 口径、量纲、时空、来源、复算、一致，每次写入前全部执行，结论连同规则版本号一起存档 \\
-防编造 & 原文片段必须能在系统自己保存的网页或标准快照中逐字找到；提交的数值必须能从片段中读出，偏差不超过 5\% \\
-状态机 & S0–S8 九种状态。校验不通过时自动回退；同一参数连续 3 次不通过升为“缺失”。没有任何工具能人工改判 \\
-缺值处理 & 只代入通过校验的参数，其余保留为符号，返回带缺失清单的符号表达式，绝不以 0 代替 \\
-审计 & 每次取数、状态变化、明细登记都写入日志。日志只能追加，删除或修改会被数据库直接拒绝 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{智能体原型与实测}
-
-智能体已经可以在终端和浏览器中使用。我们用真实问题测试了全流程。
-
-\begin{table}[H]
-\centering\small
-\caption{实测案例}
-\begin{tabularx}{\linewidth}{@{}l Y@{}}
-\toprule
-测试问题 & 结果 \\
-\midrule
-海淀区土壤容重取多少 & 从北京地标附录 E.3 查到 1.3163 t/m³。因为该值适用于“华北”，系统自动从 A 级降为 B 级，状态为已确定，校验全部通过 \\
-海淀区固碳价值 & 查到森林、湿地面积和碳价（A 级），固碳速率取北京地标参考值（B 级）；19 个参数确定 8 个，算出森林部分约 422 万元/年，其余以表达式和缺失清单给出（见 3.4 节） \\
-北京居民电价 & 智能体自行联网找到北京市发改委电价表，存下快照，原文逐字核对通过，定为 A 级 \\
-北京洪水调蓄怎么算 & 按植被、水田、城市水域、水库、湖泊、沼泽六类分别讲解公式和参数，说明与国标的差异，并主动指出标准中湖泊面积口径不明确的地方 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\note{质量保障：128 条自动测试全部通过。测试覆盖需求说明书第 8 章验收用例 3、8、9、10、11，以及片段造假、超期、跨区、三次失败升级、审计不可删等情况；另对全部 65 种方法逐一代入随机值求值，确认都能算出有限数值。}
-
-\section{发现的标准问题}
-
-转录过程中，我们在两部标准中共发现 26 处问题，包括数值、量纲、符号复用和交叉引用，均已记录页码。下面 4 处会直接影响计算结果，需要业务方或标准编制单位确认。
-
-\begin{table}[H]
-\centering\small
-\caption{影响结果的关键问题}
-\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
-\toprule
-科目 & 位置 & 问题 & 影响 \\
-\midrule
-水源涵养 & DB11 表 C.2 & CN 值印成 0–1 的小数，公式要求 0–100；湿地 CN = 0 会除零 & \textcolor{warn}{北京方法无法计算} \\
-防风固沙 & DB11 式 B.26 & 印为 $\times10^{-3}$，按单位推应为 $\times10^{3}$ & \textcolor{warn}{相差 $10^{6}$ 倍} \\
-作物授粉 & GB 式 A.70 & 公式漏了百分数和吨换千克的换算 & 已按单位补齐，待确认 \\
-固碳 & GB 表 C.16/C.17 & 灌丛 26 个值与森林完全相同；红树林速率两表冲突 & 灌丛固碳可能失真 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section{与需求说明书的对照}
-
-\begin{table}[H]
-\centering\small
-\caption{P0 级需求完成情况}
-\begin{tabularx}{\linewidth}{@{}l l Y@{}}
-\toprule
-需求 & 状态 & 说明 \\
-\midrule
-FR-02 方法与公式查询 & \done & 覆盖全部科目，带公式编号与出处 \\
-FR-03 取数编排 & \done & 生成取数计划；共用参数（如生态系统面积）只取一次 \\
-FR-05 缺值处理 & \done & 返回符号表达式 \\
-FR-13/14 自动校验与拦截 & \done & 六条规则、自动回退、三次失败升级 \\
-FR-15 审计留痕 & \done & 只能追加；暂未记录操作人角色与来源 IP \\
-FR-01 意图识别与追问 & \partdone & 由大模型按工作流程完成，尚无专门测试集 \\
-FR-04 三级取数 & \partdone & 查证、评估可用；\textbf{反演通道未接入} \\
-FR-16 证据查看 & \partdone & 原文片段与快照已存储，缺依据卡片界面 \\
-FR-07/08/09 任务图 & \partdone & 已有数据接口，\textbf{缺可视化界面} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-按约定，需求说明书第 6 章的 REST 接口和海淀遥感嵌入（embedding）的接入暂不实施。
-
-\section{下一步计划}
-
-\begin{enumerate}
-\item \textbf{任务图界面}：按需求说明书第 4 章实现科目与参数的可视化，包括状态着色、依据卡片和筛选。数据接口已经具备，界面直接调用核算层，不经过大模型。
-\item \textbf{遥感反演通道}：接入现有的玄女表征模型，用少量样本估计植被覆盖度、植被覆盖因子等参数。这样三级取数就完整了，土壤保持、防风固沙这类需要栅格数据的科目也能计算。
-\item \textbf{标准问题确认}：把 26 处问题清单（附页码）交业务方确认，优先处理上表中的 4 处。
-\item \textbf{试点核算}：选定海淀 2025 年，从气候调节、洪水调蓄等数据条件较好的科目开始，跑出第一份带完整证据链的核算结果。
-\end{enumerate}
-
-\section*{需要协调的事项}
-
-\begin{itemize}
-\item 请业务方确认标准问题清单，特别是前 4 处关键问题。
-\item 需求说明书中的“科研与自然教育”科目在两部标准中都没有依据，需要明确核算方法的出处。
-\item 试点所需的统计数据，例如生态系统分类图、气象站逐日数据、水库库容，最好由业务方协助提供，这样能减少大模型联网检索带来的不确定性。
-\end{itemize}
-
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{参考文献}
+\small
+\bibitem{gb}
+国家市场监督管理总局，国家标准化管理委员会.
+生态系统评估 陆域生态产品总值核算技术指南：GB/T 46869—2025[S]. 2025.
+项目内原文：\path{gep_core/kb/docs/GBT46869-2025.txt}.
+\bibitem{db}
+北京市市场监督管理局.
+生态产品总值核算技术规范：DB11/T 2059—2022[S]. 2022.
+项目内原文：\path{gep_core/kb/docs/DB11-T2059-2022.txt}.
+\bibitem{implementation}
+GepAgent 项目. GEP核算智能体项目说明与工作台实现[CP]. 2026.
+\path{README.md}；\path{gep_web/}；\path{gep_core/mcp_server.py}.
+\bibitem{core}
+GepAgent 项目. GEP核算层规则、存储、业务与计算模块[CP]. 2026.
+\path{gep_core/rules.py}；\path{store.py}；\path{service.py}；
+\path{engine.py}；\path{calculator.py}；\path{skills/gep-accounting/SKILL.md}.
+\bibitem{acceptance}
+GepAgent 项目. 自主核算升级与Kimi K3.1 Pro实测[R]. 2026-11-11.
+\href{../../tests/acceptance/AUTONOMY_RESULTS.md}{\path{tests/acceptance/AUTONOMY_RESULTS.md}}.
+附真实模型结果、工具记录、算例与前端回归说明。
+\bibitem{kb}
+GepAgent 项目. GEP标准知识库与参数通道定义[DS]. 2026.
+\path{gep_core/kb/subjects/}；\path{gep_core/kb/tables/}；\path{gep_core/kb/meta.yaml}.
+\bibitem{limits}
+GepAgent 项目. 知识库待确认问题[R]. 2026.
+\href{../../gep_core/kb/OPEN_QUESTIONS.md}{\path{gep_core/kb/OPEN_QUESTIONS.md}}.
+\end{thebibliography}
 \end{document}

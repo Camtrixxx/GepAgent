@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-13",
+  "feedback": [
+    "两条长查询超时合计约60秒",
+    "只查阅方法却显示已保存资料，误跳到空的正式结果"
+  ],
+  "changes": [
+    "默认搜索使用已验证的明确后端，单请求最多4秒、总等待最多10秒，保留site域名限制",
+    "显示实际单次搜索耗时和安全的失败说明，不把失败当作资料不存在",
+    "移除错误的已保存资料入口，保留本次对话计算卡，并说明其与核算结果汇总的区别"
+  ],
+  "verification": {
+    "python_regression": {
+      "passed": 337,
+      "skipped": 2,
+      "command": "python -m pytest -q tests --ignore=tests/test_search.py",
+      "log": "logs/search-feedback-20261113/pytest-main.log"
+    },
+    "search_and_agent_joint": {
+      "passed": 24,
+      "note": "含8项搜索测试及16项智能体测试；与上一组有重叠，独立Python用例共345项",
+      "log": "logs/search-feedback-20261113/search-agent-tests.log"
+    },
+    "browser_feedback": {
+      "passed": 4,
+      "evidence": "logs/search-feedback-20261113/ui/results.json"
+    },
+    "other_frontend": "既有通用与计算两组浏览器测试、8项Node测试通过",
+    "original_queries": {
+      "seconds": [
+        2.591,
+        2.038
+      ],
+      "outcomes": [
+        "取得相关官方通知，但未取得所需年度均价",
+        "SEARCH_UNAVAILABLE"
+      ],
+      "evidence": "logs/search-feedback-20261113/search-after.json"
+    },
+    "live_replay": {
+      "model": "kimi-k3.1-pro",
+      "prompt": "海淀的森林一年大概值多少钱？用玄女数据看看，给我地图，也把计算过程讲清楚。",
+      "review": "passed_with_documented_search_and_latency_limits",
+      "runner_seconds_including_startup": 346.1,
+      "conversation_seconds": 337.743,
+      "original_conversation_seconds": 333.871,
+      "tool_calls": 21,
+      "searches": 7,
+      "search_seconds": 24.2,
+      "search_errors": 4,
+      "calculation_steps": 4,
+      "value_wan_yuan_per_year": 261.16843183199995,
+      "scope": "北京市海淀区森林，2025年；森林面积采用2025-12至2026-05影像分类成果作时间近似，使用水平面积，非2025全年实测；固碳速率为北京地方标准参考值；价格采用2025年全国碳市场均价替代情景。未审核辅助估算。",
+      "formal_write_calls": [],
+      "evidence": "logs/search-feedback-20261113/live-replay/forest_search_feedback"
+    },
+    "production_database_unchanged": {
+      "evidence": 20,
+      "param_state": 16,
+      "index_members": 0,
+      "audit": 127
+    },
+    "workbench": "8780已重启并通过health检查"
+  },
+  "limitations": [
+    "外部免费搜索仍有波动，并非每条查询都有结果；检索到相关网页不等于已查证目标数值。",
+    "本轮搜索等待缩短，但完整问题重放约5分38秒，整体耗时未明显改善。",
+    "新重放采用2025全国均价62.36元，旧原对话采用2024北京均价111元；不同价格情景的金额不可直接比较。",
+    "取消线程等待不会强制终止底层线程；单后端短请求避免原先auto多引擎持续遍历。"
+  ]
+}

@@ -9,7 +9,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-RULE_VERSION = "2026.11.09-r2"
+RULE_VERSION = "2026.11.13-r3"
 
 # 法定源：标准、统计年鉴、政府公报与价格文件。命中且时空匹配 → A。
 # 法定源：标准、统计年鉴与公报、各级政府及其部门（部、委、局、厅）的发布物
@@ -111,6 +111,8 @@ def validate(ev, spec: dict, kb, region: str, year: int, store, replacing: bool 
     t = t.group(1) if t else None
     # V-01 口径
     msgs = []
+    if spec.get("category") == "area" and ev.value is not None and ev.value < 0:
+        msgs.append("面积不能为负数")
     if spec.get("index") and not t:
         msgs.append("须按下标（生态类型、污染物等）分列")
     if ev.channel == "inversion" and not cat["invertible"]:

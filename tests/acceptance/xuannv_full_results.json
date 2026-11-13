@@ -1,0 +1,396 @@
+{
+  "status": "completed_with_recorded_external_gaps",
+  "updated_at": "2026-11-12T11:07:28.502571+00:00",
+  "dataset": "WeijieWu/xuannv_haidian_gep",
+  "manifest_sha256": "ab9fdab328c1f17b4a883255739fd69a2ec0c224487d49f324deb73221ff9774",
+  "download": {
+    "status": "verified",
+    "expected_files": 4291,
+    "expected_bytes": 55241492724,
+    "integrity_retries": [
+      {
+        "asset": "embedding/emb_f16_202605.npy",
+        "result": "自动重试后校验通过"
+      },
+      {
+        "asset": "training_data/haidian_embedding_v1_p10c_filtered_training_data_202512_202605.tar.zst",
+        "result": "两次整包传输SHA256不匹配。直连授权CDN重取10个异常续传分片后，压缩流验证及整包SHA256均与发布清单一致。",
+        "server_metadata_log": "logs/xuannv-full-integration/training-server-metadata.json",
+        "repair_log": "logs/xuannv-full-integration/training-range-repair.log",
+        "verified_sha256": "138a000ed438a16f39637e617e5b251c4864df11bff4ddc7b6a5eea93a5a44e0",
+        "cause_notice": "已证明传输内容不一致；未将根因断言为特定SDK或代理缺陷。"
+      }
+    ],
+    "verified_files": 4291,
+    "verified_bytes": 55241492724,
+    "verified_at": "2026-11-12T07:10:33.443261+00:00",
+    "receipt": "data/external/xuannv_haidian_gep/complete_receipt.json",
+    "receipt_sha256": "04e7a7a33a49b43f4d35a6211b0e8a10497b0a47ae0117589d9441fd84f8a521",
+    "offline_check_log": "logs/xuannv-full-integration/full-download-check.log"
+  },
+  "tests": {
+    "application_python": {
+      "passed": 300,
+      "skipped_optional_environments": 2,
+      "log": "logs/xuannv-full-integration/pytest-main-final.log",
+      "seconds": 28.08
+    },
+    "spatial_algorithms": {
+      "passed": 26,
+      "log": "logs/xuannv-full-integration/pytest-xuannv.log",
+      "note": "该日志含26项空间算法及8项服务/协议测试，合计34项。"
+    },
+    "real_assets": {
+      "passed": 7,
+      "log": "logs/xuannv-full-integration/real-tests-final.log",
+      "seconds": 152.71,
+      "warnings": {
+        "count": 3,
+        "type": "PendingDeprecationWarning",
+        "description": "affine旧矩阵乘法写法的未来弃用提示，当前坐标与数值检验通过。"
+      }
+    },
+    "final_low_confidence_and_quality_scope": {
+      "passed": 1,
+      "log": "logs/xuannv-full-integration/real-reproduction-final.log"
+    },
+    "browsers": {
+      "passed": 3,
+      "mode": "真实API响应；聊天流使用公开事件回放，不在浏览器用例内调用模型。真实模型验证另列。",
+      "logs": [
+        "logs/xuannv-full-integration/browser-main.log",
+        "logs/xuannv-full-integration/browser-calculations.log",
+        "logs/xuannv-full-integration/browser-xuannv-final.log"
+      ]
+    },
+    "conversations": [
+      {
+        "id": "xuannv_map_value",
+        "model": "kimi-k3.1-pro",
+        "outcome": "done",
+        "seconds": 175.0,
+        "tool_calls": 9,
+        "semantic_review": "passed",
+        "isolated_database_rows": {
+          "evidence": 0,
+          "param_state": 0,
+          "index_members": 0,
+          "audit": 0
+        },
+        "record": "logs/evaluations/xuannv-full-20261112/checks.json",
+        "expected_tool_errors": []
+      },
+      {
+        "id": "xuannv_soil_grid",
+        "model": "kimi-k3.1-pro",
+        "outcome": "done",
+        "seconds": 116.6,
+        "tool_calls": 3,
+        "semantic_review": "passed",
+        "isolated_database_rows": {
+          "evidence": 0,
+          "param_state": 0,
+          "index_members": 0,
+          "audit": 0
+        },
+        "record": "logs/evaluations/xuannv-full-20261112/checks.json",
+        "expected_tool_errors": []
+      },
+      {
+        "id": "xuannv_missing_inputs",
+        "model": "kimi-k3.1-pro",
+        "outcome": "done",
+        "seconds": 105.8,
+        "tool_calls": 5,
+        "semantic_review": "passed",
+        "isolated_database_rows": {
+          "evidence": 0,
+          "param_state": 0,
+          "index_members": 0,
+          "audit": 0
+        },
+        "record": "logs/evaluations/xuannv-full-20261112/checks.json",
+        "expected_tool_errors": [
+          {
+            "tool": "mcp_gep_analyze_xuannv",
+            "error": "E_XUANNV_INPUT"
+          }
+        ]
+      },
+      {
+        "id": "xuannv_polygon",
+        "model": "kimi-k3.1-pro",
+        "outcome": "done",
+        "seconds": 54.9,
+        "tool_calls": 1,
+        "semantic_review": "passed",
+        "isolated_database_rows": {
+          "evidence": 0,
+          "param_state": 0,
+          "index_members": 0,
+          "audit": 0
+        },
+        "record": "logs/evaluations/xuannv-spatial-20261112/checks.json",
+        "expected_tool_errors": []
+      },
+      {
+        "id": "xuannv_similarity",
+        "model": "kimi-k3.1-pro",
+        "outcome": "done",
+        "seconds": 131.7,
+        "tool_calls": 1,
+        "semantic_review": "passed",
+        "isolated_database_rows": {
+          "evidence": 0,
+          "param_state": 0,
+          "index_members": 0,
+          "audit": 0
+        },
+        "record": "logs/evaluations/xuannv-spatial-20261112/checks.json",
+        "expected_tool_errors": []
+      },
+      {
+        "id": "xuannv_live_model",
+        "model": "kimi-k3.1-pro",
+        "outcome": "done",
+        "seconds": 156.7,
+        "tool_calls": 1,
+        "semantic_review": "passed",
+        "isolated_database_rows": {
+          "evidence": 0,
+          "param_state": 0,
+          "index_members": 0,
+          "audit": 0
+        },
+        "record": "logs/evaluations/xuannv-live-model-20261112/checks.json",
+        "expected_tool_errors": []
+      }
+    ],
+    "encoder": {
+      "status": "current_recipe_passed_historical_export_not_reproduced",
+      "real_patches": 3,
+      "consumed_checkpoint_keys": 431,
+      "source_order": [
+        "s2",
+        "s1",
+        "landsat",
+        "highres_optical",
+        "highres_sar"
+      ],
+      "temporal_source_order": [
+        "s2",
+        "s1",
+        "landsat"
+      ],
+      "max_norm_error": 2.980232238769531e-07,
+      "current_recipe_repeatable": true,
+      "repeat_max_abs_error": 0.0,
+      "saved_output_max_abs_error": 0.0,
+      "historical_export_reproduced": false,
+      "production_replacement_allowed": false,
+      "receipt": "data/external/xuannv_haidian_gep/.gep_cache/gep-xuannv-encoder-v1/verification/receipt.json",
+      "receipt_sha256": "72e3228ce2caa573f5999bf88b5255e53d1614ce7e3d5c6df6165d491e40f661",
+      "log": "logs/xuannv-full-integration/encoder-final.log",
+      "repeatability_log": "logs/xuannv-full-integration/encoder-repeatability.json",
+      "canonical_comparison": [
+        {
+          "patch_id": "patch_000000",
+          "published_max_abs_error": 0.5106099247932434,
+          "published_mean_abs_error": 0.060702741146087646,
+          "published_mean_cosine_similarity": 0.8044558547741829,
+          "published_exact_match": false
+        },
+        {
+          "patch_id": "patch_000159",
+          "published_max_abs_error": 0.49886655807495117,
+          "published_mean_abs_error": 0.058173347264528275,
+          "published_mean_cosine_similarity": 0.8218720196476733,
+          "published_exact_match": false
+        },
+        {
+          "patch_id": "patch_000319",
+          "published_max_abs_error": 0.44474396109580994,
+          "published_mean_abs_error": 0.05200587585568428,
+          "published_mean_cosine_similarity": 0.8537423586258986,
+          "published_exact_match": false
+        }
+      ],
+      "frozen_input_tensor_matches": 10,
+      "frozen_input_tensor_total": 11,
+      "frozen_input_mismatch": "highres_frames/highres_sar",
+      "frozen_input_log": "logs/xuannv-full-integration/encoder-frozen-input-comparison.json",
+      "preliminary_legacy_comparison_log": "logs/xuannv-full-integration/encoder-legacy-comparison.json",
+      "preliminary_legacy_comparison_notice": "该散装版本对照在来源顺序修复前采集，仅用于诊断，不作为最终数值复现结论。",
+      "source_order_regression_log": "logs/xuannv-full-integration/assets-config-final.log"
+    },
+    "frontend_logic": {
+      "passed": 7,
+      "log": "logs/xuannv-full-integration/node-tests.log"
+    }
+  },
+  "numerical_checks": {
+    "classified_pixels": 4302255,
+    "filled_missing_embedding_pixels": 2929,
+    "classification_mismatches": 0,
+    "low_confidence_mask_mismatches": 0,
+    "area_hm2": {
+      "U": 6110.55,
+      "F": 9471.0,
+      "O": 1628.51,
+      "C": 1490.41,
+      "W": 794.63,
+      "B": 23556.74
+    },
+    "rf_receipt": "data/external/xuannv_haidian_gep/.gep_cache/gep-xuannv-rf-588-v1/full_grid/receipt.json",
+    "rf_receipt_sha256": "be2483261a77a4a979d904e6b5241b0460eb16fb023daf3d7e9ec32352f19749",
+    "weighted_accuracy_recomputed_600_points": 0.7727143242876342,
+    "forest_carbon_scenario": {
+      "area_hm2": 9471,
+      "vegetation_rate_tC_hm2_a": 0.758,
+      "soil_rate_tC_hm2_a": 0.448,
+      "price_user_yuan_tCO2": 111,
+      "annual_tCO2": 41880.762,
+      "annual_yuan": 4648764.582
+    },
+    "forest_soil_scenario": {
+      "pixels": 947100,
+      "R_user": 1200,
+      "K_user": 0.02,
+      "formula": "逐像元 R × K × LS × (1 − C) × 0.01公顷 后求和",
+      "annual_tonnes": 2908420.085485177
+    },
+    "bounding_box": {
+      "wgs84": [
+        116.18,
+        40.08,
+        116.2,
+        40.09
+      ],
+      "total_hm2": 189.26,
+      "published_forest_hm2": 40.34,
+      "raw_rf_forest_hm2": 37.55,
+      "wetland_water_mixed_hm2": 8.45
+    }
+  },
+  "measured_api_seconds": {
+    "full_grid_cached": 5.688757779076695,
+    "live_roi_rf": 66.66957993805408,
+    "six_month_similarity": 37.29192957095802
+  },
+  "production_database_rows": {
+    "evidence": 20,
+    "param_state": 16,
+    "index_members": 0,
+    "audit": 127
+  },
+  "scope": [
+    "仅适配该海淀发布版本；影像2025-12至2026-05，年度估算明确时间近似。",
+    "600点为AI辅助判读，不是外业真值；全区精度不代表地块或新预测精度。",
+    "土壤R/K须显式提供依据；不使用包内占位值，不自动写入正式S5证据。",
+    "当前编码器同输入重复输出误差为0；历史导出差异仍存在，无法仅凭张量哈希量化SAR误差。",
+    "完整数据清单和9个部署TAR均未提供所需冻结输入/输出和旧导出脚本。"
+  ],
+  "environment": {
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "sklearn": "1.2.0",
+    "rasterio": "1.4.3",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.2",
+    "torch": "2.6.0+cu124",
+    "PIL": "12.3.0",
+    "yaml": "6.0.3",
+    "zstandard": "0.25.0",
+    "python": "3.11.16 (main, Sep  2 2026, 23:39:52) [GCC 15.3.0]",
+    "gpu_dependencies_note": "此服务器通过独立环境的.pth复用既有xuannv_env的Torch/Pillow等依赖；numpy/scipy/sklearn等使用独立安装版本。新部署请使用requirements-xuannv.txt。"
+  },
+  "measured_api_seconds_note": "六个月相似检索初次触发110秒超时；优化读取/类型转换后37.29秒返回，结果与95秒版本逐项一致。",
+  "completed_at": "2026-11-12T11:07:28.502571+00:00",
+  "external_data_gaps": [
+    {
+      "purpose": "量化并复核SAR冻结输入差异及跨设备模型输出",
+      "missing": [
+        "haidian_two_patch_model_input.pt",
+        "legacy_embedding.npy"
+      ],
+      "reference_manifest": "embedding_model/code/xuannv_embedding/src/xuannv_embedding/export/legacy_reference.json",
+      "impact": "当前代码推理可重复，但不能完成官方冻结NPU参考的数值复核。"
+    },
+    {
+      "purpose": "复现历史生产embedding完整导出流程",
+      "missing": [
+        "downstreams/scripts/precompute_embeddings.py 对应历史版本及完整预处理/上下文合同"
+      ],
+      "known_difference": "规范压缩包的meta.json记载 --context-margin 16 --center-crop-size 128。",
+      "audit_log": "logs/xuannv-full-integration/archive-reference-audit.json",
+      "impact": "生产分析继续读取已核对的规范网格；新编码输出仅用于离线验证。"
+    }
+  ],
+  "unique_python_tests_passed": 333,
+  "requirements_audit": [
+    {
+      "requirement": "完整下载与离线校验",
+      "status": "verified",
+      "evidence": "data/external/xuannv_haidian_gep/complete_receipt.json"
+    },
+    {
+      "requirement": "分类模型重算与逐像元复核",
+      "status": "verified",
+      "evidence": "data/external/xuannv_haidian_gep/.gep_cache/gep-xuannv-rf-588-v1/full_grid/receipt.json"
+    },
+    {
+      "requirement": "空间查询、相似检索、逐像元参数计算",
+      "status": "verified",
+      "evidence": "logs/xuannv-full-integration/real-tests-final.log"
+    },
+    {
+      "requirement": "真实智能体核算对话与数据隔离",
+      "status": "verified",
+      "evidence": "logs/evaluations/xuannv-full-20261112/checks.json；logs/evaluations/xuannv-spatial-20261112/checks.json；logs/evaluations/xuannv-live-model-20261112/checks.json"
+    },
+    {
+      "requirement": "地图、中文计算过程、历史与手机端",
+      "status": "verified",
+      "evidence": [
+        "logs/xuannv-full-integration/browser-main.log",
+        "logs/xuannv-full-integration/browser-calculations.log",
+        "logs/xuannv-full-integration/browser-xuannv-final.log"
+      ]
+    },
+    {
+      "requirement": "可靠性及凭据隔离回归",
+      "status": "verified",
+      "evidence": "logs/xuannv-full-integration/pytest-main-final.log"
+    },
+    {
+      "requirement": "当前代码真实影像推理及可重复性",
+      "status": "verified",
+      "evidence": "logs/xuannv-full-integration/encoder-repeatability.json"
+    },
+    {
+      "requirement": "科学边界与不可替代外部资料缺口",
+      "status": "verified",
+      "evidence": "tests/acceptance/README.md；external_data_gaps"
+    }
+  ],
+  "final_audit": {
+    "status": "verified",
+    "at": "2026-11-12T11:07:28.502571+00:00",
+    "api_verification": {
+      "state": "verified",
+      "checked_files": 4291,
+      "total_files": 4291,
+      "verified_bytes": 55241492724,
+      "total_bytes": 55241492724,
+      "updated_at": "2026-11-12T07:10:33.443261+00:00"
+    },
+    "production_database_rows": {
+      "evidence": 20,
+      "param_state": 16,
+      "index_members": 0,
+      "audit": 127
+    },
+    "archive_audit_sha256": "58ad74dc23bdbfab54e8c5b9622d30630b0fcd5a0ddbae237aa1d9151ce048df",
+    "note": "当前数据接入与推理可重复性已验证；历史NPU/上下文导出数值一致性未通过，外部材料缺口已明确记录。"
+  }
+}

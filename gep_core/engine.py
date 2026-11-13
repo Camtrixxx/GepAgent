@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+from decimal import Decimal
 
 import sympy as sp
 
@@ -34,16 +35,20 @@ def _fmt(e):
 _IDENT = re.compile(r"[A-Za-z_\u4e00-\u9fff…][\w\u4e00-\u9fff…]*")
 
 
-def fmt_num(v: float) -> str:
-    """Readable number: inputs keep their digits, results get thousands separators."""
+def fmt_num(v: float, *, exact=False) -> str:
+    """Readable trace numbers without rounding intermediate results to cents."""
     if v == 0:
         return "0"
     a = abs(v)
+    if exact:
+        text = repr(float(v))
+        if a >= 1e12 or a < 1e-4:
+            return text.removesuffix(".0")
+        text = format(Decimal(text), ",f")
+        return text.rstrip("0").rstrip(".") if "." in text else text
     if a >= 1e12 or a < 1e-4:
-        return f"{v:.4g}"
-    if a >= 100:
-        return f"{v:,.2f}".rstrip("0").rstrip(".")
-    return f"{v:.6g}"
+        return f"{v:.14g}"
+    return f"{v:,.14g}"
 
 
 def _label(sym_name: str) -> str:
@@ -52,13 +57,29 @@ def _label(sym_name: str) -> str:
     return f"{name}[{mem.replace('__', ',').replace('ALL', '*')}]" if mem else name
 
 
-def _render(text: str, known: dict[str, float]) -> str:
+def _render(text: str, known: dict[str, float], expr: sp.Expr) -> str:
     """Substitute numbers into an expanded expression string; unknowns keep a readable label."""
+    used = {sym: known[sym.name] for sym in expr.free_symbols if sym.name in known}
+    rounded = {sym: float(fmt_num(value).replace(",", "")) for sym, value in used.items()}
+    exact = False
+    if used != rounded:
+        actual, shown = expr.subs(used), expr.subs(rounded)
+        # Keep missing terms symbolic. If rounding cannot be checked yet, retain
+        # the original input precision rather than erase a possible difference.
+        exact = bool(actual.free_symbols or shown.free_symbols)
+        if not exact:
+            try:
+                exact = not math.isclose(float(actual), float(shown), rel_tol=1e-12, abs_tol=0)
+            except (TypeError, ValueError, OverflowError):
+                exact = True
     def rep(m):
         n = m.group(0)
         if n in FUNCS:
             return n
-        return fmt_num(known[n]) if n in known else _label(n)
+        if n not in known:
+            return _label(n)
+        value = fmt_num(known[n], exact=exact)
+        return f"({value})" if known[n] < 0 else value
     out = _IDENT.sub(rep, text)
     return out.replace("**", "^").replace("*", " × ").replace("/", " / ")
 
@@ -95,7 +116,7 @@ def trace(kb: KB, meth: Method, values: dict[str, float],
             known[cid] = float(val)
         step = {"id": cid, "ref": c.get("ref"), "unit": c.get("unit"), "formula": c["expr"],
                 "substituted": _render(meth.local_text[cid], known if not numeric else
-                                       {**known, cid: known[cid]}),
+                                       {**known, cid: known[cid]}, e_local),
                 "value": float(val) if numeric else None,
                 "value_text": fmt_num(float(val)) if numeric else None,
                 "missing": sorted({i["param_key"] for i in inputs if i.get("missing")} |
@@ -106,7 +127,7 @@ def trace(kb: KB, meth: Method, values: dict[str, float],
             for mem, text, e in meth.terms[cid]:
                 tv = e.subs({sp.Symbol(n): v for n, v in known.items()})
                 step["terms"].append({
-                    "member": mem, "substituted": _render(text, known),
+                    "member": mem, "substituted": _render(text, known, e),
                     "value": float(tv) if not tv.free_symbols else None,
                     "value_text": fmt_num(float(tv)) if not tv.free_symbols else None,
                     "missing": sorted(key_of[s.name] for s in tv.free_symbols if s.name in key_of)})
@@ -114,15 +135,19 @@ def trace(kb: KB, meth: Method, values: dict[str, float],
             if not numeric and done:
                 partial[cid] = sum(t["value"] for t in done)
                 step["partial"] = {"value": partial[cid], "value_text": fmt_num(partial[cid]),
-                                   "covers": [t["member"] for t in done]}
+                                   "covers": [t["member"] for t in done],
+                                   "substituted": " + ".join(f"({t['substituted']})" for t in done)}
         elif not numeric:
             # later step fed by a partial subtotal: carry it forward, still labelled partial
             pv = e_local.subs({sp.Symbol(n): v for n, v in {**partial, **known}.items()})
             if not pv.free_symbols and any(sp.Symbol(k) in e_local.free_symbols for k in partial):
                 partial[cid] = float(pv)
-                covers = next(st["partial"]["covers"] for st in steps if st.get("partial")
-                              and sp.Symbol(st["id"]) in e_local.free_symbols)
-                step["partial"] = {"value": partial[cid], "value_text": fmt_num(partial[cid]), "covers": covers}
+                covers = list(dict.fromkeys(member for st in steps if st.get("partial")
+                                            and sp.Symbol(st["id"]) in e_local.free_symbols
+                                            for member in st["partial"]["covers"]))
+                step["partial"] = {"value": partial[cid], "value_text": fmt_num(partial[cid]),
+                                   "covers": covers,
+                                   "substituted": _render(meth.local_text[cid], {**partial, **known}, e_local)}
         steps.append(step)
     return steps
 
@@ -139,13 +164,17 @@ def trace_text(steps: list[dict]) -> str:
         else:
             res = "（未能算出）"
         lines.append(f"{n}. {st['id']}〔{st['ref'] or ''}〕 = {st['substituted']} {res}".rstrip())
+        if st.get("partial", {}).get("substituted"):
+            subtotal = st["partial"]
+            lines.append(f"   已知部分（仅含{'、'.join(subtotal['covers'])}）："
+                         f"{subtotal['substituted']} = {subtotal['value_text']} {st['unit'] or ''}")
         for t in st.get("terms", []):
             tres = f"= {t['value_text']}" if t["value"] is not None else f"缺：{'、'.join(t['missing'])}"
             lines.append(f"   · {t['member']}：{t['substituted']} {tres}")
         for i in st["inputs"]:
             if i["kind"] != "param":
                 continue
-            v = "缺失" if i["missing"] else f"{fmt_num(i['value'])} {i['unit']}"
+            v = "缺失" if i["missing"] else f"{fmt_num(i['value'], exact=True)} {i['unit']}"
             tag = "  ".join(x for x in (i.get("grade") and f"{i['grade']}级", i.get("source")) if x)
             lines.append(f"     {i['label']} {i['name']}：{v}  {tag}".rstrip())
     return "\n".join(lines)
@@ -157,6 +186,11 @@ def compute(kb: KB, meth: Method, values: dict[str, float],
     keys = meth.keys()
     subs = {meth.symbol_of(k): v for k, v in values.items() if k in keys}
     parts = {cid: _fmt(e.subs(subs)) for cid, e in meth.exprs.items()}
+    steps = trace(kb, meth, values, evidence)
+    # Expanded symbolic formulas can cancel large floating-point terms before
+    # the displayed intermediate difference is applied. For known results use
+    # the same ordered arithmetic as the trace, keeping unresolved expressions.
+    parts.update({step["id"]: step["value"] for step in steps if step["value"] is not None})
     missing = sorted(k for k in keys if k not in values)
     vid, pid = meth.raw.get("value"), meth.raw.get("physical")
     state = "symbolic" if missing or meth.open_index else "computed"
@@ -169,7 +203,7 @@ def compute(kb: KB, meth: Method, values: dict[str, float],
             "value_yuan": parts.get(vid) if vid else None,
             "parts": parts, "missing": missing, "open_index": meth.open_index,
             "done": f"{len(keys) - len(missing)}/{len(keys)}",
-            "steps": trace(kb, meth, values, evidence)}
+            "steps": steps}
 
 
 def _unit(meth: Method, cid: str | None) -> str | None:

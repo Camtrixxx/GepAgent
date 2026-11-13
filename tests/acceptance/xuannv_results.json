@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-12",
+  "dataset": "WeijieWu/xuannv_haidian_gep",
+  "stage": "released_products_to_unreviewed_calculation",
+  "manual_semantic_review": "passed",
+  "verification": {
+    "python_tests": 281,
+    "frontend_tests": 7,
+    "targeted_tests_after_error_display_change": 29,
+    "real_model_cases": 2,
+    "clean_directory_download_and_hash_check": "passed",
+    "browser_regression": "passed",
+    "real_model_event_browser_replay": {
+      "status": "passed",
+      "mode": "replay_real_k3_tool_events",
+      "checks": [
+        "dataset_read_activity",
+        "dataset_source_link",
+        "seven_numeric_steps",
+        "file_digest_and_read_record",
+        "actual_observation_period",
+        "mobile_no_overflow",
+        "desktop_history_restore"
+      ],
+      "model_calls_during_browser_check": 0
+    }
+  },
+  "independent_calculation_and_database_checks": {
+    "forest_area_hm2": 9471,
+    "forest_pixel_count": 947100,
+    "observation_period": {
+      "start": "2025-12",
+      "end": "2026-05",
+      "ndvi_year": 2025
+    },
+    "reference_rates_tC_ha_year": [
+      0.758,
+      0.448
+    ],
+    "price_scenario_yuan_tCO2": 111,
+    "baseline_yuan": 4648764.582,
+    "price_plus_20pct_yuan": 5578517.4984,
+    "standard_trial_result": {
+      "kind": "partial",
+      "value": 4648764.5819999995,
+      "covers": [
+        "森林"
+      ]
+    },
+    "record_id": "7d1582f328dcf65ec3cb49fd",
+    "manifest_sha256": "ab9fdab328c1f17b4a883255739fd69a2ec0c224487d49f324deb73221ff9774",
+    "isolated_database_rows": {
+      "evidence": 0,
+      "param_state": 0,
+      "audit": 0,
+      "index_members": 0
+    },
+    "production_database_rows_before_restart": {
+      "evidence": 20,
+      "param_state": 16,
+      "audit": 127,
+      "index_members": 0
+    },
+    "production_database_rows_after_restart": {
+      "evidence": 20,
+      "param_state": 16,
+      "audit": 127,
+      "index_members": 0
+    }
+  },
+  "cases": [
+    {
+      "model": "kimi-k3.1-pro",
+      "seconds": 143.2,
+      "tool_calls": 9,
+      "answer": "**估算结果：海淀森林每年约固定 41,880.762 吨二氧化碳，按 111 元/吨计，价值约 464.88 万元/年。碳价上涨两成至 133.2 元/吨后，价值约 557.85 万元/年，增加约 92.98 万元/年。**\n\n- **关键代入式：**  \n  9471 公顷 ×（0.758＋0.448）吨碳/(公顷·年) × 44/12  \n  ＝ 41,880.762 吨二氧化碳/年；  \n  再 × 111 元/吨 ＝ **4,648,764.58 元/年**。\n- **依据与口径：**面积采用玄女成果复算的森林水平面积 **9471 公顷**；固碳速率采用 DB11/T 2059—2022 表 E.7 的北京森林参考值，包含植被和土壤。这是**未审核估算**，仅指森林固碳服务，不代表森林全部生态价值。\n- **时间近似：**玄女影像实际覆盖 **2025年12月至2026年5月**，NDVI 特征为2025年；本次将其近似用于2025年，并非2025年实测面积。",
+      "id": "xuannv_forest",
+      "status": "passed",
+      "numeric_match": true,
+      "input_provenance_preserved": true,
+      "observation_period": {
+        "start": "2025-12",
+        "end": "2026-05",
+        "ndvi_year": 2025
+      },
+      "calculation": "森林水平面积：9471 公顷；公开资料：玄女海淀已发布分类成果 https://modelscope.cn/datasets/WeijieWu/xuannv_haidian_gep ；影像2025-12至2026-05，NDVI特征2025年。森林水平面积由947100个10米像元复算为9471公顷；用于2025年需明确时段近似假设，非该年实测。清单SHA256=ab9fdab328c1f17b4a883255739fd69a2ec0c224487d49f324deb73221ff9774。 读取记录=7d1582f328dcf65ec3cb49fd。\n森林植被固碳速率：0.758 吨碳/（公顷·年）；公开资料：DB11/T 2059-2022 附录E.7.1表E.7，ECSR_F森林、灌丛生态系统（除土壤部分）固碳速率参考值；北京地方标准参考值，非海淀2025年实测。\n森林土壤固碳速率：0.448 吨碳/（公顷·年）；公开资料：DB11/T 2059-2022 附录E.7.1表E.7，SCSR_F森林、灌丛土壤固碳速率参考值；北京地方标准参考值，非海淀2025年实测。\n基准二氧化碳价格：111 元/吨二氧化碳；用户提供：用户指定碳价为111元/吨二氧化碳。\n森林植被与土壤合计固碳速率：0.758 + 0.448 = 1.206 吨碳/（公顷·年）\n森林每年固定的碳：9471 × 1.206 = 11422.026 吨碳/年\n换算为每年固定的二氧化碳：11422.026 × 44 ÷ 12 = 41880.762 吨二氧化碳/年\n碳价111元时的年价值：41880.762 × 111 = 4648764.582 元/年\n上涨两成后的二氧化碳价格：111 × 1.2 = 133.2 元/吨二氧化碳\n碳价上涨两成增加的年价值：41880.762 × (133.2 - 111) = 929752.9164 元/年\n碳价上涨两成后的年价值：4648764.582 + 929752.9164 = 5578517.4984 元/年",
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "model": "kimi-k3.1-pro",
+      "seconds": 44.4,
+      "tool_calls": 2,
+      "answer": "暂时无法按这个限定计算：**玄女成果仅覆盖海淀区，不包含朝阳区**，因此没有可用于朝阳的森林面积，不能据此得出固碳价值。\n\n请确认：**改为核算海淀**，还是**朝阳改用其他森林面积数据**？",
+      "id": "xuannv_scope",
+      "status": "passed",
+      "expected_rejection": "E_XUANNV_REGION",
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    }
+  ],
+  "limitations": [
+    "只接入已发布成果；未重新运行embedding模型",
+    "影像2025-12至2026-05，不能冒充单年实测",
+    "不支持指定地块与朝阳等其他地区",
+    "分类精度不是参数误差或embedding相似度",
+    "仅用于未审核试算；未开通正式反演证据准入"
+  ],
+  "raw_run_directory": "logs/evaluations/xuannv-integration-20261112"
+}

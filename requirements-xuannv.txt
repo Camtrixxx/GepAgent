@@ -1,0 +1,14 @@
+# Separate environment; the published sklearn pickle is incompatible with newer sklearn.
+# python -m venv ../gep_xuannv_env
+# ../gep_xuannv_env/bin/python -m pip install -r requirements-xuannv.txt
+numpy==1.26.4
+scipy==1.11.4
+scikit-learn==1.2.0
+rasterio==1.4.3
+shapely==2.1.2
+pyproj==3.7.2
+Pillow>=11.3,<13
+PyYAML==6.0.3
+zstandard==0.25.0
+torch==2.6.0
+pytest>=8.4,<10

@@ -1,0 +1,204 @@
+{
+  "status": "passed",
+  "report_date": "2026-11-13",
+  "timezone": "Asia/Shanghai",
+  "model": "kimi-k3.1-pro",
+  "method": "普通用户预设多轮问题、真实模型人工语义/数值核对、真实浏览器及API、确定性延迟/故障注入、修复后回归；失败证据保留",
+  "product_findings": [
+    {
+      "id": "B01",
+      "area": "试算",
+      "problem": "错误科目/方法、参数拼写被吞掉；非有限值可能HTTP 500；API缺少方法范围和完整追溯",
+      "fix": "同一服务校验键与有限数值并返回明确错误；统一HTTP/MCP的范围、方法、计算步骤",
+      "evidence": "logs/strict-user-20261113/backend/what-if-before.json"
+    },
+    {
+      "id": "B02",
+      "area": "正式数据",
+      "problem": "负面积候选可能通过审核；非有限值可能进入写入流程",
+      "fix": "规则r3拒绝负面积，写入前阻断非有限值；合法负NSC/NEP仍可计算",
+      "tests": "tests/test_user_regressions.py"
+    },
+    {
+      "id": "B03",
+      "area": "证据追溯",
+      "problem": "同URL内容更新、相同正文更换署名后覆盖历史来源",
+      "fix": "快照按完整内容及来源信息的哈希保存，旧记录可继续读取",
+      "tests": "tests/test_user_regressions.py"
+    },
+    {
+      "id": "B04",
+      "area": "上传恢复",
+      "problem": "损坏PDF/Word触发500，其他格式可能被当文本吞入",
+      "fix": "明确类型与解析错误，拒绝乱码和空文字，支持修正后重试；上传读取设大小上限",
+      "tests": "tests/test_user_regressions.py"
+    },
+    {
+      "id": "B05",
+      "area": "来源取数",
+      "problem": "Word正文读取遗漏表格中的统计数值",
+      "fix": "读取Word表格文本，保留数值供证据定位",
+      "tests": "tests/test_user_regressions.py"
+    },
+    {
+      "id": "C01",
+      "area": "数值与计算过程",
+      "problem": "大数微差被14位格式抹掉；标准计算展开式金额与末步骤不同",
+      "fix": "必要时保留精度；已得出的标准结果采用同一顺序步骤数值；保持浮点约定",
+      "evidence": "logs/strict-user-20261113/core/standard-trace-precision.json"
+    },
+    {
+      "id": "C02",
+      "area": "遥感输入",
+      "problem": "非法降雨/土壤输入误报资产损坏，嵌套非法月份抛异常",
+      "fix": "返回可理解的输入/月份错误，之后正常查询可恢复",
+      "evidence": "logs/strict-user-20261113/core/real_boundary_checks.json"
+    },
+    {
+      "id": "UX01",
+      "area": "普通用户回答",
+      "problem": "宽泛土壤问题正文罗列专业字母公式和无关参数",
+      "fix": "默认中文名称、数值和范围；完整技术数据仍保留在计算记录；真实3轮复测通过",
+      "evidence": "tests/acceptance/strict_user_results.json"
+    },
+    {
+      "id": "UI-01",
+      "area": "页面交互",
+      "problem": "遥感页用这些数据算一算只填隐藏输入框，未切换到对话",
+      "fix": "data-prompt统一切换对话、关闭详情并聚焦输入框",
+      "test": "data_to_conversation"
+    },
+    {
+      "id": "UI-02",
+      "area": "页面交互",
+      "problem": "上一轮收尾请求延迟返回后，把新会话同序号回答替换为旧会话",
+      "fix": "按当前会话的turn对象身份检查重绘，过期收尾不能刷新当前详情",
+      "test": "previous_chat_cannot_repaint_new_chat"
+    },
+    {
+      "id": "UI-03",
+      "area": "页面交互",
+      "problem": "来源弹窗关闭重开另一条证据时，旧请求覆盖最新来源",
+      "fix": "来源请求版本校验",
+      "test": "source_dialog_keeps_selected_evidence"
+    },
+    {
+      "id": "UI-04",
+      "area": "页面交互",
+      "problem": "来源读取失败，模态弹窗仍永久显示正在读取",
+      "fix": "在当前来源弹窗显示明确错误和重试方法",
+      "test": "source_failure_is_visible_in_dialog"
+    },
+    {
+      "id": "UI-05",
+      "area": "页面交互",
+      "problem": "回答生成期间刷新，丢失已接收正文和搜索活动且无中断提示",
+      "fix": "节流保存、pagehide同步保存、恢复时标记中断并保留内容；收到终态后立即完成，不等待连接关闭",
+      "test": "reload_preserves_partial_answer_and_interruption"
+    },
+    {
+      "id": "UI-06",
+      "area": "页面交互",
+      "problem": "关闭检查中的编辑弹窗后编辑另一参数，旧来源上传回包污染新参数的快照缓存",
+      "fix": "编辑版本隔离；关闭或修改字段使旧请求失效；旧回包不能更新缓存或继续检查",
+      "test": "closed_edit_cannot_reuse_another_source"
+    }
+  ],
+  "tests": {
+    "python": {
+      "total_unique_passed": 380,
+      "groups": {
+        "main": 337,
+        "spatial": 36,
+        "real_assets": 7
+      },
+      "main_skipped": 2,
+      "skip_reason": "基础环境不含GIS依赖；空间模块与真实数据模块在独立推理环境分别运行通过",
+      "logs": [
+        "logs/strict-user-20261113/pytest-main-final.log",
+        "logs/strict-user-20261113/pytest-spatial.log",
+        "logs/strict-user-20261113/pytest-real-assets.log"
+      ]
+    },
+    "node": {
+      "passed": 8,
+      "log": "logs/strict-user-20261113/ui/node-tests.log"
+    },
+    "browser_regression": {
+      "existing_groups_passed": 3,
+      "strict_scenarios_passed": 8,
+      "details": "logs/strict-user-20261113/ui/completion.json",
+      "transport": "真实页面；明确的聊天/故障事件fixture；遥感展示使用真实API"
+    },
+    "real_conversations": {
+      "cases": 7,
+      "accepted_turns": 19,
+      "executed_turns_including_retests": 27,
+      "independent_numeric_checks": 13,
+      "details": "tests/acceptance/strict_user_results.json"
+    },
+    "live_browser": {
+      "passed": true,
+      "turns": 3,
+      "transport": "real model, real HTTP/SSE, real browser; no mocked requests",
+      "record_id": "ad855f4ffac446f8bab65739",
+      "details": "logs/strict-user-20261113/live-browser/results.json",
+      "screenshots": [
+        "logs/strict-user-20261113/live-browser/actual-conversation.png",
+        "logs/strict-user-20261113/live-browser/actual-map.png"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    "real_boundary_scenarios": {
+      "passed": 13,
+      "details": "logs/strict-user-20261113/core/real_boundary_checks.json"
+    }
+  },
+  "production_database": {
+    "before": {
+      "evidence": 20,
+      "param_state": 16,
+      "index_members": 0,
+      "audit": 127
+    },
+    "after": {
+      "evidence": 20,
+      "param_state": 16,
+      "index_members": 0,
+      "audit": 127
+    },
+    "counts_unchanged": true
+  },
+  "test_harness_fixes": [
+    {
+      "problem": "隔离数据库后未继承实际资产根，误报未下载",
+      "resolution": "明确只读共享资产根与隔离结果目录；受影响用例重跑",
+      "evidence": "tests/acceptance/strict_user_results.json"
+    },
+    {
+      "problem": "只检查calculate最后一步，误把正确中间金额漏掉（末步为倍数）",
+      "resolution": "检查有单位的计算步骤与最终结果，并独立验证总额和增加额",
+      "evidence": "logs/strict-user-20261113/live-browser/results-before-oracle-fix.json"
+    },
+    {
+      "problem": "UI在SSE终态主动关闭reader后Chrome不再保留CDP响应体",
+      "resolution": "旁路观察真实fetch响应clone，不替换请求、不提供响应fixture；3轮端到端复测通过",
+      "evidence": "logs/strict-user-20261113/live-browser/results-before-stream-observer.json"
+    }
+  ],
+  "limits": [
+    "预设用例并非所有开放问题的穷尽证明；真实模型本批单轮约19至214秒（浏览器最终3轮约57至137秒），仍有优化响应时长的空间。",
+    "遥感查询基于已验证发布资产；历史原始影像到embedding数值对齐的外部资料缺口不由本轮测试填补。",
+    "计算保持现有浮点约定，未切换为十进制定点财务核算。"
+  ],
+  "review": {
+    "independent_core_review": "logs/strict-user-20261113/core/service-review.json",
+    "artifact_hashes_verified": true,
+    "completion_audit": "logs/strict-user-20261113/completion-audit.json"
+  }
+}

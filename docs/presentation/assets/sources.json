@@ -1,0 +1,21 @@
+{
+  "capture": "真实工作台页面截图；真实模型会话记录回放，不是本次在线生成",
+  "source": "logs/evaluations/20261111T080836Z/autonomous_project/",
+  "model": "kimi-k3.1-pro",
+  "scope": "海淀，2024年，用户指定1200亩林地，假设全部为森林",
+  "replay": "问题与最终回答保持原文，回放14条已完成工具记录。辅助计算使用原记录参数在确定性calculate函数中重新执行，核对末步结果一致；仅补充中文展示标签，未更改表达式、数值、单位或依据。",
+  "data_safety": "没有调用模型或联网搜索；没有调用正式证据写入接口；复算使用纯计算函数，不创建数据库记录。回放会话只保存在独立浏览器上下文localStorage。",
+  "capture_method": "Playwright真实浏览器截图；viewport 1440×900，deviceScaleFactor 2；PNG 2880×1800，16:10。没有修改应用代码或通过图像编辑更改页面内容。",
+  "assets": [
+    {
+      "file": "workbench-result.png",
+      "content": "1200亩问题、3.93万元/年基准估值、涨价后4.71万元/年及可展开的计算记录。侧栏注明真实记录回放。"
+    },
+    {
+      "file": "workbench-calculation.png",
+      "content": "同一会话展开中文计算过程：1200亩换算80公顷、353.76吨二氧化碳、39267.36元基准价值及133.2元上涨后碳价。"
+    }
+  ],
+  "reproduction_script": "logs/capture-presentation.mjs",
+  "replay_fixture": "logs/presentation-replay.json"
+}

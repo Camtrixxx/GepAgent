@@ -11,5 +11,6 @@ if [ ! -f "$GEP_HOME/config.json" ]; then
   chmod 700 "$GEP_HOME"
 fi
 mkdir -p "$GEP_HOME/workspace/skills" "$ROOT/data/snapshots"
+cp "$ROOT/deploy/SOUL.md" "$GEP_HOME/workspace/SOUL.md"
 ln -sfn "$ROOT/skills/gep-accounting" "$GEP_HOME/workspace/skills/gep-accounting"
 echo "instance ready: $GEP_HOME"

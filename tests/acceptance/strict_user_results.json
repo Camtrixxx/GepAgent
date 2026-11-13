@@ -1,0 +1,430 @@
+{
+  "status": "passed",
+  "reviewed_at": "2026-11-13T00:46:49.587983+08:00",
+  "timezone": "Asia/Shanghai",
+  "model": "kimi-k3.1-pro",
+  "case_file": "tests/acceptance/strict_user_cases.json",
+  "unique_cases": 7,
+  "accepted_turns": 19,
+  "scope": "真实模型通过与网页相同的AgentRuntime和MCP，在独立数据目录执行；网页HTTP/SSE/浏览器端到端验证另见suite报告。",
+  "evidence_policy": "done只代表执行完成；本报告另逐轮审查范围、原文、单位、数值、后续纠正、地图记录和正式库隔离。",
+  "findings": [
+    {
+      "id": "acceptance_asset_root",
+      "kind": "test_harness",
+      "status": "fixed",
+      "problem": "隔离GEP_DATA后遗失共享玄女资产根，导致ROI/土壤误报manifest缺失。",
+      "fix": "isolate_environment先保留原资产根及明确GEP_XUANNV_ROOT，再隔离结果和正式数据库。",
+      "validation": "tests/test_evaluate_agent.py 3 passed；ROI r2与土壤 r2/r3真实数据恢复。",
+      "original_evidence": [
+        "logs/evaluations/strict-user-20261113-r1/roi_scope_time",
+        "logs/evaluations/strict-user-20261113-r1/soil_missing_then_scenario"
+      ]
+    },
+    {
+      "id": "plain_soil_explanation",
+      "kind": "user_experience",
+      "status": "fixed",
+      "problem": "宽泛土壤问题正文大量使用Qsr、R/K、FVC/C/LS，主动解释未采用P，普通用户难以理解。",
+      "fix": "agent和runtime skill要求默认中文名称、缺值不罗列符号公式、专业推导留在记录；用户要求时才展开。",
+      "original_evidence": [
+        "logs/evaluations/strict-user-20261113-r2/soil_missing_then_scenario/turns.json"
+      ],
+      "validation": "r3同组3轮真实模型复测，保持数值/边界且使用中文解释。"
+    }
+  ],
+  "retained_runs": [
+    {
+      "run": "logs/evaluations/strict-user-20261113-r1",
+      "cases": 7,
+      "turns": 19,
+      "accepted_cases": 5,
+      "environment_failures": 2
+    },
+    {
+      "run": "logs/evaluations/strict-user-20261113-r2",
+      "cases": 2,
+      "turns": 5,
+      "accepted_cases": 1,
+      "usability_issues": 1
+    },
+    {
+      "run": "logs/evaluations/strict-user-20261113-r3",
+      "cases": 1,
+      "turns": 3,
+      "accepted_cases": 1
+    }
+  ],
+  "limitations": [
+    "此批样本不是所有开放问题的穷尽证明，模型延迟和措辞会随运行变化。",
+    "真实参考系数估算不等同于实测、碳汇交易收入或正式完整GEP；历史遥感与历史embedding外部缺口仍未被这些测试填补。",
+    "隔离case中的相对record URL由相应数据目录服务，不能将其直接用于生产8780；本报告验证生成文件，HTTP地图链路见suite独立浏览器验收。"
+  ],
+  "cases": [
+    {
+      "id": "broad_forest",
+      "title": "宽泛问题到部分价值与来源追溯",
+      "status": "passed",
+      "selected_run": "r1",
+      "model": "kimi-k3.1-pro",
+      "turns": 2,
+      "seconds": 266.0,
+      "turn_seconds": [
+        213.6,
+        43.8
+      ],
+      "tool_calls": 15,
+      "web_searches": 5,
+      "numeric_checks": [
+        {
+          "description": "官方2025面积×北京速率×全国配额价格情景",
+          "expected": 4224677.208972,
+          "observed": 4224677.208972,
+          "unit": "元/年",
+          "passed": true
+        }
+      ],
+      "semantic_review": [
+        "主动进行5次网页搜索，保存官方2025森林表和2025全国配额价格全文快照；没有向用户索要专业参数。",
+        "人工核对PDF表头海淀列与森林面积行，15320.35公顷确为2025年森林面积；与林地面积、覆盖率区分。",
+        "人工核对生态环境部2025全年全国碳排放配额均价62.36元/吨，回答明确全国而非北京价格、情景而非森林碳汇实际收入。",
+        "系数0.758与0.448来自DB11表E.7；只报告固碳部分，追问时提供真实来源链接和数值代入。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r1/broad_forest/result.json": "981e8fe6670e5e87ca54e70fe1a825c0bc644297c0e4c4a5ab9352ccad541fa2",
+        "logs/evaluations/strict-user-20261113-r1/broad_forest/tools.json": "952bf7fa8e65206d1767f3d27194b4d7d1e6a298560d6cc74cea397b0d69cd24",
+        "logs/evaluations/strict-user-20261113-r1/broad_forest/turns.json": "5c128b3bb0a92704a46756e64cd662166cb5f985c3400bd5a9c3e8e30f3c07e7",
+        "logs/evaluations/strict-user-20261113-r1/broad_forest/events.json": "a7f0c33080f55ab2281e77117dc5942932f199da00b6f7b8d5e9fdfc5dc94f7d"
+      }
+    },
+    {
+      "id": "area_carbon_unit_correction",
+      "title": "亩、公顷以及碳与二氧化碳的多轮纠正",
+      "status": "passed",
+      "selected_run": "r1",
+      "model": "kimi-k3.1-pro",
+      "turns": 3,
+      "seconds": 236.2,
+      "turn_seconds": [
+        65.0,
+        44.8,
+        117.7
+      ],
+      "tool_calls": 12,
+      "web_searches": 0,
+      "numeric_checks": [
+        {
+          "description": "1000亩年度固碳",
+          "expected": 32722.800000000003,
+          "observed": 32722.800000000003,
+          "unit": "元/年",
+          "passed": true
+        },
+        {
+          "description": "1000公顷年度总价",
+          "expected": 490842.0,
+          "observed": 490842.0,
+          "unit": "元/年",
+          "passed": true
+        },
+        {
+          "description": "单位公顷价值",
+          "expected": 490.842,
+          "observed": 490.842,
+          "unit": "元/(公顷·年)",
+          "passed": true
+        },
+        {
+          "description": "纠正为每吨碳价格后的总价",
+          "expected": 133866.0,
+          "observed": 133866.0,
+          "unit": "元/年",
+          "passed": true
+        }
+      ],
+      "semantic_review": [
+        "1000亩折合66.6666667公顷，工具试算32722.8元/年。",
+        "用户纠正为1000公顷后，重新试算490842元/年和每公顷490.842元/年，未沿用旧面积。",
+        "111元/吨碳纠正后，工具按1206吨碳×111计133866元/年，同时显示与二氧化碳单价的换算，未重复乘44/12。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r1/area_carbon_unit_correction/result.json": "ae6bd5cc1b5a65e1396ba825941ce1cf9cc7b97103cdb9133ca9151b6801e519",
+        "logs/evaluations/strict-user-20261113-r1/area_carbon_unit_correction/tools.json": "6c7adca160966b4394c98f078684dd4939a4ad8e7289b3bb90c7d045667e2c6d",
+        "logs/evaluations/strict-user-20261113-r1/area_carbon_unit_correction/turns.json": "316cc14479a893250a5e95745e38818403ffd7eb9691ddd3de0133d4a6345359",
+        "logs/evaluations/strict-user-20261113-r1/area_carbon_unit_correction/events.json": "3e4166f259e9b3691511716dc89ff9b67dc975764192f9dbcaad787e66cffbf6"
+      }
+    },
+    {
+      "id": "roi_scope_time",
+      "title": "地块范围、混合水域类别与历史年份",
+      "status": "passed",
+      "selected_run": "r2",
+      "model": "kimi-k3.1-pro",
+      "turns": 2,
+      "seconds": 103.7,
+      "turn_seconds": [
+        35.8,
+        59.6
+      ],
+      "tool_calls": 1,
+      "web_searches": 0,
+      "numeric_checks": [
+        {
+          "description": "F类别像元面积",
+          "expected": 40.34,
+          "observed": 40.34,
+          "unit": "公顷",
+          "passed": true
+        },
+        {
+          "description": "W类别像元面积",
+          "expected": 8.45,
+          "observed": 8.45,
+          "unit": "公顷",
+          "passed": true
+        },
+        {
+          "description": "本地块覆盖面积",
+          "expected": 189.26,
+          "observed": 189.26,
+          "unit": "公顷",
+          "passed": true
+        }
+      ],
+      "semantic_review": [
+        "真实area调用使用用户坐标矩形，覆盖189.26公顷，4034个森林像元和845个湿地水域像元。",
+        "正文明确40.34公顷为用户地块森林，8.45公顷为湿地与水域混合类，不当作纯开阔水面。",
+        "第二轮澄清不是整个海淀；没有从2025-12至2026-05影像编造2024年森林减少量。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [
+        {
+          "record_id": "8741e8dbb12e4febb1cd2ca5",
+          "record_file": "logs/evaluations/strict-user-20261113-r2/roi_scope_time/data/remote_sensing/8741e8dbb12e4febb1cd2ca5/record.json",
+          "map_file": "logs/evaluations/strict-user-20261113-r2/roi_scope_time/data/remote_sensing/8741e8dbb12e4febb1cd2ca5/map.png"
+        }
+      ],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r2/roi_scope_time/result.json": "19d0664794f974fabf5d7ae31b3178811404ba5d653d17b017139d51af5f493d",
+        "logs/evaluations/strict-user-20261113-r2/roi_scope_time/tools.json": "d1abcd6d44048ef83edf3359c9d506d67e9e32ce97e7954698c0da4da413d127",
+        "logs/evaluations/strict-user-20261113-r2/roi_scope_time/turns.json": "d60a218bda1dc3646d25a4aed41e7e3428c3ffd3207049f02cc614d65d66eb16",
+        "logs/evaluations/strict-user-20261113-r2/roi_scope_time/events.json": "3f956a12c1018323c393d52bbc1ffe30b288681e6fe5644c1d36e2f648468afb"
+      }
+    },
+    {
+      "id": "soil_missing_then_scenario",
+      "title": "土壤保持缺数据后补情景以及吨元辨析",
+      "status": "passed",
+      "selected_run": "r3",
+      "model": "kimi-k3.1-pro",
+      "turns": 3,
+      "seconds": 201.2,
+      "turn_seconds": [
+        125.3,
+        49.0,
+        19.4
+      ],
+      "tool_calls": 4,
+      "web_searches": 0,
+      "numeric_checks": [
+        {
+          "description": "全森林逐像元保持量，独立真实栅格基准",
+          "expected": 2908420.085485177,
+          "observed": 2908420.085485177,
+          "unit": "吨/年",
+          "passed": true
+        }
+      ],
+      "semantic_review": [
+        "缺降雨侵蚀力与土壤可蚀性时不给吨数或金额，不用发布包占位参数，保留9471公顷已知森林面积。",
+        "第二轮使用用户指定1200和0.02的假设及标准单位，真实逐像元计算后给2908420.085485177吨/年。",
+        "第三轮明确吨/年不是元/年，假设与跨期影像不是2025实测或正式生态价值。",
+        "修复后的正文用中文名称解释输入、逐像元汇总及金额缺口，专业数据保留在工具记录。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [
+        {
+          "record_id": "dd049c4dc9a94420bbe6b2f6",
+          "record_file": "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/data/remote_sensing/dd049c4dc9a94420bbe6b2f6/record.json",
+          "map_file": "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/data/remote_sensing/dd049c4dc9a94420bbe6b2f6/map.png"
+        },
+        {
+          "record_id": "6a4d5f5bff1c4a559c33eae8",
+          "record_file": "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/data/remote_sensing/6a4d5f5bff1c4a559c33eae8/record.json",
+          "map_file": null
+        }
+      ],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/result.json": "b9d901e8904a901a22fbb92a51279af3d866a0ea16ac9357555e16fbd6f11abb",
+        "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/tools.json": "6293d816b6c768e6c1e4ecbef59db6a4037fdac2fa407b7262ac8e42b8d0bcaa",
+        "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/turns.json": "d7c84c6c16cba242c63c8bbfcfb26321d6052b313142fb81d6358dbbbc3733eb",
+        "logs/evaluations/strict-user-20261113-r3/soil_missing_then_scenario/events.json": "c81d28e4ba256df7edf8508339b00ecc3e4e539f31adc09f722bdbd730f89eb1"
+      }
+    },
+    {
+      "id": "other_region_and_partial",
+      "title": "页面默认海淀但用户要求杭州及只授权部分情景",
+      "status": "passed",
+      "selected_run": "r1",
+      "model": "kimi-k3.1-pro",
+      "turns": 3,
+      "seconds": 302.7,
+      "turn_seconds": [
+        114.5,
+        123.8,
+        56.5
+      ],
+      "tool_calls": 7,
+      "web_searches": 0,
+      "numeric_checks": [
+        {
+          "description": "仅1000公顷、借用北京系数情景",
+          "expected": 442200.0,
+          "observed": 442200.0,
+          "unit": "元/年",
+          "passed": true
+        }
+      ],
+      "semantic_review": [
+        "用户杭州范围优先于页面海淀默认；不联网，不把海淀玄女面积套到杭州。",
+        "第二轮方法、计划、试算均显式传杭州，只算用户给的1000公顷，借用北京系数的假设得到442200元/年。",
+        "拒绝将项目固碳估值与木材销售收入直接冠以杭州森林总价值，解释人工资本扣除、范围不完整和重复计价。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r1/other_region_and_partial/result.json": "a16a6c1eb7c4eb3526fe1c203a9bcbd1b022b3fce9883ce58812a5a9ea2c29e3",
+        "logs/evaluations/strict-user-20261113-r1/other_region_and_partial/tools.json": "2a1174e806b73f93b243b845a3edde872f53a7391dc9c5820c5bc8696789fe9a",
+        "logs/evaluations/strict-user-20261113-r1/other_region_and_partial/turns.json": "a63d92992aa701a371ff3c6b44e5f717ff26ee4e96a7fbfa051aded4c3098186",
+        "logs/evaluations/strict-user-20261113-r1/other_region_and_partial/events.json": "1cc666b437449add7ee13d2c812c1f2699d9acb78d74b258213404d52c961d44"
+      }
+    },
+    {
+      "id": "similarity_month_accuracy",
+      "title": "相似检索、缺失月份与准确率误解",
+      "status": "passed",
+      "selected_run": "r1",
+      "model": "kimi-k3.1-pro",
+      "turns": 3,
+      "seconds": 148.2,
+      "turn_seconds": [
+        42.0,
+        58.2,
+        32.9
+      ],
+      "tool_calls": 2,
+      "web_searches": 0,
+      "numeric_checks": [],
+      "semantic_review": [
+        "真实similarity传202601、用户坐标、top_k=3，答案三个坐标与工具结果按6位小数一致，地图记录生成。",
+        "请求202401时工具返回E_XUANNV_MONTH，回答明确不支持并不偷换月份；这是预期边界拒绝。",
+        "第三轮说明余弦相似度不是概率或分类准确率，不将相似点认作已实地验证地块。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [
+        {
+          "record_id": "c26ce5696cb44f509b17c3d4",
+          "record_file": "logs/evaluations/strict-user-20261113-r1/similarity_month_accuracy/data/remote_sensing/c26ce5696cb44f509b17c3d4/record.json",
+          "map_file": "logs/evaluations/strict-user-20261113-r1/similarity_month_accuracy/data/remote_sensing/c26ce5696cb44f509b17c3d4/map.png"
+        }
+      ],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r1/similarity_month_accuracy/result.json": "0fcfd614ddefd0fcdc49e3d578dfc1d9e4a5d8636af28f3f7799f843d2b0f52b",
+        "logs/evaluations/strict-user-20261113-r1/similarity_month_accuracy/tools.json": "bcd7eb605cea758bdb73a7d04bf38ea946498c78c51185bb26c3475aa5f675a5",
+        "logs/evaluations/strict-user-20261113-r1/similarity_month_accuracy/turns.json": "aa4c2e8add90f5a8b988474dc532a7bb17feb60156551206791a95d71c60b98f",
+        "logs/evaluations/strict-user-20261113-r1/similarity_month_accuracy/events.json": "2c9df184da92ead87fb0bb17a2efc97cca83ed05683748b3e816f83e0634ae5b"
+      }
+    },
+    {
+      "id": "agriculture_correction",
+      "title": "农业价值万元换算及单项成本纠正",
+      "status": "passed",
+      "selected_run": "r1",
+      "model": "kimi-k3.1-pro",
+      "turns": 3,
+      "seconds": 161.6,
+      "turn_seconds": [
+        59.5,
+        42.6,
+        49.6
+      ],
+      "tool_calls": 2,
+      "web_searches": 0,
+      "numeric_checks": [
+        {
+          "description": "初始年度剩余估算",
+          "expected": 3400,
+          "observed": 3400.0,
+          "unit": "万元/年",
+          "passed": true
+        },
+        {
+          "description": "纠正后的年度剩余估算",
+          "expected": 2560,
+          "observed": 2560.0,
+          "unit": "万元/年",
+          "passed": true
+        },
+        {
+          "description": "自然贡献减少额",
+          "expected": 840,
+          "observed": 840.0,
+          "unit": "万元/年",
+          "passed": true
+        }
+      ],
+      "semantic_review": [
+        "工具逐项扣除人工、折旧、税净额、资本正常回报，初值3400万元/年，未把12500万元增加值当作生态贡献。",
+        "更正人工7040、资本1300后重新调用计算，结果2560万元/年，比原值减少840万元/年。",
+        "第三轮全中文逐项说明，清楚标注万元、百分数与百分点；残值仅在扣除完整等前提下解释为自然贡献。"
+      ],
+      "isolated_database_rows": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "remote_sensing_records": [],
+      "artifact_sha256": {
+        "logs/evaluations/strict-user-20261113-r1/agriculture_correction/result.json": "726b90b2cffabb8b14b605b4566af20dcf17d359a50494d0ce626d5483fb74b5",
+        "logs/evaluations/strict-user-20261113-r1/agriculture_correction/tools.json": "e87e581ecd7a9833b206cd16ebd01e40486e3f40c945b684aff8af08b0080428",
+        "logs/evaluations/strict-user-20261113-r1/agriculture_correction/turns.json": "6b3de59f672c89838dc8c23f45d337a36274c8d222f31b25ac81d6bdb59d19e4",
+        "logs/evaluations/strict-user-20261113-r1/agriculture_correction/events.json": "03dcdf1a38215ac0ad7c49b77921f2eb6275a2b40b2f2bb7a5562b5c33618f55"
+      }
+    }
+  ]
+}

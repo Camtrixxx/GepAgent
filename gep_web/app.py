@@ -1,22 +1,24 @@
 """GEP workbench backend.
 
-The accounting views call gep_core.service directly (fast, deterministic, no LLM). The chat
-panel is relayed to nanobot's OpenAI-compatible API (`nanobot serve`, 127.0.0.1:8900), whose
-agent reaches the same data directory through the gep MCP server.
+Accounting views call gep_core.service directly. Chat uses nanobot's runtime callbacks;
+its agent reaches the same data directory through the existing GEP MCP server.
 
-Run: uvicorn gep_web.app:app --host 127.0.0.1 --port 8780
+Run: uvicorn gep_web.app:app --host 0.0.0.0 --port 8780
 """
 
 from __future__ import annotations
 
+import asyncio
 import functools
-import os
+import json
+import logging
 import re
 import sys
 import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
+from uuid import uuid4
 
-import httpx
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -26,11 +28,38 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from gep_core.service import GepService, _headline, norm_region  # noqa: E402
 from gep_core.store import Evidence  # noqa: E402
+from gep_core.rules import _norm_text  # noqa: E402
+from gep_web.agent import AgentRuntime  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
-AGENT_API = os.environ.get("GEP_AGENT_API", "http://127.0.0.1:8900")
+agent = AgentRuntime()
+log = logging.getLogger(__name__)
 
-app = FastAPI(title="GEP 核算工作台")
+
+@asynccontextmanager
+async def lifespan(app):
+    runtime = agent
+
+    async def warmup():
+        try:
+            # Connect local tools in advance; start() sends no model request and
+            # its existing lock also coordinates any simultaneous first chat.
+            await runtime.start()
+        except Exception:
+            log.exception("Agent warmup failed; the next chat will retry initialization.")
+
+    task = asyncio.create_task(warmup()) if runtime.config_path.is_file() else None
+    try:
+        yield
+    finally:
+        if task is not None:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        await runtime.aclose()
+
+
+app = FastAPI(title="GEP 生态价值助手", lifespan=lifespan)
 svc = GepService()
 LOCK = threading.Lock()  # one sqlite connection shared by the thread pool
 
@@ -44,20 +73,58 @@ def locked(fn):
 
 
 def _best_compute(s: GepService, code: str, region: str, year: int) -> dict:
-    """Default method, unless another method of the subject has more accepted parameters."""
+    """Prefer a complete result, then coverage; keep the regional default on ties."""
+    def rank(result):
+        done, count = map(int, result["done"].split("/"))
+        return (result["state"] == "computed", done / count if count else 0)
+
     best = s.compute(code, region, year)
-    done = int(best["done"].split("/")[0])
     for mid in s.kb.methods[code]:
         if mid == best["method"]:
             continue
         r = s.compute(code, region, year, mid)
-        d = int(r["done"].split("/")[0])
-        if d > done:
-            best, done = r, d
+        if rank(r) > rank(best):
+            best = r
     return best
 
 
 # -- views -----------------------------------------------------------------
+class XuannvAnalysis(BaseModel):
+    region: str = "海淀"
+    year: int = Field(default=2025, ge=1900, le=2100)
+    operation: str = "area"
+    geometry: dict | list[float] | None = None
+    class_code: str = ""
+    points: list[list[float]] | None = None
+    months: list[str] | None = None
+    soil_inputs: dict | None = None
+    class_codes: list[str] | None = None
+    top_k: int = Field(default=10, ge=1, le=30)
+    post_processed: bool = False
+
+
+@app.get("/api/xuannv")
+def xuannv_status():
+    return svc.xuannv_status()
+
+
+@app.post("/api/xuannv/analyze")
+def xuannv_analyze(body: XuannvAnalysis):
+    # No SQLite access: do not hold the accounting lock during model inference.
+    return svc.analyze_xuannv(**body.model_dump())
+
+
+@app.get("/api/xuannv/records/{record_id}/{filename}")
+def xuannv_record(record_id: str, filename: str):
+    if not re.fullmatch(r"[a-f0-9]{24}", record_id) or filename not in {"record.json", "map.png"}:
+        raise HTTPException(404, "记录不存在")
+    base = (svc.root/"remote_sensing").resolve()
+    path = (base/record_id/filename).resolve()
+    if not path.is_relative_to(base) or not path.is_file():
+        raise HTTPException(404, "记录不存在")
+    return FileResponse(path, media_type="image/png" if filename.endswith(".png") else "application/json")
+
+
 @app.get("/api/overview")
 @locked
 def overview(region: str = "海淀", year: int = 2025):
@@ -103,7 +170,7 @@ def subject(code: str, region: str = "海淀", year: int = 2025, method: str | N
             p["evidence"] = {k: ev[k] for k in ("id", "value", "unit", "grade", "source", "data_year", "scope",
                                                  "channel", "snippet", "snapshot", "created_at")}
     info = s.method(code, region)
-    return {"compute": {k: v for k, v in res.items() if k != "parts"}, "plan": plan,
+    return {"compute": {**{k: v for k, v in res.items() if k != "parts"}, "headline": _headline(res)}, "plan": plan,
             "methods": [{"id": m["id"], "name": m.get("name"), "default_here": m.get("default_here", False),
                          "priority_note": m.get("priority_note")} for m in info["methods"]],
             "subject": {k: info.get(k) for k in ("code", "name", "group", "definition", "notes", "standards")}}
@@ -122,13 +189,14 @@ def evidence(eid: int):
         text = snap.read_text(errors="ignore")
         head = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
         # same normalisation as V-04: PDF extraction leaves control chars where symbols were
-        flat = re.sub(r"[\s\x00-\x1f\x7f]+", " ", text)
-        probe = re.sub(r"[\s\x00-\x1f\x7f]+", " ", ev["snippet"]).strip()[:40]
+        flat = _norm_text(text)
+        probe = _norm_text(ev["snippet"])
         i = flat.find(probe)
         ctx = {"source_line": head[:120], "snapshot_file": snap.name, "before": flat[max(0, i - 300):i] if i >= 0 else "",
                "match": ev["snippet"], "after": flat[i + len(probe):i + len(probe) + 300] if i >= 0 else "",
                "found": i >= 0}
-    return {**ev, "context": ctx}
+    source_url = head.removeprefix("URL: ").strip() if ctx and head.startswith("URL: ") else None
+    return {**ev, "context": ctx, "source_url": source_url}
 
 
 @app.get("/api/audit")
@@ -151,6 +219,8 @@ class WhatIf(BaseModel):
 def what_if(body: WhatIf):
     s = svc
     out = s.what_if(body.code, body.region, body.year, body.overrides, body.method)
+    if out.get("error"):
+        return out
     out["impact"] = s.impact(body.region, body.year, body.overrides)
     return out
 
@@ -192,7 +262,7 @@ def change(c: Candidate):
     s = svc
     actor = f"user:{c.actor.strip() or '未署名'}"
     st = s.store.state(norm_region(c.region), c.year, c.param_key)
-    if st["state"] == "S0" and not st["evidence_id"]:
+    if not st["evidence_id"] and not st["locked"]:
         out = s.submit(_ev(c), c.code, actor)  # first value for this parameter
         out["impact"] = s.impact(c.region, c.year, {c.param_key: c.value}) if out.get("check_state") == "V1" else []
         out["changed"] = out.get("check_state") == "V1"
@@ -214,49 +284,34 @@ def source_text(body: SourceText):
 
 @app.post("/api/source/file")
 async def source_file(file: UploadFile = File(...), actor: str = Form("user")):
-    data = await file.read()
+    data = await file.read(20 * 1024 * 1024 + 1)
     if len(data) > 20 * 1024 * 1024:
         raise HTTPException(413, "文件超过 20MB")
     with LOCK:
         return svc.snapshot_file(data, file.filename or "upload.txt", f"user:{actor}")
 
 
-# -- chat relay ------------------------------------------------------------
+# -- chat and public activity stream ---------------------------------------
 class Chat(BaseModel):
-    message: str
-    session_id: str = "workbench"
+    message: str = Field(min_length=1, max_length=16000)
+    session_id: str = Field(default_factory=lambda: f"workbench-{uuid4()}", pattern=r"^[A-Za-z0-9_-]{1,80}$")
+    region: str = Field(default="海淀", min_length=1, max_length=80)
+    year: int = Field(default=2025, ge=1900, le=2100)
 
 
 @app.post("/api/chat")
 async def chat(body: Chat):
-    payload = {"messages": [{"role": "user", "content": body.message}], "session_id": body.session_id,
-               "stream": True}
+    async def stream():
+        async for event in agent.events(body.message, body.session_id, body.region, body.year):
+            yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
-    async def relay():
-        try:
-            async with httpx.AsyncClient(timeout=None) as client:
-                async with client.stream("POST", f"{AGENT_API}/v1/chat/completions", json=payload) as r:
-                    if r.status_code != 200:
-                        yield f'data: {{"error": "智能体服务返回 {r.status_code}"}}\n\n'
-                        return
-                    async for line in r.aiter_lines():
-                        if line:
-                            yield line + "\n\n"
-        except httpx.ConnectError:
-            yield 'data: {"error": "智能体服务未启动（nanobot serve）"}\n\n'
-
-    return StreamingResponse(relay(), media_type="text/event-stream")
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/health")
 async def health():
-    agent = False
-    try:
-        async with httpx.AsyncClient(timeout=2) as client:
-            agent = (await client.get(f"{AGENT_API}/health")).status_code == 200
-    except httpx.HTTPError:
-        pass
-    return {"core": True, "agent": agent}
+    return {"core": True, "agent": agent.status == "ready", "agent_status": agent.status}
 
 
 @app.get("/")

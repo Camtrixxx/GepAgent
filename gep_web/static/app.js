@@ -1,416 +1,1126 @@
-"use strict";
-// GEP 核算工作台 — plain JS, no build step.
+import { readEvents } from "./stream.mjs";
+import { calculationLabels, displayLabel, displayUnit, legacyCalculation, precise, readableExpression } from "./calculation.mjs";
 
-const $ = (s, el = document) => el.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const STATE_NAME = { S0: "未取数", S1: "查证中", S2: "已确定", S3: "待反演", S4: "反演中", S5: "已反演", S6: "待评估", S7: "已评估", S8: "缺失" };
-const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
-
-const st = { region: "海淀", year: 2025, overview: null, code: null, method: null, data: null, trial: {}, trialRes: null, tab: "calc" };
-
-function store(k, v) { try { v === undefined ? null : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } }
-const actor = () => ($("#actor").value || "").trim();
-
-function num(v, digits = 2) {
-  if (v === null || v === undefined) return "—";
-  const a = Math.abs(v);
-  if (a !== 0 && (a < 1e-4 || a >= 1e12)) return v.toExponential(3);
-  return v.toLocaleString("zh-CN", { maximumFractionDigits: a >= 100 ? digits : 6 });
+const $ = (s, root = document) => root.querySelector(s);
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const paths = {
+  leaf: '<path d="M5 19C1 8 11 4 20 4c0 10-4 17-13 15M6 20l9-10"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  chat: '<path d="M20 11a8 8 0 0 1-8 8H5l-3 2 1-6a8 8 0 1 1 17-4Z"/><path d="M7 10h9M7 14h5"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  trace:
+    '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 5h5a5 5 0 0 1 5 5M8 19h5a5 5 0 0 0 5-5"/>',
+  user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+  settings:
+    '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="16" cy="17" r="2" fill="currentColor"/>',
+  pin: '<path d="M18 9c0 5-6 11-6 11S6 14 6 9a6 6 0 0 1 12 0Z"/><circle cx="12" cy="9" r="2"/>',
+  chevron: '<path d="m8 10 4 4 4-4"/>',
+  "arrow-right": '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  "arrow-up": '<path d="M12 20V4m-6 6 6-6 6 6"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  book: '<path d="M12 5v16M12 5C8 2 3 3 3 3v16s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2Z"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  refresh:
+    '<path d="M20 9a8 8 0 0 0-14-4L3 8m0-5v5h5M4 15a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  external:
+    '<path d="M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/>',
+  upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+};
+const icon = (name) =>
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.trace}</svg>`;
+function hydrate(root = document) {
+  root.querySelectorAll("[data-icon]").forEach((el) => {
+    el.innerHTML = icon(el.dataset.icon);
+  });
 }
+hydrate();
+
+const storage = {
+  get(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* private/full storage: the current session still works */
+    }
+  },
+};
+const saved = storage.get("gep-context-v2", { region: "海淀", year: 2025 });
+const savedChats = storage.get("gep-chats-v2", []);
+const st = {
+  region: saved.region || "海淀",
+  year: +saved.year || 2025,
+  chats: Array.isArray(savedChats) ? savedChats : [],
+  chat: null,
+  view: "chat",
+  busy: false,
+  controller: null,
+  overview: null,
+  filter: "all",
+  search: "",
+  detail: null,
+  code: null,
+  method: null,
+  tab: "calc",
+  trial: null,
+  subjectVersion: 0,
+  overviewVersion: 0,
+  sourceVersion: 0,
+  editVersion: 0,
+  editSnapshot: null,
+  editParam: null,
+};
+let toastTimer;
+function toast(message) {
+  $("#toast").textContent = message;
+  $("#toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    $("#toast").hidden = true;
+  }, 5000);
+}
+async function api(path, options = {}) {
+  const r = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...options.headers },
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok)
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "暂时无法完成操作，请稍后重试。",
+    );
+  return data;
+}
+const post = (path, data, opts = {}) =>
+  api(path, { method: "POST", body: JSON.stringify(data), ...opts });
+const query = () =>
+  new URLSearchParams({ region: st.region, year: st.year }).toString();
+const number = (v) =>
+  typeof v === "number" && Number.isFinite(v)
+    ? v.toLocaleString("zh-CN", {
+        maximumFractionDigits: Math.abs(v) < 1 ? 6 : 2,
+      })
+    : "—";
 function money(v) {
-  if (v === null || v === undefined) return "—";
-  const f = (x) => x.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (Math.abs(v) >= 1e8) return f(v / 1e8) + " 亿元";
-  if (Math.abs(v) >= 1e4) return f(v / 1e4) + " 万元";
-  return f(v) + " 元";
+  if (typeof v !== "number" || !Number.isFinite(v)) return "尚待补充资料";
+  if (Math.abs(v) >= 1e8) return `${number(v / 1e8)} 亿元`;
+  if (Math.abs(v) >= 1e4) return `${number(v / 1e4)} 万元`;
+  return `${number(v)} 元`;
 }
-// "第 i 类生态系统面积" → "生态系统面积": the member column already says which one
-const pname = (n) => String(n).replace(/^第\s*[a-zA-Z]\s*(类|种|个)?/, "");
-
-async function api(path, opts = {}) {
-  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.detail || `请求失败 ${r.status}`);
-  return body;
-}
-const q = () => `region=${encodeURIComponent(st.region)}&year=${st.year}`;
-
-// ---------- overview & subject list ----------
-async function loadOverview() {
-  $("#subjects").innerHTML = '<div class="group">加载中…</div>';
-  st.overview = await api(`/api/overview?${q()}`);
-  renderSubjects();
-  const t = st.overview.total;
-  $("#total").innerHTML = `已算出 <b>${money(t.computed)}</b>（${t.n_computed} 个科目）` +
-    (t.n_partial ? ` · 部分已知 ${money(t.partial)}（${t.n_partial} 个科目，不完整）` : "");
-}
-
-function renderSubjects() {
-  const groups = {};
-  for (const s of st.overview.subjects) (groups[s.group] ||= []).push(s);
-  $("#subjects").innerHTML = Object.entries(groups).map(([g, list]) => `
-    <div class="group">${esc(g)}</div>
-    ${list.map((s) => {
-      const kind = !s.in_kb ? "nokb" : s.headline.kind;
-      const cnt = s.in_kb ? `${s.done}/${s.n}` : "无依据";
-      return `<button class="subj ${s.code === st.code ? "on" : ""}" data-code="${s.code}" data-method="${s.method || ""}" ${s.in_kb ? "" : "disabled"}
-        title="${esc(s.method_name || "")}"><span class="dot ${kind}"></span><span>${esc(s.name)}
-        <span class="muted" style="font-size:11px">${s.code}</span></span><span class="cnt">${cnt}</span></button>`;
-    }).join("")}`).join("");
-}
-
-$("#subjects").addEventListener("click", (e) => {
-  const b = e.target.closest(".subj");
-  if (b && !b.disabled) openSubject(b.dataset.code, b.dataset.method || null);
-});
-
-// ---------- subject detail ----------
-async function openSubject(code, method = null) {
-  if (code !== st.code) { st.trial = {}; st.trialRes = null; }
-  st.code = code; st.method = method;
-  renderSubjects();
-  const data = await api(`/api/subject/${code}?${q()}${method ? `&method=${method}` : ""}`);
-  st.data = data; st.method = data.compute.method;
-  $("#empty").hidden = true; $("#subject").hidden = false;
-  $("#s-title").textContent = `${data.subject.name}（${code}）`;
-  const c = data.compute;
-  $("#s-meta").textContent = `${c.method_name} · ${c.standard || ""} · 参数就绪 ${c.done}`;
-  $("#s-method").innerHTML = data.methods.map((m) =>
-    `<option value="${m.id}" ${m.id === c.method ? "selected" : ""}>${esc(m.name)}${m.default_here ? "（本地默认）" : ""}</option>`).join("");
-  if (Object.keys(st.trial).length) await runTrial(); else render();
-}
-
-$("#s-method").addEventListener("change", (e) => openSubject(st.code, e.target.value));
-
-function render() {
-  renderTrialBanner();
-  renderCalc();
-  renderParams();
-  renderAbout();
-  if (st.tab === "audit") renderAudit();
-}
-
-document.querySelector(".tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-tab]");
-  if (!b) return;
-  st.tab = b.dataset.tab;
-  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  for (const t of ["calc", "params", "audit", "about"]) $(`#tab-${t}`).hidden = t !== st.tab;
-  if (st.tab === "audit") renderAudit();
-});
-
-function steps() { return st.trialRes ? st.trialRes.steps : st.data.compute.steps; }
-
-function renderCalc() {
-  const c = st.data.compute;
-  const ss = steps();
-  const head = (() => {
-    if (st.trialRes) return `<span class="badge b-trial">试算结果</span> ${money(st.trialRes.result.value)}${st.trialRes.result.kind === "partial" ? "（部分）" : ""}`;
-    if (typeof c.value_yuan === "number") return `<span class="badge b-ok">已算出</span> <b>${money(c.value_yuan)}</b> /年`;
-    const last = ss[ss.length - 1];
-    if (last && last.partial) return `<span class="badge b-part">部分已知</span> ${money(last.partial.value)} /年（仅含${esc(last.partial.covers.join("、"))}，不计入正式结果）`;
-    return `<span class="badge b-miss">尚不能计算</span>`;
-  })();
-  $("#tab-calc").innerHTML = `
-    <div class="toolbar"><div>${head}</div><span class="muted">缺 ${c.missing.length} 个参数${c.open_index.length ? " · 含待登记的明细项" : ""}</span></div>
-    ${ss.map((s, i) => stepCard(s, i)).join("")}`;
-}
-
-function stepCard(s, i) {
-  let res;
-  if (s.value !== null) res = `= <b class="num">${esc(s.value_text)}</b> ${esc(s.unit || "")}`;
-  else if (s.partial) res = `<span class="badge b-part">未能算出</span> 已知部分小计 <span class="num">${esc(s.partial.value_text)}</span> ${esc(s.unit || "")}（仅含${esc(s.partial.covers.join("、"))}）`;
-  else res = `<span class="badge b-miss">未能算出</span> 缺 ${s.missing.length} 项`;
-  const terms = s.terms ? `
-    <table class="terms"><thead><tr><th>分项</th><th>代入</th><th style="text-align:right">结果</th></tr></thead><tbody>
-    ${s.terms.map((t) => `<tr><td>${esc(t.member)}</td><td class="subst">${esc(t.substituted)}</td>
-      <td class="num">${t.value !== null ? esc(t.value_text) : `<span class="badge b-miss">缺 ${t.missing.length} 项</span>`}</td></tr>`).join("")}
-    </tbody></table>` : `<div class="subst">${esc(s.substituted)}</div>`;
-  const chips = s.inputs.filter((x) => x.kind === "param").map((x) => {
-    const cls = x.missing ? "miss" : x.grade === "试算" ? "trial" : "";
-    const val = x.missing ? "缺失" : `${num(x.value)} ${x.unit}`;
-    const g = x.grade && !x.missing ? ` · ${x.grade}${x.grade === "试算" ? "" : "级"}` : "";
-    return `<button class="chip ${cls}" data-key="${esc(x.param_key)}" data-eid="${x.evidence_id || ""}" title="${esc(x.source || "")}">
-      ${esc(x.label)} = ${esc(val)}${g}</button>`;
-  }).join("");
-  return `<div class="step">
-    <div class="step-head"><span class="step-no">${i + 1}</span><span class="step-id">${esc(s.id)}</span>
-      <span class="ref">${s.ref ? `公式 ${esc(s.ref)}` : ""}</span><span class="muted">${esc(s.unit || "")}</span></div>
-    <div class="formula">${esc(s.formula)}</div>
-    ${terms}
-    <div class="result">${res}</div>
-    ${chips ? `<div class="inputs">${chips}</div>` : ""}
-  </div>`;
-}
-
-$("#tab-calc").addEventListener("click", (e) => {
-  const b = e.target.closest(".chip");
-  if (!b) return;
-  if (b.dataset.eid) showEvidence(+b.dataset.eid);
-  else { switchTab("params"); const row = document.querySelector(`tr[data-key="${CSS.escape(b.dataset.key)}"]`); row && row.scrollIntoView({ block: "center" }); }
-});
-function switchTab(t) { document.querySelector(`.tabs button[data-tab="${t}"]`).click(); }
-
-// ---------- params ----------
-function renderParams() {
-  const ps = st.data.plan.params;
-  $("#tab-params").innerHTML = `
-    <div class="toolbar">
-      <span class="muted">在“试算值”列填入假设值后点“试算”，只看结果、不写入数据。</span>
-      <button id="do-trial" class="ghost">试算</button>
-      <button id="clear-trial" class="ghost" ${Object.keys(st.trial).length ? "" : "disabled"}>清除试算</button>
-    </div>
-    <div class="ptable-wrap"><table class="ptable"><thead><tr><th>参数</th><th style="text-align:right">当前值</th><th>等级</th><th>状态</th>
-      <th>来源</th><th>试算值</th><th></th></tr></thead><tbody>
-    ${ps.map((p) => {
-      const ev = p.evidence;
-      const ok = p.state === "S2" || p.state === "S5";
-      return `<tr data-key="${esc(p.param_key)}">
-        <td class="pname">${esc(pname(p.name))}${p.member ? `<div class="muted">${esc(p.member)}</div>` : ""}</td>
-        <td class="num">${ev && ok ? num(ev.value) : "—"}<div class="muted unit">${esc(p.unit)}</div></td>
-        <td>${ev && ok ? `<span class="badge grade g-${esc(ev.grade)}">${esc(ev.grade)}</span>` : ""}</td>
-        <td><span class="badge ${ok ? "b-ok" : p.state === "S8" ? "b-miss" : ""}">${STATE_NAME[p.state] || p.state}</span>${p.locked ? '<span class="lock">已锁定</span>' : ""}</td>
-        <td class="src">${ev ? `<button class="linkish" data-eid="${ev.id}">${esc(ev.source)}</button>` : `<span class="hint" title="${esc(p.source_hint || "")}">${esc(p.source_hint || "")}</span>`}</td>
-        <td><input class="trial ${p.param_key in st.trial ? "set" : ""}" type="number" step="any" data-key="${esc(p.param_key)}"
-          value="${p.param_key in st.trial ? st.trial[p.param_key] : ""}" placeholder="${ev && ok ? num(ev.value) : ""}"></td>
-        <td><div class="acts"><button class="ghost" data-edit="${esc(p.param_key)}">${ev && ok ? "修改" : "填写"}</button>
-          <button class="ghost" data-ask="${esc(p.param_key)}">智能体查</button></div></td></tr>`;
-    }).join("")}
-    </tbody></table></div>`;
-}
-
-$("#tab-params").addEventListener("click", async (e) => {
-  const t = e.target;
-  if (t.id === "do-trial") return runTrial(true);
-  if (t.id === "clear-trial") { st.trial = {}; st.trialRes = null; return render(); }
-  if (t.dataset.eid) return showEvidence(+t.dataset.eid);
-  if (t.dataset.edit) return openEdit(t.dataset.edit);
-  if (t.dataset.ask) return askAgent(t.dataset.ask);
-});
-$("#tab-params").addEventListener("change", (e) => {
-  const t = e.target;
-  if (!t.classList.contains("trial")) return;
-  if (t.value === "") delete st.trial[t.dataset.key]; else st.trial[t.dataset.key] = parseFloat(t.value);
-  t.classList.toggle("set", t.value !== "");
-});
-
-async function runTrial(jump = false) {
-  if (!Object.keys(st.trial).length) { st.trialRes = null; return render(); }
-  st.trialRes = await api("/api/what_if", { method: "POST", body: JSON.stringify({
-    code: st.code, region: st.region, year: st.year, method: st.method, overrides: st.trial }) });
-  render();
-  if (jump) switchTab("calc");
-}
-
-function renderTrialBanner() {
-  const b = $("#trial-banner");
-  if (!st.trialRes) { b.hidden = true; return; }
-  const r = st.trialRes, d = r.delta;
-  const names = Object.keys(r.overrides).map((k) => `${k} = ${num(r.overrides[k])}`).join("，");
-  b.hidden = false;
-  b.innerHTML = `<b>试算中</b><span>${esc(names)}</span>
-    <span>原结果 ${money(r.baseline.value)}${r.baseline.kind === "partial" ? "（部分）" : ""} → 试算 ${money(r.result.value)}${r.result.kind === "partial" ? "（部分）" : ""}</span>
-    ${d ? `<span class="${d.abs >= 0 ? "pass" : "fail"}">${d.abs >= 0 ? "+" : ""}${money(d.abs)}${d.rel !== null ? `（${(d.rel * 100).toFixed(1)}%）` : ""}</span>` : ""}
-    <span class="muted">试算值未经审核，不写入数据、不计入正式结果</span>`;
-}
-
-// ---------- evidence drawer ----------
-async function showEvidence(eid) {
-  const ev = await api(`/api/evidence/${eid}`);
-  $("#drawer-title").textContent = `证据 #${ev.id} · ${ev.param_key}`;
-  const c = ev.context;
-  $("#drawer-body").innerHTML = `
-    <dl class="kv">
-      <dt>数值</dt><dd>${num(ev.value)} ${esc(ev.unit)}</dd>
-      <dt>等级</dt><dd><span class="badge grade g-${esc(ev.grade)}">${esc(ev.grade || "—")}</span></dd>
-      <dt>来源</dt><dd>${esc(ev.source)}</dd>
-      <dt>数据年份</dt><dd>${esc(ev.data_year)}</dd>
-      <dt>适用范围</dt><dd>${esc(ev.scope)}</dd>
-      <dt>取数方式</dt><dd>${esc({ lookup: "查证", inversion: "反演", estimation: "评估" }[ev.channel] || ev.channel)}${ev.method ? ` · ${esc(ev.method)}` : ""}</dd>
-      <dt>快照</dt><dd>${esc(c ? `${c.source_line}（${c.snapshot_file}）` : ev.snapshot || "")}</dd>
-      <dt>提交时间</dt><dd>${new Date(ev.created_at * 1000).toLocaleString("zh-CN")}</dd>
-    </dl>
-    <div class="quote">${c && c.found ? `…${esc(c.before)}<mark>${esc(c.match)}</mark>${esc(c.after)}…` : esc(ev.snippet || "")}</div>
-    ${c && !c.found ? `<p class="fail">在快照中未定位到原文片段</p>` : ""}`;
-  $("#drawer").hidden = false;
-}
-$("#drawer").addEventListener("click", (e) => { if (e.target.dataset.close !== undefined) $("#drawer").hidden = true; });
-
-// ---------- audit & about ----------
-async function renderAudit() {
-  const keys = new Set(st.data.plan.params.map((p) => p.param_key));
-  const rows = (await api(`/api/audit?${q()}&limit=300`)).filter((a) => keys.has(a.object));
-  $("#tab-audit").innerHTML = rows.length ? `<table><thead><tr><th>时间</th><th>操作人</th><th>对象</th><th>动作</th><th>字段</th><th>变化</th><th>结论</th></tr></thead><tbody>
-    ${rows.map((a) => `<tr><td class="muted">${new Date(a.ts * 1000).toLocaleString("zh-CN")}</td><td>${esc(a.actor)}</td>
-      <td>${esc(a.object)}</td><td>${esc(a.action)}</td><td>${esc(a.field || "")}</td>
-      <td class="muted">${a.field === "evidence" ? "（见证据）" : `${esc(a.old ?? "")} → ${esc(a.new ?? "")}`}</td>
-      <td>${a.verdict ? `<span class="badge ${a.verdict === "V1" ? "b-ok" : "b-miss"}">${a.verdict === "V1" ? "通过" : "不通过"}</span>` : ""}</td></tr>`).join("")}
-    </tbody></table>` : `<p class="muted">该科目暂无操作记录</p>`;
-}
-
-function renderAbout() {
-  const s = st.data.subject, m = st.data.methods.find((x) => x.id === st.method);
-  $("#tab-about").innerHTML = `<p>${esc(s.definition || "")}</p>
-    ${m && m.priority_note ? `<p class="muted">方法说明：${esc(m.priority_note)}</p>` : ""}
-    ${(s.notes || []).length ? `<h3>口径说明</h3><ul>${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
-}
-
-// ---------- edit dialog ----------
-let editSnapshot = null;
-function openEdit(key) {
-  const p = st.data.plan.params.find((x) => x.param_key === key);
-  const f = $("#edit-form"); f.reset(); editSnapshot = null;
-  $("#src-status").textContent = ""; $("#edit-result").innerHTML = "";
-  const ev = p.evidence, accepted = p.state === "S2" || p.state === "S5";
-  $("#edit-title").textContent = `${accepted ? "修改" : "填写"}：${pname(p.name)}${p.member ? `（${p.member}）` : ""}`;
-  $("#edit-current").textContent = accepted ? `当前值 ${num(ev.value)} ${ev.unit}，${ev.grade} 级，来源：${ev.source}` :
-    `当前状态：${STATE_NAME[p.state]}。${p.source_hint ? `建议来源：${p.source_hint}` : ""}`;
-  f.unit.value = p.unit; f.scope.value = st.region; f.data_year.value = st.year;
-  $("#reason-row").hidden = !p.locked;
-  f.dataset.key = key;
-  $("#edit").showModal();
-}
-
-async function ensureSnapshot() {
-  if (editSnapshot) return editSnapshot;
-  const file = $("#src-file").files[0], text = $("#src-text").value.trim();
-  let r;
-  if (file) {
-    const fd = new FormData(); fd.append("file", file); fd.append("actor", actor() || "未署名");
-    r = await fetch("/api/source/file", { method: "POST", body: fd }).then((x) => x.json());
-  } else if (text) {
-    r = await api("/api/source/text", { method: "POST", body: JSON.stringify({ text, title: $("#edit-form").source.value || "人工录入来源", actor: actor() || "未署名" }) });
-  } else throw new Error("请上传来源文件或粘贴来源原文");
-  if (r.error) throw new Error(r.message);
-  editSnapshot = r.snapshot;
-  $("#src-status").textContent = `已保存来源快照（${r.chars} 字）`;
-  return editSnapshot;
-}
-$("#src-file").addEventListener("change", () => { editSnapshot = null; });
-$("#src-text").addEventListener("input", () => { editSnapshot = null; });
-
-function candidate() {
-  const f = $("#edit-form");
-  return { code: st.code, region: st.region, year: st.year, param_key: f.dataset.key, value: parseFloat(f.value.value),
-    unit: f.unit.value, source: f.source.value, snippet: f.snippet.value, data_year: parseInt(f.data_year.value),
-    scope: f.scope.value, second_value: f.second_value.value ? parseFloat(f.second_value.value) : null,
-    reason: f.reason.value, actor: actor() || "未署名" };
-}
-
-function rulesHtml(r) {
-  const list = (r.results || r.rules || []).map((x) =>
-    `<li class="${x.pass ? "pass" : "fail"}">${x.pass ? "✓" : "✗"} ${esc(x.rule)}${x.pass ? "" : `：${esc(x.detail)}（${esc(x.code)}）`}</li>`).join("");
-  return `<ul class="rules">${list}</ul>`;
-}
-
-async function editAction(submit) {
-  const out = $("#edit-result");
+function safeURL(value) {
   try {
-    if (!$("#edit-form").reportValidity()) return;
-    const body = { ...candidate(), snapshot: await ensureSnapshot() };
-    const r = await api(submit ? "/api/change" : "/api/check", { method: "POST", body: JSON.stringify(body) });
-    if (r.error && !r.results && !r.rules) { out.innerHTML = `<p class="fail">${esc(r.message || r.error)}</p>`; return; }
-    const grade = r.grade ? `等级 <b>${esc(r.grade)}</b>` : "";
-    const notes = (r.grading_notes || []).join("；");
-    if (!submit) { out.innerHTML = `<p>${grade} ${esc(notes)}</p>${rulesHtml(r)}`; return; }
-    if (!r.changed) { out.innerHTML = `<p class="fail">${esc(r.reason || "未通过审核，原值保持不变")}</p>${rulesHtml(r)}`; return; }
-    const imp = (r.impact || []).map((i) => `<li>${esc(i.name)}：${money(i.before.value)} → ${money(i.after.value)}${i.after.kind === "partial" ? "（部分）" : ""}</li>`).join("");
-    out.innerHTML = `<p class="pass">已写入：${grade}，状态 ${STATE_NAME[r.state] || r.state}</p>${imp ? `<p>受影响的科目：</p><ul>${imp}</ul>` : ""}`;
-    await loadOverview(); await openSubject(st.code, st.method);
-  } catch (e) { out.innerHTML = `<p class="fail">${esc(e.message)}</p>`; }
-}
-$("#edit-check").addEventListener("click", () => editAction(false));
-$("#edit-submit").addEventListener("click", () => editAction(true));
-
-// ---------- chat ----------
-// Minimal, safe rendering of agent replies: escape first, then a few markdown/LaTeX patterns.
-function tex(t) {
-  return t.replace(/\\[()\[\]]/g, "").replace(/\\cdot|\\times/g, "×").replace(/\\sum_?\{?([a-z])?\}?/g, "Σ")
-    .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>").replace(/([A-Za-z])_([A-Za-z0-9])(?![A-Za-z0-9])/g, "$1<sub>$2</sub>").replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>")
-    .replace(/\\(text|mathrm)\{([^}]*)\}/g, "$2").replace(/\\,/g, " ");
-}
-function md(src) {
-  const lines = esc(src).split("\n");
-  let html = "", list = null;
-  const inline = (t) => tex(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  for (const ln of lines) {
-    const m = ln.match(/^\s*(?:[-*•]|\d+[.、)])\s+(.*)$/);
-    if (m) { if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(m[1])}</li>`; continue; }
-    if (list) { html += "</ul>"; list = null; }
-    const h = ln.match(/^#{1,4}\s+(.*)$/);
-    if (h) html += `<div class="mh">${inline(h[1])}</div>`;
-    else if (ln.trim()) html += `<p>${inline(ln)}</p>`;
+    const u = new URL(value);
+    return ["https:", "http:"].includes(u.protocol) ? u.href : null;
+  } catch {
+    return null;
   }
-  return html + (list ? "</ul>" : "");
 }
-const session = "workbench-" + (store("gep-session") || store("gep-session", Math.random().toString(36).slice(2)) || "x");
-function addMsg(cls, text) {
-  const d = document.createElement("div"); d.className = `msg ${cls}`; d.textContent = text;
-  $("#chat-log").appendChild(d); $("#chat-log").scrollTop = 1e9; return d;
+function link(url, title) {
+  const u = safeURL(url);
+  return u
+    ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(title || new URL(u).hostname)}${icon("external")}</a>`
+    : esc(title || "");
+}
+const pname = (s) =>
+  String(s || "").replace(/^第\s*[a-zA-Z]\s*(类|种|个)?/, "");
+const isAccepted = (p) =>
+  ["S2", "S5"].includes(p.state) && p.check_state === "V1";
+const contextLabel = () => `${st.region} · ${st.year} 年`;
+function syncContext() {
+  $("#context-label").textContent = contextLabel();
+  $("#region").value = st.region;
+  $("#year").value = st.year;
+  storage.set("gep-context-v2", { region: st.region, year: st.year });
+}
+function saveChats() {
+  clearTimeout(chatSaveTimer);
+  chatSaveTimer = null;
+  storage.set("gep-chats-v2", st.chats.slice(0, 20));
+}
+let chatSaveTimer = null;
+function scheduleChatSave() {
+  if (!chatSaveTimer) chatSaveTimer = setTimeout(saveChats, 300);
+}
+// A refresh ends the browser's stream. Keep the received content and make that
+// interruption explicit when the user returns to the saved conversation.
+for (const chat of st.chats) {
+  for (const turn of chat.turns || []) {
+    if (!turn.inProgress) continue;
+    turn.inProgress = false;
+    turn.error = "上次回答因页面关闭或刷新而中断，已收到的内容已保留。可以继续提问。";
+    for (const event of turn.events || [])
+      if (event.state === "running") event.state = "interrupted";
+  }
+}
+window.addEventListener("pagehide", saveChats);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) saveChats();
+});
+function newChat() {
+  if (st.busy) return;
+  st.chat = null;
+  closeDetail();
+  showView("chat");
+  renderHistory();
+  renderChat();
+  $("#chat-input").focus();
+}
+function renderHistory() {
+  $("#history").innerHTML = st.chats.length
+    ? st.chats
+        .map(
+          (c) =>
+            `<button data-chat="${esc(c.id)}" class="${st.chat?.id === c.id ? "active" : ""}" ${st.busy ? "disabled" : ""} title="${esc(c.title)}">${esc(c.title)}</button>`,
+        )
+        .join("")
+    : '<div class="history-empty">从一个问题开始，<br>留下你的探索记录。</div>';
+}
+function showView(view) {
+  st.view = view;
+  $("#chat-view").hidden = view !== "chat";
+  $("#results-view").hidden = view !== "results";
+  $("#data-view").hidden = view !== "data";
+  $("#nav-chat").classList.toggle("active", view === "chat");
+  $("#nav-results").classList.toggle("active", view === "results");
+  $("#nav-data").classList.toggle("active", view === "data");
+  $("#page-title").textContent = { chat: "对话探索", results: "核算结果", data: "遥感数据" }[view];
+  closeSidebar();
+  if (view === "results") loadOverview().catch((e) => toast(e.message));
+  if (view === "data") loadDataStatus().catch((e) => toast(e.message));
+}
+async function loadDataStatus() {
+  const status = await api("/api/xuannv");
+  const progress = status.download || status.verification;
+  const states = { downloading: "数据下载中", checking: "正在校验", verified: "全部资产已校验", failed: "部分资产待重试" };
+  const percent = progress?.total_bytes ? Math.min(100, progress.verified_bytes / progress.total_bytes * 100) : 0;
+  $("#data-status").innerHTML = `<strong>${esc(states[progress?.state] || "等待准备数据")}</strong>
+    ${progress ? `<p>${number(progress.verified_bytes / 1e9)} / ${number(progress.total_bytes / 1e9)} GB 已校验 · ${number(progress.checked_files)} / ${number(progress.total_files)} 个文件</p><progress value="${percent}" max="100" aria-label="已校验的数据比例"></progress>` : ""}
+    <p>影像时段：${esc(status.observation_period)} · 10米分辨率</p>
+    <p>${esc(status.notice)}${status.reproduction ? ` 全区分类已重算，与发布结果相差 ${number(status.reproduction.published_class_mismatches)} 个像元。` : ""}</p>`;
+}
+function localRecordURL(value, file) {
+  return typeof value === "string" && new RegExp(`^/api/xuannv/records/[a-f0-9]{24}/${file}$`).test(value) ? value : null;
+}
+function remoteSensingHTML(result) {
+  const coordinate = (v) => typeof v === "number" && Number.isFinite(v) ? v.toFixed(5) : "—";
+  const image = result.image || {};
+  const map = localRecordURL(image.url, "map\\.png");
+  const record = localRecordURL(result.record_url, "record\\.json");
+  const coverage = result.coverage || {};
+  return `<section class="remote-sensing-card" aria-label="遥感分析结果">
+    <div class="remote-sensing-heading"><strong>${esc(coverage.scope || "玄女遥感分析")}</strong><span class="status-pill">辅助分析 · 未审核</span></div>
+    ${map ? `<figure><a href="${esc(map)}" target="_blank" rel="noopener" aria-label="打开地图大图" title="点按查看大图"><img src="${esc(map)}" width="${Number(image.width) || 1024}" height="${Number(image.height) || 1024}" alt="${esc(image.alt || "地表分布图")}" loading="lazy"></a><figcaption class="map-legend">${(image.legend || []).map((item) => `<span>${/^#[0-9a-f]{6}$/i.test(item.color) ? `<i style="background:${item.color}"></i>` : ""}${esc(item.name)}</span>`).join("")}</figcaption></figure>` : ""}
+    ${result.areas?.length ? `<div class="remote-area-list">${result.areas.map((a) => `<div><span>${esc(a.name)}</span><strong>${number(a.horizontal_area_hm2)} <small>公顷</small></strong>${a.pixel_count != null ? `<small>${number(a.pixel_count)} 个网格 × 100 平方米 ÷ 10,000</small>` : ""}</div>`).join("")}</div>` : ""}
+    ${result.matches?.length ? `<details class="calculation-data"><summary>相似地块 · ${result.matches.length} 处</summary><ol>${result.matches.map((m) => `<li>${esc(m.published_class || "地块")} · ${coordinate(m.longitude)}, ${coordinate(m.latitude)} · 相似度 ${number(m.cosine_similarity)}</li>`).join("")}</ol></details>` : ""}
+    ${result.pixel_examples?.length ? `<details class="calculation-data"><summary>看看单个网格怎么算</summary><p>${esc(result.pixel_examples_notice)}</p><ol>${result.pixel_examples.map((p, i) => `<li>示例 ${i+1}：面积 ${number(p.area_hm2)} 公顷，地形因子 ${number(p.terrain_factor)}，覆盖因子 ${number(p.cover_factor)}，保持土壤 ${number(p.soil_retention_t_per_year)} 吨/年。</li>`).join("")}</ol></details>` : ""}
+    ${coverage.covered_horizontal_area_hm2 != null ? `<p class="calculation-meta">覆盖面积 ${number(coverage.covered_horizontal_area_hm2)} 公顷。${esc(coverage.notice || "")}</p>` : ""}
+    <p class="calculation-notice">${esc(result.notice || "遥感辅助分析，尚未作为正式核算结果。")}</p>
+    ${record ? `<a class="remote-record-link" href="${record}" target="_blank" rel="noopener">查看完整分析记录 ${icon("external")}</a>` : ""}</section>`;
+}
+async function previewData(button) {
+  button.disabled = true;
+  $("#data-preview").textContent = "正在读取实际栅格、统计面积并生成地图…";
+  try {
+    const result = await post("/api/xuannv/analyze", { region: "海淀", year: st.year, operation: "area" });
+    if (result.error) throw new Error(result.message);
+    $("#data-preview").innerHTML = remoteSensingHTML(result);
+  } catch (error) {
+    $("#data-preview").textContent = error.message;
+  } finally { button.disabled = false; }
+}
+function closeSidebar() {
+  $("#sidebar").classList.remove("open");
+  $("#sidebar-shade").hidden = true;
+}
+
+// Only a small, escaped subset of Markdown is rendered; external links are HTTP(S) only.
+function inline(text) {
+  const links = [];
+  let out = esc(text).replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_, label, raw) => {
+      const u = raw
+        .replaceAll("&amp;", "&")
+        .replaceAll("&#39;", "'")
+        .replaceAll("&quot;", '"');
+      const address = safeURL(u);
+      if (!address) return label;
+      links.push(
+        `<a href="${esc(address)}" target="_blank" rel="noopener noreferrer">${label}</a>`,
+      );
+      return `\u0000${links.length - 1}\u0000`;
+    },
+  );
+  out = out
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  return out.replace(/\u0000(\d+)\u0000/g, (_, n) => links[n]);
+}
+function markdown(text) {
+  const lines = String(text || "").split("\n");
+  let html = "",
+    list = false,
+    code = false,
+    table = false;
+  for (const line of lines) {
+    if (line.startsWith("```")) {
+      if (list) {
+        html += "</ul>";
+        list = false;
+      }
+      html += code ? "</code></pre>" : "<pre><code>";
+      code = !code;
+      continue;
+    }
+    if (code) {
+      html += esc(line) + "\n";
+      continue;
+    }
+    if (/^\s*\|/.test(line)) {
+      if (list) {
+        html += "</ul>";
+        list = false;
+      }
+      if (/^\s*\|[\s:|\-]+\|\s*$/.test(line)) continue;
+      if (!table) {
+        html += "<table><tbody>";
+        table = true;
+      }
+      html += `<tr>${line
+        .trim()
+        .replace(/^\||\|$/g, "")
+        .split("|")
+        .map((cell) => `<td>${inline(cell.trim())}</td>`)
+        .join("")}</tr>`;
+      continue;
+    }
+    if (table) {
+      html += "</tbody></table>";
+      table = false;
+    }
+    const item = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/);
+    if (item) {
+      if (!list) {
+        html += "<ul>";
+        list = true;
+      }
+      html += `<li>${inline(item[1])}</li>`;
+      continue;
+    }
+    if (list) {
+      html += "</ul>";
+      list = false;
+    }
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    if (heading) html += `<h3>${inline(heading[1])}</h3>`;
+    else if (line.trim()) html += `<p>${inline(line)}</p>`;
+  }
+  return (
+    html +
+    (list ? "</ul>" : "") +
+    (table ? "</tbody></table>" : "") +
+    (code ? "</code></pre>" : "")
+  );
+}
+function activityHTML(turn) {
+  const events = turn.events || [],
+    running = st.busy && st.chat?.turns.at(-1) === turn;
+  if (!events.length && !running) return "";
+  return `<details class="activity" ${(turn.activityOpen ?? running) ? "open" : ""}><summary>${running ? '<span class="spinner"></span>' : icon("check")}<span>${running ? esc(turn.status || "正在查找资料…") : turn.error ? "查找过程 · 本次未完成" : `已完成 ${events.filter((e) => e.state === "done").length} 项查找与核对`}</span>${icon("chevron")}</summary><div class="activity-list">${events.map((e) => {
+    const seconds = Number.isFinite(e.duration_seconds) && e.duration_seconds >= 0 ? Math.ceil(e.duration_seconds) : null;
+    const duration = seconds === null ? "" : e.duration_seconds < 1 ? "不到1秒" : seconds < 60 ? `${seconds}秒` : `${Math.floor(seconds / 60)}分${seconds % 60}秒`;
+    const stateLabel = e.state === "error" ? (e.kind === "search" ? " · 未取得结果" : " · 未完成") : e.state === "interrupted" ? " · 已中止" : "";
+    const note = e.note || (e.kind === "search" && e.state === "error" ? "这次检索没有返回可用结果，不代表资料不存在。" : "");
+    return `<div class="activity-row ${e.state === "error" ? "error" : ""}">${e.state === "running" && running ? '<span class="spinner"></span>' : icon(e.state === "error" ? "close" : e.kind === "search" ? "search" : e.kind === "read" ? "book" : "check")}<div><strong>${esc(e.label)}${stateLabel}${duration ? `<span class="activity-duration">${duration}</span>` : ""}</strong><span class="activity-detail">${esc(e.kind === "calculate" ? e.detail?.split("\n")[0] : e.detail)}</span>${note ? `<span class="activity-note">${esc(note)}</span>` : ""}${e.links?.length ? `<div class="activity-links">${e.links.map((l) => link(l.url, l.title)).join("")}</div>` : ""}</div></div>`;
+  }).join("")}</div></details>`;
+}
+// Keep arithmetic attached to the tool call that produced this answer. Trials
+// are deliberately absent from the formal evidence database.
+function calculationEvents(turn) {
+  return (turn.events || []).filter((e) => e.state === "done").flatMap((e) => {
+    if (e.calculation) {
+      if (!e.calculation.steps?.length && e.calculation.trace_text)
+        return [{ ...e, calculation: legacyCalculation(`${e.calculation.purpose || e.label}\n${e.calculation.trace_text}`, e.label) }];
+      return [e];
+    }
+    // Older records are read without reevaluating their rounded numbers.
+    if (e.kind === "calculate" && e.detail?.includes("\n")) {
+      return [{ ...e, calculation: legacyCalculation(e.detail, e.label) }];
+    }
+    return [];
+  });
+}
+function calculationStepsHTML(calculation) {
+  const labels = calculationLabels(calculation);
+  return (calculation.steps || []).map((step, i) => {
+    const partial = step.partial;
+    const value = step.value ?? partial?.value;
+    const terms = (step.terms || []).filter((t) => t.value !== null);
+    const title = calculation.kind === "auxiliary" ? displayLabel(step, i) : step.label || (
+      step.unit?.includes("元") ? "换算价值" : "计算生态贡献");
+    // For a partial sum, show only evaluated terms. The separate notice names
+    // the included scope; missing ecosystem types never become numeric zeroes.
+    const expression = partial?.substituted || (partial && terms.length
+      ? terms.map((t) => `(${t.substituted})`).join(" + ") : step.substituted || step.expression);
+    return `<li><div class="calculation-step-heading"><span>${i + 1}</span><strong>${esc(title)}</strong></div>
+      ${expression ? `<div class="calculation-equation">${esc(readableExpression(expression, labels))}${value != null ? ` = <strong>${precise(value)}</strong> ${esc(displayUnit(step.unit))}` : ""}</div>` : ""}
+      ${value == null ? '<p class="calculation-meta">这一步还需要补充资料。</p>' : ""}
+      ${partial ? `<p class="calculation-meta">仅含${esc((partial.covers || []).join("、"))}</p>` : ""}
+      ${step.ref ? `<p class="calculation-meta">公式依据：${esc(step.ref)}</p>` : ""}
+      ${step.formula || step.expression ? `<details class="calculation-formula"><summary>原始公式</summary><code>${esc(step.id || step.name || "")} = ${esc(step.formula || step.expression)}</code></details>` : ""}</li>`;
+  }).join("");
+}
+function calculationsHTML(turn) {
+  const events = calculationEvents(turn);
+  if (!events.length) return "";
+  return `<div class="conversation-calculations">${events.map((event, i) => {
+    const c = event.calculation;
+    const estimate = c.kind === "auxiliary" || c.kind === "trial";
+    const notice = [estimate ? "这是本次对话的计算记录，未计入「核算结果」。" : "", c.notice].filter(Boolean).join(" ");
+    const open = turn.calculationsOpen?.[event.id] ?? i === events.length - 1;
+    const known = (c.inputs || []).filter((input) => input.value != null);
+    const missing = (c.inputs || []).filter((input) => input.value == null);
+    const inputHTML = (input) => `<div class="calculation-input"><div><strong>${esc(displayLabel(input, c.inputs.indexOf(input), true))}</strong><span>${precise(input.value, true)} ${esc(displayUnit(input.unit))}</span></div>
+      ${input.basis ? `<p>${esc(input.basis)}</p>` : ""}</div>`;
+    return `<details class="conversation-calculation" data-calculation="${esc(event.id)}" ${open ? "open" : ""}>
+      <summary>${icon("trace")}<span>查看计算过程<span class="calculation-caption">${esc(c.title)}</span></span>
+      ${c.kind !== "auxiliary" && c.result?.value != null ? `<span class="calculation-total">${money(c.result.value)} / 年</span>` : ""}${icon("chevron")}</summary>
+      <div class="calculation-body">
+        ${c.purpose ? `<p class="calculation-purpose">${esc(c.purpose)}</p>` : ""}
+        ${c.scope || c.method ? `<p class="calculation-meta">${esc([c.scope, c.method].filter(Boolean).join(" · "))}</p>` : ""}
+        ${notice ? `<p class="calculation-notice">${esc(notice)}</p>` : ""}
+        ${c.steps?.length ? `<ol class="calculation-steps">${calculationStepsHTML(c)}</ol>` : ""}
+        ${c.raw_text ? `<details class="calculation-raw calculation-data"><summary>原始详细记录</summary><pre class="calculation-text">${esc(c.raw_text)}</pre></details>` : ""}
+        ${known.length ? `<details class="calculation-data"><summary>输入数据与依据 · ${known.length} 项</summary><div class="calculation-inputs">${known.map(inputHTML).join("")}</div></details>` : ""}
+        ${missing.length ? `<details class="calculation-data"><summary>尚未计入的缺失数据 · ${missing.length} 项</summary><div class="calculation-inputs">${missing.map(inputHTML).join("")}</div></details>` : ""}
+        ${event.links?.length ? `<div class="calculation-sources">${event.links.map((l) => link(l.url, l.title)).join("")}</div>` : ""}
+      </div></details>`;
+  }).join("")}</div>`;
+}
+function turnHTML(turn) {
+  // Method/plan reads do not save evidence. Keep this answer's arithmetic in
+  // its own cards instead of linking to a different, possibly empty method.
+  const maps = (turn.events || []).filter((e) => e.state === "done" && e.remote_sensing).map((e) => remoteSensingHTML(e.remote_sensing)).join("");
+  return `<div class="user-message">${esc(turn.question)}</div><div class="assistant-mark">${icon("leaf")}GEP</div>${activityHTML(turn)}<div class="answer">${markdown(turn.answer)}</div>${maps}${calculationsHTML(turn)}${turn.error ? `<div class="error-message">${esc(turn.error)}</div>` : ""}`;
+}
+function renderChat() {
+  const turns = st.chat?.turns || [];
+  $("#welcome").hidden = !!turns.length;
+  $("#chat-view").classList.toggle("is-empty", !turns.length);
+  $("#messages").innerHTML = turns
+    .map(
+      (turn, i) =>
+        `<article class="turn" data-turn="${i}">${turnHTML(turn)}</article>`,
+    )
+    .join("");
+}
+function updateTurn(turn, index) {
+  // Completion refreshes can finish after a user has opened another chat.
+  if (st.chat?.turns[index] !== turn) return;
+  const scroll = $("#conversation-scroll"),
+    atBottom =
+      scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 140;
+  const node = $(`[data-turn="${index}"]`);
+  if (node) node.innerHTML = turnHTML(turn);
+  if (atBottom) scroll.scrollTop = scroll.scrollHeight;
+}
+function setBusy(busy) {
+  st.busy = busy;
+  $("#send").hidden = busy;
+  $("#stop").hidden = !busy;
+  $("#new-chat").disabled = busy;
+  $("#context").disabled = busy;
+  $("#chat-input").readOnly = busy;
+  renderHistory();
 }
 async function sendChat(text) {
-  addMsg("user", text);
-  const bot = addMsg("bot", "…");
-  let acc = "";
+  if (st.busy || !text.trim()) return;
+  showView("chat");
+  if (!st.chat) {
+    st.chat = {
+      id: `workbench-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
+      title: text.slice(0, 42),
+      region: st.region,
+      year: st.year,
+      turns: [],
+    };
+    st.chats.unshift(st.chat);
+    st.chats = st.chats.slice(0, 20);
+  }
+  const turn = {
+    question: text,
+    answer: "",
+    events: [],
+    status: "正在处理你的问题…",
+    inProgress: true,
+  };
+  st.chat.turns.push(turn);
+  st.chat.turns = st.chat.turns.slice(-40);
+  const index = st.chat.turns.length - 1;
+  $("#chat-input").value = "";
+  $("#chat-input").style.height = "";
+  setBusy(true);
+  renderChat();
+  saveChats();
+  $("#conversation-scroll").scrollTop = $("#conversation-scroll").scrollHeight;
+  st.controller = new AbortController();
+  let finished = false,
+    lastPaint = 0;
   try {
-    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, session_id: session }) });
-    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf("\n\n")) >= 0) {
-        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2);
-        if (!line.startsWith("data:")) continue;
-        const data = line.slice(5).trim();
-        if (data === "[DONE]") continue;
-        try {
-          const j = JSON.parse(data);
-          if (j.error) { acc += `\n[${j.error}]`; continue; }
-          const delta = j.choices?.[0]?.delta?.content;
-          if (delta) acc += delta;
-        } catch { /* keep-alive or partial */ }
-        bot.innerHTML = md(acc || "…"); $("#chat-log").scrollTop = 1e9;
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: st.controller.signal,
+      body: JSON.stringify({
+        message: text,
+        session_id: st.chat.id,
+        region: st.region,
+        year: st.year,
+      }),
+    });
+    if (!response.ok || !response.body)
+      throw new Error("暂时无法连接智能体，请稍后重试。");
+    for await (const event of readEvents(response.body)) {
+      if (event.type === "delta") turn.answer += event.text;
+      if (event.type === "status") turn.status = event.text;
+      if (event.type === "activity") {
+        const existing = turn.events.find((e) => e.id === event.id);
+        if (existing) Object.assign(existing, event);
+        else turn.events.push(event);
+        turn.status =
+          event.state === "running" ? `${event.label}…` : "正在整理资料…";
       }
+      if (event.type === "done") {
+        finished = true;
+        turn.inProgress = false;
+        if (event.text) turn.answer = event.text;
+      }
+      if (event.type === "error") {
+        finished = true;
+        turn.inProgress = false;
+        turn.error = event.message;
+      }
+      if (event.type !== "heartbeat") scheduleChatSave();
+      if (
+        event.type !== "heartbeat" &&
+        (event.type !== "delta" || Date.now() - lastPaint > 65)
+      ) {
+        updateTurn(turn, index);
+        lastPaint = Date.now();
+      }
+      // A terminal event completes the answer even if the server or proxy
+      // keeps its connection open. Do not restore a complete answer as stopped.
+      if (finished) break;
     }
-  } catch (e) { acc += `\n[连接中断：${e.message}]`; }
-  bot.innerHTML = md(acc || "（无回复）");
-  addMsg("sys", "已刷新核算数据");
-  await loadOverview(); if (st.code) await openSubject(st.code, st.method);
+    if (!finished)
+      throw new Error("连接已中断，已有内容已保留。你可以继续提问。");
+    if (!turn.answer && !turn.error)
+      turn.error = "这次没有得到回答，请换一个更具体的问题重试。";
+  } catch (e) {
+    turn.error =
+      e.name === "AbortError"
+        ? "已停止生成。已经完成的资料核对会保留。"
+        : e.message;
+  } finally {
+    turn.inProgress = false;
+    for (const e of turn.events)
+      if (e.state === "running") e.state = "interrupted";
+    setBusy(false);
+    st.controller = null;
+    saveChats();
+    updateTurn(turn, index);
+    await loadOverview().catch(() => {});
+    if (st.chat?.turns[index] === turn && st.code)
+      await openSubject(st.code, st.method).catch((e) => toast(e.message));
+    updateTurn(turn, index);
+    health();
+  }
 }
+
+async function loadOverview() {
+  const version = ++st.overviewVersion;
+  const overview = await api(`/api/overview?${query()}`);
+  if (version !== st.overviewVersion) return;
+  st.overview = overview;
+  const rows = overview.subjects,
+    ready = rows.filter((s) => s.headline?.kind === "computed").length;
+  $("#result-count").textContent = ready || "";
+  $("#results-summary").textContent =
+    `${contextLabel()} · ${ready} 个项目已有完整结果，${rows.filter((s) => s.headline?.kind === "partial").length} 个项目已有部分数据。这里汇总已核对数据形成的结果；对话中的估算和计算步骤请在原对话查看。`;
+  renderResults();
+}
+function renderResults() {
+  if (!st.overview) return;
+  const rows = st.overview.subjects.filter(
+    (s) => s.name.includes(st.search) && (st.filter === "all" || s.done > 0),
+  );
+  const groups = {};
+  for (const row of rows) (groups[row.group] ||= []).push(row);
+  $("#results-list").innerHTML =
+    Object.entries(groups)
+      .map(
+        ([group, items]) =>
+          `<section class="result-group"><h2>${esc({ 物质产品: "自然提供的产品", 调节服务: "自然的调节与保护", 文化服务: "自然带来的美好生活" }[group] || group)}</h2><div class="result-grid">${items
+            .map((s) => {
+              const kind = s.headline?.kind || "none";
+              const label = !s.in_kb
+                ? "暂未支持"
+                : kind === "computed"
+                  ? "已算出"
+                  : kind === "partial"
+                    ? "部分已知"
+                    : "待补充";
+              return `<button class="result-card" data-subject="${s.code}" ${s.in_kb ? "" : "disabled"}><div class="result-card-top"><strong>${esc(s.name)}</strong><span class="status-pill ${kind === "computed" ? "ready" : kind === "partial" ? "partial" : ""}">${label}</span></div><div class="result-card-value ${kind === "none" ? "pending" : ""}">${kind === "none" ? (s.in_kb ? "等待资料，让价值清晰" : "尚无可用的计算依据") : money(s.headline.value)}</div><div class="result-card-meta"><span>${kind === "partial" ? "已知部分，不是完整结果" : kind === "computed" ? "每年 · 查看计算过程" : s.in_kb ? `已准备 ${s.done} / ${s.n} 项数据` : ""}</span>${icon("arrow-right")}</div>${s.in_kb ? `<div class="progress-track"><i style="width:${Math.min(100, s.n ? (s.done / s.n) * 100 : 0)}%"></i></div>` : ""}</button>`;
+            })
+            .join("")}</div></section>`,
+      )
+      .join("") ||
+    '<div class="empty-state">还没有匹配的项目。<br>换个关键词，或在对话中开始查找资料。</div>';
+}
+function closeDetail() {
+  ++st.subjectVersion;
+  st.code = null;
+  st.detail = null;
+  st.trial = null;
+  $("#detail").hidden = true;
+  $("#detail-shade").hidden = true;
+  document.body.classList.remove("has-detail");
+}
+async function openSubject(code, method = null) {
+  const version = ++st.subjectVersion;
+  if (st.code !== code || (method && st.method !== method)) {
+    st.trial = null;
+    st.tab = "calc";
+  }
+  st.code = code;
+  st.method = method;
+  st.detail = null;
+  $("#detail").hidden = false;
+  $("#detail-shade").hidden = false;
+  document.body.classList.add("has-detail");
+  $("#detail-body").innerHTML =
+    '<div class="empty-state"><span class="spinner"></span> 正在整理计算过程…</div>';
+  const selected =
+    method || st.overview?.subjects.find((s) => s.code === code)?.method;
+  try {
+    const data = await api(
+      `/api/subject/${encodeURIComponent(code)}?${query()}${selected ? `&method=${encodeURIComponent(selected)}` : ""}`,
+    );
+    if (version !== st.subjectVersion) return;
+    st.detail = data;
+    st.method = data.compute.method;
+    renderDetail();
+  } catch (e) {
+    if (version === st.subjectVersion)
+      $("#detail-body").innerHTML =
+        `<div class="empty-state">${esc(e.message)}</div>`;
+  }
+}
+function traceHTML(steps) {
+  return steps
+    .map((step, i) => {
+      const name =
+        i === steps.length - 1
+          ? "换算成生态价值"
+          : steps.length > 2
+            ? `计算${step.unit?.includes("元") ? "价值" : "生态贡献"}${steps.length > 3 ? ` · 第 ${i + 1} 步` : ""}`
+            : "计算自然的生态贡献";
+      return `<section class="trace-step"><span class="step-number">${i + 1}</span><div class="step-heading">${name}</div><p class="step-summary">${step.value !== null ? `${number(step.value)} ${esc(step.unit || "")}` : step.partial ? `已知部分：${number(step.partial.value)} ${esc(step.unit || "")}，仅含${esc(step.partial.covers.join("、"))}` : "还需要补充数据，才能完成这一步。"}</p><div class="step-inputs">${step.inputs
+        .filter((p) => p.kind === "param")
+        .slice(0, 4)
+        .map(inputHTML)
+        .join("")}</div>${
+        step.inputs.filter((p) => p.kind === "param").length > 4
+          ? `<details class="technical"><summary>查看其余 ${step.inputs.filter((p) => p.kind === "param").length - 4} 项数据</summary><div class="step-inputs technical-content">${step.inputs
+              .filter((p) => p.kind === "param")
+              .slice(4)
+              .map(inputHTML)
+              .join("")}</div></details>`
+          : ""
+      }<details class="technical"><summary>公式与详细代入</summary><div class="technical-content"><span>依据：公式 ${esc(step.ref)} · ${esc(step.id)}</span><div class="formula">${esc(step.formula)}</div><div class="formula">${esc(step.substituted)}</div>${(step.terms || []).map((t) => `<div class="term-row"><span>${esc(t.member)}</span><span>${t.value === null ? "待补充" : `${number(t.value)} ${esc(step.unit || "")}`}</span></div>`).join("")}</div></details></section>`;
+    })
+    .join("");
+}
+function inputHTML(p) {
+  return `<button class="input-row ${p.missing ? "missing" : ""}" ${p.evidence_id ? `data-evidence="${p.evidence_id}"` : `data-data-tab="${esc(p.param_key)}"`}><span>${esc(pname(p.name))}<small>${p.missing ? "等待资料" : esc(p.source || "已核对的数据")}</small></span><span>${p.missing ? "待补充" : `${number(p.value)}<small>${esc(p.unit)}</small>`}</span></button>`;
+}
+function renderDetail() {
+  if (!st.detail) return;
+  const d = st.detail,
+    c = d.compute,
+    h = c.headline;
+  $("#detail-body").innerHTML =
+    `<h1 class="detail-title">${esc(d.subject.name)}</h1><div class="detail-subtitle">${esc(contextLabel())}</div><section class="result-hero"><span class="status-pill ${h.kind === "computed" ? "ready" : h.kind === "partial" ? "partial" : ""}">${h.kind === "computed" ? "已算出" : h.kind === "partial" ? "部分已知" : "还差一些资料"}</span><div class="value ${h.kind === "none" ? "pending" : ""}">${money(h.value)}</div><p>${h.kind === "computed" ? "每年的生态价值。下面可以查看计算步骤与数据来源。" : h.kind === "partial" ? `仅含${esc(h.covers?.join("、") || "已知项目")}，不计入完整结果。` : `已准备 ${c.done.split("/")[0]} 项数据。补齐资料后，这里会展示计算结果。`}</p>${h.kind !== "computed" ? `<button class="secondary-button" data-ask-subject>${icon("search")}帮我查找缺少的资料</button>` : ""}</section><div class="detail-tabs"><button data-tab="calc" class="${st.tab === "calc" ? "active" : ""}">怎么算的</button><button data-tab="data" class="${st.tab === "data" ? "active" : ""}">用到的数据</button><button data-tab="audit" class="${st.tab === "audit" ? "active" : ""}">修改记录</button></div><div id="detail-tab">${st.tab === "calc" ? `${st.trial ? `<div class="trial-result">假设试算：${money(st.trial.result.value)}${st.trial.result.kind === "partial" ? "（仅已知部分）" : ""}<br>假设值未经核对，不会保存或计入正式结果。<button class="source-link" id="clear-trial">退出试算</button></div>` : ""}${c.open_index.length ? '<p class="notice">还需要确认完整的项目明细，才能得出完整结果。</p>' : ""}${traceHTML(st.trial?.steps || c.steps)}<details class="technical"><summary>计算依据与方法</summary><div class="technical-content"><p>${esc(d.subject.definition)}</p><label for="method">选择计算方法</label><select id="method" class="method-select">${d.methods.map((m) => `<option value="${esc(m.id)}" ${m.id === st.method ? "selected" : ""}>${esc(m.name)}${m.default_here ? "（本地默认）" : ""}</option>`).join("")}</select><p>${esc(c.standard)}</p>${(d.subject.notes || []).map((n) => `<p class="about-note">${esc(n)}</p>`).join("")}</div></details>` : st.tab === "data" ? dataHTML(d.plan.params) : '<div class="muted">正在读取修改记录…</div>'}</div>`;
+  if (st.tab === "audit") renderAudit().catch((e) => toast(e.message));
+}
+function dataHTML(params) {
+  return (
+    '<p class="muted">点击来源查看原文。你也可以补充资料，或改变数值试算。</p>' +
+    params
+      .map((p) => {
+        const ev = p.evidence,
+          accepted = isAccepted(p);
+        return `<section class="data-item" data-key="${esc(p.param_key)}"><div class="data-item-head"><span>${esc(pname(p.name))}${p.member ? ` · ${esc(p.member)}` : ""}</span><span>${accepted ? `${number(ev?.value)} ${esc(p.unit)}` : "待补充"}</span></div><p>${esc(ev?.source || p.source_hint || "还没有可用的来源资料")}</p><div class="data-actions">${ev ? `<button data-evidence="${ev.id}">查看来源</button>` : ""}<button data-edit="${esc(p.param_key)}">${accepted ? "更新数据" : "补充资料"}</button><button data-ask="${esc(p.param_key)}">帮我查找</button></div><details class="technical"><summary>改变数值试算</summary><div class="trial-editor"><input type="number" step="any" aria-label="${esc(pname(p.name))}的假设值" placeholder="填写假设值（${esc(p.unit)}）"><button class="secondary-button" data-trial="${esc(p.param_key)}">试算</button></div></details></section>`;
+      })
+      .join("")
+  );
+}
+async function renderAudit() {
+  const version = st.subjectVersion,
+    keys = new Set(st.detail.plan.params.map((p) => p.param_key));
+  const rows = await api(`/api/audit?${query()}&limit=300`);
+  if (version !== st.subjectVersion || st.tab !== "audit") return;
+  const relevant = rows.filter(
+    (r) =>
+      keys.has(r.object) &&
+      ["取数", "解锁", "缺失", "验证数据撤销"].includes(r.action),
+  );
+  $("#detail-tab").innerHTML = relevant.length
+    ? relevant
+        .map((r) => {
+          const p = st.detail.plan.params.find((p) => p.param_key === r.object);
+          const action =
+            r.action === "取数"
+              ? r.verdict === "V1"
+                ? "提交并完成数据校验"
+                : "提交资料，仍需补充"
+              : r.action === "解锁"
+                ? "申请更新原有数据"
+                : r.action === "验证数据撤销"
+                  ? "已撤销验证数据，恢复为待补充"
+                  : "记录待补充资料";
+          return `<div class="audit-item">${esc(pname(p?.name || r.object))}<div class="change">${action}${r.action === "解锁" && r.new ? ` · ${esc(r.new)}` : ""}</div><small>${esc(r.actor.replace(/^user:/, "").replace(/^agent$/, "智能体"))} · ${new Date(r.ts * 1000).toLocaleString("zh-CN")}</small></div>`;
+        })
+        .join("")
+    : '<div class="empty-state">还没有修改记录。<br>补充或更新资料后，会在这里留下记录。</div>';
+}
+async function showEvidence(id) {
+  const version = ++st.sourceVersion;
+  $("#source-title").textContent = "数据来源";
+  $("#source-body").innerHTML = '<p class="muted">正在读取原文…</p>';
+  $("#source-dialog").showModal();
+  let ev;
+  try {
+    ev = await api(`/api/evidence/${id}`);
+  } catch (error) {
+    if (version === st.sourceVersion && $("#source-dialog").open)
+      $("#source-body").innerHTML = `<p class="notice">${esc(error.message)}</p><p class="muted">请关闭后重新打开来源重试。</p>`;
+    return;
+  }
+  if (version !== st.sourceVersion || !$("#source-dialog").open) return;
+  const ctx = ev.context;
+  $("#source-body").innerHTML =
+    `<dl class="source-meta"><dt>来源</dt><dd>${esc(ev.source)}</dd><dt>数值</dt><dd>${number(ev.value)} ${esc(ev.unit)}</dd><dt>年份</dt><dd>${esc(ev.data_year)}</dd><dt>地区</dt><dd>${esc(ev.scope)}</dd>${ev.source_url ? `<dt>原始网页</dt><dd>${link(ev.source_url)}</dd>` : ""}</dl><blockquote class="source-quote">${ctx?.found ? `${esc(ctx.before)}<mark>${esc(ctx.match)}</mark>${esc(ctx.after)}` : esc(ev.snippet || "暂无引用片段")}</blockquote>${ctx && !ctx.found ? '<p class="notice">暂未在当前快照中定位到引用，请核对原始资料。</p>' : ""}<details class="technical"><summary>查看核对信息</summary><div class="technical-content">证据编号 #${ev.id} · 来源等级 ${esc(ev.grade || "待确认")}<br>${esc(ctx?.source_line || "")}<br>保存于 ${new Date(ev.created_at * 1000).toLocaleString("zh-CN")}</div></details>`;
+}
+function askSubject(key) {
+  if (!st.detail) return;
+  const d = st.detail,
+    p = key ? d.plan.params.find((p) => p.param_key === key) : null;
+  const request = p
+    ? `请查找${st.region} ${st.year} 年${d.subject.name}所需的${p.name}${p.member ? `（${p.member}）` : ""}，核对来源后补充数据。参数 ${key}，单位 ${p.unit}，方法 ${st.method}。`
+    : `请查看${st.region} ${st.year} 年${d.subject.name}还缺哪些资料，按${st.method}方法查找并核对来源，再说明能算出哪些结果。`;
+  showView("chat");
+  closeDetail();
+  $("#chat-input").value = request;
+  $("#chat-input").focus();
+}
+async function trial(button) {
+  const input = $("input", button.parentElement),
+    value = Number(input.value);
+  if (!input.value.trim() || !Number.isFinite(value))
+    return toast("请填写一个有效的假设值。");
+  const version = st.subjectVersion;
+  button.disabled = true;
+  try {
+    const result = await post("/api/what_if", {
+      code: st.code,
+      region: st.region,
+      year: st.year,
+      method: st.method,
+      overrides: { [button.dataset.trial]: value },
+    });
+    if (version !== st.subjectVersion) return;
+    st.trial = result;
+    st.tab = "calc";
+    renderDetail();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function invalidateEdit() {
+  ++st.editVersion;
+  $("#edit-submit").disabled = $("#edit-check").disabled = false;
+  $("#edit-result").innerHTML = "";
+}
+function openEdit(key) {
+  invalidateEdit();
+  const p = st.detail.plan.params.find((p) => p.param_key === key),
+    form = $("#edit-form");
+  form.reset();
+  st.editSnapshot = null;
+  st.editParam = { ...p, code: st.code, region: st.region, year: st.year };
+  $("#edit-title").textContent =
+    `${isAccepted(p) ? "更新" : "补充"}：${pname(p.name)}${p.member ? ` · ${p.member}` : ""}`;
+  $("#edit-current").textContent = isAccepted(p)
+    ? `当前数值：${number(p.evidence.value)} ${p.unit}。新资料通过核对后才会替换。`
+    : "请提供数值及其来源，系统会先检查再保存。";
+  form.elements.unit.value = p.unit;
+  form.elements.scope.value = st.region;
+  form.elements.data_year.value = st.year;
+  $("#reason-row").hidden = !p.evidence;
+  form.elements.reason.required = !!p.evidence;
+  $("#src-status").textContent = "";
+  $("#edit-result").innerHTML = "";
+  $("#edit-dialog").showModal();
+}
+async function ensureSnapshot(version) {
+  if (st.editSnapshot) return st.editSnapshot;
+  const file = $("#src-file").files[0],
+    text = $("#src-text").value.trim();
+  let result;
+  if (file) {
+    if (file.size > 20 * 1024 * 1024)
+      throw new Error("请上传小于 20MB 的文件。");
+    const form = new FormData();
+    form.append("file", file);
+    form.append("actor", $("#actor").value || "未署名");
+    const response = await fetch("/api/source/file", {
+      method: "POST",
+      body: form,
+    });
+    result = await response.json();
+    if (!response.ok)
+      throw new Error(result.detail || "资料上传失败，请检查文件。");
+  } else if (text)
+    result = await post("/api/source/text", {
+      text,
+      title: $("#edit-form").elements.source.value,
+      actor: $("#actor").value || "未署名",
+    });
+  else throw new Error("请粘贴来源原文，或上传一份资料。");
+  if (result.error) throw new Error(result.message);
+  if (version === st.editVersion && $("#edit-dialog").open) {
+    st.editSnapshot = result.snapshot;
+    $("#src-status").textContent = "来源已保存，接下来核对引用与数值。";
+  }
+  return result.snapshot;
+}
+async function editAction(submit) {
+  const form = $("#edit-form");
+  if (!form.reportValidity()) return;
+  const version = st.editVersion,
+    param = st.editParam;
+  $("#edit-submit").disabled = $("#edit-check").disabled = true;
+  try {
+    const values = Object.fromEntries(new FormData(form));
+    const snapshot = await ensureSnapshot(version);
+    // Saving a source can outlive the dialog or a user's edits. Never attach
+    // that old response to a different parameter or validate changed fields.
+    if (version !== st.editVersion || !$("#edit-dialog").open) return;
+    const body = {
+      ...values,
+      code: param.code,
+      param_key: param.param_key,
+      region: param.region,
+      year: param.year,
+      value: Number(values.value),
+      data_year: Number(values.data_year),
+      actor: $("#actor").value || "未署名",
+      snapshot,
+    };
+    const out = await post(submit ? "/api/change" : "/api/check", body);
+    if (version !== st.editVersion || !$("#edit-dialog").open) {
+      if (submit && out.changed) await loadOverview();
+      return;
+    }
+    const checks = out.results || out.rules || [];
+    const labels = {
+      "V-01": "数据口径",
+      "V-02": "计量单位",
+      "V-03": "地区与年份",
+      "V-04": "原文引用",
+      "V-05": "引用中的数值",
+      "V-06": "数据一致性",
+    };
+    const summary =
+      submit && out.changed
+        ? out.accepted
+          ? "已保存，计算结果已更新。"
+          : "资料已记录，仍需进一步查证后才能用于计算。"
+        : out.message ||
+          out.reason ||
+          (out.check_state === "V1"
+            ? "基础校验通过。保存时还会按来源等级判断能否用于计算。"
+            : "有些资料需要再核对一下。");
+    $("#edit-result").innerHTML =
+      `<p class="${out.check_state === "V1" ? "pass" : "fail"}">${esc(summary)}</p><ul class="checks">${checks.map((c) => `<li class="${c.pass ? "pass" : "fail"}">${labels[c.rule] || esc(c.rule)}：${c.pass ? "通过" : esc(c.detail)}</li>`).join("")}</ul>`;
+    if (submit && out.changed) {
+      await loadOverview();
+      if (st.code === body.code) await openSubject(st.code, st.method);
+    }
+  } catch (e) {
+    if (version === st.editVersion && $("#edit-dialog").open)
+      $("#edit-result").textContent = e.message;
+  } finally {
+    if (version === st.editVersion)
+      $("#edit-submit").disabled = $("#edit-check").disabled = false;
+  }
+}
+
+// One delegated handler keeps newly rendered cards and panels interactive.
+function rememberCalculation(panel, open) {
+  const index = Number(panel.closest("[data-turn]")?.dataset.turn);
+  const turn = st.chat?.turns[index];
+  if (!turn) return;
+  turn.calculationsOpen ||= {};
+  if (turn.calculationsOpen[panel.dataset.calculation] === open) return;
+  turn.calculationsOpen[panel.dataset.calculation] = open;
+  saveChats();
+}
+document.addEventListener("toggle", (event) => {
+  if (event.target.matches?.(".conversation-calculation"))
+    rememberCalculation(event.target, event.target.open);
+}, true);
+document.addEventListener("click", async (event) => {
+  const calculationSummary = event.target.closest(".conversation-calculation > summary");
+  if (calculationSummary) {
+    // Native keyboard activation also dispatches click. Save before the
+    // asynchronous toggle event, so a stream repaint or reload cannot lose it.
+    rememberCalculation(calculationSummary.parentElement, !calculationSummary.parentElement.open);
+    return;
+  }
+  const activitySummary = event.target.closest(".activity summary");
+  if (activitySummary) {
+    const index = Number(activitySummary.closest("[data-turn]").dataset.turn);
+    st.chat.turns[index].activityOpen = !activitySummary.parentElement.open;
+    saveChats();
+    return;
+  }
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  try {
+    if (button.dataset.close) {
+      $(`#${button.dataset.close}`).close();
+      return;
+    }
+    if (button.dataset.prompt) {
+      showView("chat");
+      closeDetail();
+      $("#chat-input").value = button.dataset.prompt;
+      $("#chat-input").focus();
+      return;
+    }
+    if (button.dataset.subject) {
+      await openSubject(button.dataset.subject);
+      return;
+    }
+    if (button.dataset.evidence) {
+      await showEvidence(button.dataset.evidence);
+      return;
+    }
+    if (button.dataset.tab || button.dataset.dataTab) {
+      st.tab = button.dataset.tab || "data";
+      renderDetail();
+      return;
+    }
+    if (button.dataset.ask || button.hasAttribute("data-ask-subject")) {
+      askSubject(button.dataset.ask);
+      return;
+    }
+    if (button.dataset.edit) {
+      openEdit(button.dataset.edit);
+      return;
+    }
+    if (button.dataset.trial) {
+      await trial(button);
+      return;
+    }
+    if (button.dataset.filter) {
+      st.filter = button.dataset.filter;
+      $("#filters")
+        .querySelectorAll("button")
+        .forEach((b) => b.classList.toggle("active", b === button));
+      renderResults();
+      return;
+    }
+    if (button.dataset.chat) {
+      if (st.busy) return;
+      st.chat = st.chats.find((c) => c.id === button.dataset.chat);
+      st.region = st.chat.region;
+      st.year = st.chat.year;
+      syncContext();
+      closeDetail();
+      showView("chat");
+      renderHistory();
+      renderChat();
+      await loadOverview();
+      return;
+    }
+    switch (button.id) {
+      case "new-chat":
+        newChat();
+        break;
+      case "nav-chat":
+        showView("chat");
+        break;
+      case "nav-data":
+        showView("data");
+        break;
+      case "refresh-data":
+        await loadDataStatus();
+        break;
+      case "preview-data":
+        await previewData(button);
+        break;
+      case "nav-results":
+      case "welcome-results":
+        showView("results");
+        break;
+      case "refresh-results":
+        button.disabled = true;
+        try {
+          await loadOverview();
+        } finally {
+          button.disabled = false;
+        }
+        break;
+      case "context":
+        $("#context-dialog").showModal();
+        break;
+      case "settings":
+        $("#settings-dialog").showModal();
+        break;
+      case "menu":
+        $("#sidebar").classList.add("open");
+        $("#sidebar-shade").hidden = false;
+        break;
+      case "sidebar-shade":
+        closeSidebar();
+        break;
+      case "close-detail":
+      case "detail-shade":
+        closeDetail();
+        break;
+      case "stop":
+        st.controller?.abort();
+        break;
+      case "edit-check":
+        await editAction(false);
+        break;
+      case "clear-trial":
+        st.trial = null;
+        renderDetail();
+        break;
+    }
+  } catch (e) {
+    toast(e.message);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("dialog[open]")) {
+    closeDetail();
+    closeSidebar();
+  }
+});
 $("#chat-form").addEventListener("submit", (e) => {
-  e.preventDefault(); const t = $("#chat-input").value.trim();
-  if (t) { $("#chat-input").value = ""; sendChat(t); }
+  e.preventDefault();
+  sendChat($("#chat-input").value.trim()).catch((err) => toast(err.message));
 });
-$("#chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#chat-form").requestSubmit(); } });
-
-function askAgent(key) {
-  const p = st.data.plan.params.find((x) => x.param_key === key);
-  $("#chat-input").value = `请按 GEP 核算流程查证 ${st.region} ${st.year} 年 ${st.data.subject.name}（${st.code}）的参数 ${key}（${p.name}${p.member ? "，" + p.member : ""}，单位 ${p.unit}），` +
-    `方法 ${st.method}。找到官方来源后固化快照并提交校验；查不到就如实说明。`;
-  document.querySelector(".layout").classList.remove("no-chat"); $("#chat-input").focus();
-}
-
-$("#toggle-chat").addEventListener("click", () => {
-  const l = document.querySelector(".layout");
-  if (matchMedia("(max-width: 1100px)").matches) l.classList.toggle("show-chat"); else l.classList.toggle("no-chat");
+$("#chat-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    if (!st.busy) $("#chat-form").requestSubmit();
+  }
 });
-
+$("#chat-input").addEventListener("input", (e) => {
+  e.target.style.height = "auto";
+  e.target.style.height = `${Math.min(180, e.target.scrollHeight)}px`;
+});
+$("#subject-search").addEventListener("input", (e) => {
+  st.search = e.target.value.trim();
+  renderResults();
+});
+$("#detail-body").addEventListener("change", (e) => {
+  if (e.target.id === "method")
+    openSubject(st.code, e.target.value).catch((err) => toast(err.message));
+});
+$("#context-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (st.busy) return;
+  st.region = $("#region").value.trim() || "海淀";
+  st.year = +$("#year").value;
+  syncContext();
+  $("#context-dialog").close();
+  newChat();
+  try {
+    await loadOverview();
+  } catch (err) {
+    toast(err.message);
+  }
+});
+$("#settings-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#actor").value.trim();
+  storage.set("gep-actor-v2", name);
+  $("#actor-name").textContent = name || "我的工作台";
+  $("#settings-dialog").close();
+});
+$("#edit-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  editAction(true);
+});
+$("#edit-dialog").addEventListener("close", invalidateEdit);
+$("#edit-form").addEventListener("input", invalidateEdit);
+$("#src-text").addEventListener("input", () => {
+  st.editSnapshot = null;
+});
+$("#src-file").addEventListener("change", () => {
+  st.editSnapshot = null;
+});
 async function health() {
-  const h = await api("/api/health").catch(() => ({ agent: false }));
-  const d = $("#agent-status"); d.className = `dot ${h.agent ? "ok" : "down"}`;
-  d.title = h.agent ? "智能体服务在线" : "智能体服务未启动";
+  const h = await api("/api/health").catch(() => ({ agent_status: "offline" }));
+  const labels = {
+    ready: "智能体已就绪",
+    idle: "开始对话即可连接",
+    unconfigured: "智能体待配置",
+    offline: "连接暂不可用",
+  };
+  $("#agent-status").textContent = labels[h.agent_status] || "智能体待连接";
+  $("#agent-status").classList.toggle(
+    "unavailable",
+    ["unconfigured", "offline"].includes(h.agent_status),
+  );
 }
-
-// ---------- init ----------
-$("#actor").value = store("gep-actor") || "";
-$("#actor").addEventListener("change", (e) => store("gep-actor", e.target.value.trim()));
-$("#reload").addEventListener("click", async () => {
-  st.region = $("#region").value.trim() || "海淀"; st.year = parseInt($("#year").value) || 2025;
-  await loadOverview(); if (st.code) openSubject(st.code);
+$("#actor").value = storage.get("gep-actor-v2", "");
+$("#actor-name").textContent = $("#actor").value || "我的工作台";
+syncContext();
+renderHistory();
+renderChat();
+loadOverview().catch((e) => {
+  $("#results-list").innerHTML =
+    `<div class="empty-state">${esc(e.message)}<br>请点击刷新重试。</div>`;
 });
-addMsg("sys", "可以让智能体查数据、解释公式，或试算“如果某参数是多少”。");
-loadOverview().catch((e) => { $("#subjects").innerHTML = `<div class="group fail">${esc(e.message)}</div>`; });
-health(); setInterval(health, 30000);
+health();
+setInterval(health, 30000);
+setInterval(() => { if (st.view === "data" && !document.hidden) loadDataStatus().catch(() => {}); }, 15000);

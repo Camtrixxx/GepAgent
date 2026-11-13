@@ -1,97 +1,379 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GEP 核算工作台</title>
-<link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-<header class="topbar">
-  <div class="brand">GEP 核算工作台</div>
-  <label>地区 <input id="region" value="海淀" size="6"></label>
-  <label>核算年 <input id="year" type="number" value="2025" style="width:5.5em"></label>
-  <button id="reload" class="ghost">刷新</button>
-  <div id="total" class="total"></div>
-  <div class="spacer"></div>
-  <label class="who">操作人 <input id="actor" placeholder="姓名" size="6"></label>
-  <button id="toggle-chat" class="ghost">智能体</button>
-</header>
-
-<main class="layout">
-  <nav id="subjects" class="subjects" aria-label="科目列表"></nav>
-
-  <section class="detail">
-    <div id="empty" class="empty">从左侧选择一个科目</div>
-    <div id="subject" hidden>
-      <div class="subject-head">
-        <div>
-          <h1 id="s-title"></h1>
-          <div id="s-meta" class="muted"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f9f6" />
+    <meta
+      name="description"
+      content="通过对话了解生态价值，查看计算步骤，追溯每一份数据来源。"
+    />
+    <title>GEP · 生态价值助手</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%233d6250'/%3E%3Cpath d='M9 23C6 10 17 8 24 8c0 10-4 16-13 14m0 0 9-9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <button
+      id="sidebar-shade"
+      class="shade"
+      aria-label="关闭导航"
+      hidden
+    ></button>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="GEP 生态价值助手首页"
+        ><span class="brand-mark" data-icon="leaf"></span
+        ><span>GEP<span class="brand-sub">生态价值助手</span></span></a
+      >
+      <button class="new-chat" id="new-chat">
+        <span data-icon="plus"></span>新对话<span class="key-hint">↗</span>
+      </button>
+      <nav class="primary-nav" aria-label="主导航">
+        <button id="nav-chat" class="nav-item active">
+          <span data-icon="chat"></span>对话探索
+        </button>
+        <button id="nav-results" class="nav-item">
+          <span data-icon="grid"></span>核算结果<span
+            class="nav-count"
+            id="result-count"
+          ></span>
+        </button>
+        <button id="nav-data" class="nav-item">
+          <span data-icon="globe"></span>遥感数据
+        </button>
+      </nav>
+      <div class="history-heading">最近对话 <span>仅保存在此浏览器</span></div>
+      <nav id="history" class="history" aria-label="最近对话"></nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span data-icon="trace"></span
+          ><span
+            >每一个结果，都有迹可循。<small
+              >从原始资料，到计算过程。</small
+            ></span
+          >
         </div>
-        <label class="method">方法 <select id="s-method"></select></label>
+        <button id="settings" class="profile">
+          <span class="avatar" data-icon="user"></span
+          ><span id="actor-name">我的工作台</span
+          ><span data-icon="settings"></span>
+        </button>
       </div>
-      <div id="trial-banner" class="trial-banner" hidden></div>
-      <div class="tabs" role="tablist">
-        <button data-tab="calc" class="on">计算过程</button>
-        <button data-tab="params">参数</button>
-        <button data-tab="audit">审计记录</button>
-        <button data-tab="about">科目说明</button>
-      </div>
-      <div id="tab-calc" class="tab"></div>
-      <div id="tab-params" class="tab" hidden></div>
-      <div id="tab-audit" class="tab" hidden></div>
-      <div id="tab-about" class="tab" hidden></div>
-    </div>
-  </section>
+    </aside>
 
-  <aside id="chat" class="chat">
-    <div class="chat-head">智能体 <span id="agent-status" class="dot"></span></div>
-    <div id="chat-log" class="chat-log"></div>
-    <form id="chat-form" class="chat-form">
-      <textarea id="chat-input" rows="3" placeholder="例如：帮我查海淀区 2025 年的灌丛面积"></textarea>
-      <button type="submit">发送</button>
-    </form>
-  </aside>
-</main>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button
+            id="menu"
+            class="icon-button mobile-menu"
+            aria-label="打开导航"
+            data-icon="menu"
+          ></button
+          ><span id="page-title">对话探索</span
+          ><span class="topbar-divider"></span
+          ><span class="quiet-label">让生态价值更清楚</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="agent-indicator" id="agent-status">正在连接</span
+          ><button id="context" class="context-button">
+            <span data-icon="pin"></span
+            ><span id="context-label">海淀 · 2025 年</span
+            ><span data-icon="chevron"></span>
+          </button>
+        </div>
+      </header>
 
-<div id="drawer" class="drawer" hidden>
-  <div class="drawer-head"><b id="drawer-title"></b><button class="ghost" data-close>关闭</button></div>
-  <div id="drawer-body" class="drawer-body"></div>
-</div>
+      <section
+        id="chat-view"
+        class="chat-view is-empty"
+        aria-label="与生态价值助手对话"
+      >
+        <div class="conversation-scroll" id="conversation-scroll">
+          <div class="welcome" id="welcome">
+            <div class="welcome-mark" data-icon="leaf"></div>
+            <div class="eyebrow">GEP · 生态产品总值</div>
+            <h1>看见自然的价值。</h1>
+            <p>问一个问题，让资料、计算和答案清晰相连。</p>
+            <div class="suggestions">
+              <button
+                data-prompt="帮我了解当前地区这一年的固碳价值，先看看已有资料，还缺什么。"
+              >
+                <span class="suggestion-icon" data-icon="leaf"></span
+                ><strong>算一算生态价值</strong
+                ><span>森林一年能带来多少固碳价值？</span
+                ><span class="suggestion-arrow" data-icon="arrow-right"></span>
+              </button>
+              <button
+                data-prompt="用简单的话解释生态产品总值是什么，以及气候调节的价值是怎么算出来的。"
+              >
+                <span class="suggestion-icon" data-icon="book"></span
+                ><strong>看懂计算方法</strong
+                ><span>这些价值是怎么计算出来的？</span
+                ><span class="suggestion-arrow" data-icon="arrow-right"></span>
+              </button>
+              <button id="welcome-results">
+                <span class="suggestion-icon" data-icon="trace"></span
+                ><strong>追溯已有结果</strong
+                ><span>查看计算步骤和原始资料。</span
+                ><span class="suggestion-arrow" data-icon="arrow-right"></span>
+              </button>
+            </div>
+          </div>
+          <div id="messages" class="messages" aria-label="对话记录"></div>
+        </div>
+        <div class="composer-wrap">
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="chat-input">你的问题</label>
+            <textarea
+              id="chat-input"
+              rows="2"
+              maxlength="16000"
+              placeholder="想了解哪一份自然的价值？"
+            ></textarea>
+            <div class="composer-bottom">
+              <span
+                ><span data-icon="globe"></span>查找资料 · 核对来源 ·
+                展示计算</span
+              ><button
+                id="send"
+                class="send-button"
+                type="submit"
+                aria-label="发送问题"
+                data-icon="arrow-up"
+              ></button
+              ><button
+                id="stop"
+                class="send-button stop-button"
+                type="button"
+                aria-label="停止生成"
+                data-icon="stop"
+                hidden
+              ></button>
+            </div>
+          </form>
+          <p class="composer-note">
+              数据来源和计算过程可追溯，估算与资料缺口会明确说明。
+          </p>
+        </div>
+      </section>
 
-<dialog id="edit">
-  <form method="dialog" id="edit-form">
-    <h2 id="edit-title"></h2>
-    <p id="edit-current" class="muted"></p>
-    <div class="grid2">
-      <label>数值 <input name="value" type="number" step="any" required></label>
-      <label>单位 <input name="unit" required></label>
-      <label>来源名称 <input name="source" required placeholder="如：北京市统计局《北京统计年鉴2025》"></label>
-      <label>数据年份 <input name="data_year" type="number" required></label>
-      <label>适用范围 <input name="scope" required placeholder="海淀 / 北京 / 全国"></label>
-      <label>第二来源数值（可选） <input name="second_value" type="number" step="any"></label>
-    </div>
-    <fieldset>
-      <legend>来源原文（系统会在其中逐字核对）</legend>
-      <div class="src-row">
-        <input type="file" id="src-file" accept=".pdf,.docx,.txt">
-        <span class="muted">或直接粘贴：</span>
-      </div>
-      <textarea id="src-text" rows="4" placeholder="粘贴来源文件中含该数值的一段原文"></textarea>
-      <div id="src-status" class="muted"></div>
-    </fieldset>
-    <label>原文片段（从上面原文中摘出含数值和指标名称的一句）<textarea name="snippet" rows="2" required></textarea></label>
-    <label id="reason-row">修改原因 <input name="reason" placeholder="已锁定的参数必须填写"></label>
-    <div id="edit-result"></div>
-    <div class="actions">
-      <button type="button" id="edit-check" class="ghost">预检</button>
-      <button type="button" id="edit-submit">提交</button>
-      <button value="cancel" class="ghost">取消</button>
-    </div>
-  </form>
-</dialog>
+      <section
+        id="results-view"
+        class="results-view"
+        aria-label="核算结果"
+        hidden
+      >
+        <div class="results-heading">
+          <div>
+            <div class="eyebrow">从结果出发，了解每一步</div>
+            <h1>自然的价值，一目了然。</h1>
+            <p id="results-summary">正在整理已有数据…</p>
+          </div>
+          <button class="secondary-button" id="refresh-results">
+            <span data-icon="refresh"></span>刷新
+          </button>
+        </div>
+        <div class="results-tools">
+          <div id="filters" class="filters" aria-label="筛选核算项目">
+            <button class="active" data-filter="all">全部</button
+            ><button data-filter="ready">已有进展</button>
+          </div>
+          <label class="search-box"
+            ><span data-icon="search"></span
+            ><input
+              id="subject-search"
+              placeholder="查找项目"
+              aria-label="查找核算项目"
+          /></label>
+        </div>
+        <div id="results-list"></div>
+        <p class="results-footnote">
+          各项结果独立展示，避免不同方法或重复项目直接相加。
+        </p>
+      </section>
+      <section id="data-view" class="results-view" aria-label="遥感数据" hidden>
+        <div class="results-heading">
+          <div><div class="eyebrow">玄女 · 海淀</div><h1>从影像，看见生态。</h1>
+            <p>查看地表分布、统计面积，让每次分析都有来源。</p></div>
+          <button class="secondary-button" id="refresh-data"><span data-icon="refresh"></span>刷新</button>
+        </div>
+        <div id="data-status" class="data-status" aria-live="polite">正在读取数据状态…</div>
+        <div class="remote-actions">
+          <button class="secondary-button" id="preview-data"><span data-icon="globe"></span>查看海淀地图</button>
+          <button class="secondary-button" data-prompt="用玄女遥感数据看看海淀有多少森林，并试算森林的年度固碳价值。请展示地图、计算步骤和时段假设。">用这些数据算一算<span data-icon="arrow-right"></span></button>
+        </div>
+        <div id="data-preview" aria-live="polite"></div>
+      </section>
+    </main>
 
-<script src="/static/app.js"></script>
-</body>
+    <button
+      id="detail-shade"
+      class="shade detail-shade"
+      aria-label="关闭计算详情"
+      hidden
+    ></button>
+    <aside id="detail" class="detail-panel" aria-label="计算详情" hidden>
+      <header class="panel-header">
+        <span><span data-icon="trace"></span>结果与依据</span
+        ><button
+          id="close-detail"
+          class="icon-button"
+          aria-label="关闭计算详情"
+          data-icon="close"
+        ></button>
+      </header>
+      <div id="detail-body" class="detail-body"></div>
+    </aside>
+
+    <dialog id="source-dialog" class="source-dialog">
+      <header class="dialog-header">
+        <h2 id="source-title">数据来源</h2>
+        <button
+          class="icon-button"
+          data-close="source-dialog"
+          aria-label="关闭来源"
+          data-icon="close"
+        ></button>
+      </header>
+      <div id="source-body" class="dialog-body"></div>
+    </dialog>
+    <dialog id="context-dialog">
+      <form id="context-form">
+        <header class="dialog-header">
+          <h2>这次想了解哪里？</h2>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="context-dialog"
+            aria-label="关闭"
+            data-icon="close"
+          ></button>
+        </header>
+        <div class="dialog-body">
+          <p class="muted">选择地区和年份，回答与核算结果会使用同一范围。</p>
+          <label
+            >地区<input
+              id="region"
+              name="region"
+              value="海淀"
+              maxlength="80"
+              required
+              placeholder="例如：海淀区" /></label
+          ><label
+            >年份<input
+              id="year"
+              name="year"
+              type="number"
+              value="2025"
+              min="1900"
+              max="2100"
+              required
+          /></label>
+        </div>
+        <footer class="dialog-footer">
+          <button class="primary-button" type="submit">应用</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="settings-dialog">
+      <form id="settings-form">
+        <header class="dialog-header">
+          <h2>我的工作台</h2>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="settings-dialog"
+            aria-label="关闭"
+            data-icon="close"
+          ></button>
+        </header>
+        <div class="dialog-body">
+          <label
+            >你的称呼<input
+              id="actor"
+              maxlength="40"
+              placeholder="用于记录资料修改人"
+          /></label>
+          <p class="muted">
+            对话保存在当前浏览器。核算数据和修改记录保存在项目中。
+          </p>
+        </div>
+        <footer class="dialog-footer">
+          <button class="primary-button" type="submit">保存</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="edit-dialog" class="edit-dialog">
+      <form id="edit-form">
+        <header class="dialog-header">
+          <h2 id="edit-title">补充数据</h2>
+          <button
+            type="button"
+            class="icon-button"
+            data-close="edit-dialog"
+            aria-label="关闭"
+            data-icon="close"
+          ></button>
+        </header>
+        <div class="dialog-body">
+          <p id="edit-current" class="muted"></p>
+          <div class="grid2">
+            <label
+              >数值<input
+                name="value"
+                type="number"
+                step="any"
+                required /></label
+            ><label>单位<input name="unit" required readonly /></label>
+          </div>
+          <label
+            >资料名称<input
+              name="source"
+              required
+              placeholder="例如：北京统计年鉴"
+          /></label>
+          <div class="grid2">
+            <label
+              >资料年份<input name="data_year" type="number" required /></label
+            ><label>适用地区<input name="scope" required /></label>
+          </div>
+          <label
+            >来源原文<textarea
+              id="src-text"
+              rows="3"
+              placeholder="粘贴包含数据和指标名称的原文，或上传文件"
+            ></textarea></label
+          ><label class="file-label"
+            ><span data-icon="upload"></span>上传 PDF、Word 或文本<input
+              id="src-file"
+              type="file"
+              accept=".pdf,.docx,.txt" /></label
+          ><span id="src-status" class="muted"></span
+          ><label
+            >引用片段<textarea
+              name="snippet"
+              rows="2"
+              required
+              placeholder="从原文中摘出包含该数值和指标名称的一句"
+            ></textarea></label
+          ><label id="reason-row"
+            >修改原因<input name="reason" placeholder="说明为什么更新这项数据"
+          /></label>
+          <div id="edit-result" aria-live="polite"></div>
+        </div>
+        <footer class="dialog-footer">
+          <button type="button" class="secondary-button" id="edit-check">
+            先检查</button
+          ><button type="submit" class="primary-button" id="edit-submit">
+            核对并保存
+          </button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status" class="toast" hidden></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
 </html>
