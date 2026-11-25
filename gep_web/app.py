@@ -19,7 +19,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -30,6 +30,7 @@ from gep_core.service import GepService, _headline, norm_region  # noqa: E402
 from gep_core.store import Evidence  # noqa: E402
 from gep_core.rules import _norm_text  # noqa: E402
 from gep_web.agent import AgentRuntime  # noqa: E402
+from gep_web.product import install_product_routes, chat_response, capture_assets  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
 agent = AgentRuntime()
@@ -59,9 +60,10 @@ async def lifespan(app):
         await runtime.aclose()
 
 
-app = FastAPI(title="GEP 生态价值助手", lifespan=lifespan)
+app = FastAPI(title="GEP 生态价值助手", version="1.0.0", lifespan=lifespan)
 svc = GepService()
 LOCK = threading.Lock()  # one sqlite connection shared by the thread pool
+install_product_routes(app, lambda: svc)
 
 
 def locked(fn):
@@ -109,15 +111,29 @@ def xuannv_status():
 
 
 @app.post("/api/xuannv/analyze")
-def xuannv_analyze(body: XuannvAnalysis):
+def xuannv_analyze(body: XuannvAnalysis, request: Request):
     # No SQLite access: do not hold the accounting lock during model inference.
-    return svc.analyze_xuannv(**body.model_dump())
+    result = svc.analyze_xuannv(**body.model_dump())
+    if not result.get("error"):
+        capture_assets(request, {"remote_sensing": result})
+        record = request.state.workspace.save_analysis(request.state.owner, {
+            "title": "遥感空间统计 · " + body.operation, "region": norm_region(body.region), "year": body.year,
+            "kind": "spatial", "status": "complete", "question": "按指定范围统计遥感数据", "answer": result.get("notice", ""),
+            "events": [{"type": "activity", "state": "done", "label": "空间统计", "remote_sensing": result}],
+            "calculations": [result["calculation"]] if result.get("calculation") else [],
+            "limitations": [result.get("notice", "遥感分析不代表业务审定。")],
+            "tool_calls": [{"name": "analyze_xuannv", "phase": "end", "arguments": body.model_dump(), "result": result}],
+        })
+        result = {**result, "analysis_id": record["id"]}
+    return result
 
 
 @app.get("/api/xuannv/records/{record_id}/{filename}")
-def xuannv_record(record_id: str, filename: str):
+def xuannv_record(record_id: str, filename: str, request: Request):
     if not re.fullmatch(r"[a-f0-9]{24}", record_id) or filename not in {"record.json", "map.png"}:
         raise HTTPException(404, "记录不存在")
+    if not request.state.workspace.owns_asset(request.state.owner, record_id):
+        raise HTTPException(404, "当前浏览器没有这条空间分析记录")
     base = (svc.root/"remote_sensing").resolve()
     path = (base/record_id/filename).resolve()
     if not path.is_relative_to(base) or not path.is_file():
@@ -148,7 +164,8 @@ def overview(region: str = "海淀", year: int = 2025):
                      "default_method": res["method"] == s.kb.method_for(code, region).id,
                      "headline": head, "open_index": res["open_index"]})
     return {"region": region, "year": year, "subjects": rows,
-            "total": {"computed": total, "partial": partial,
+            "total": {"computed": None, "partial": None, "aggregatable": False,
+                      "notice": "科目可能来自不同方法或有重复范围，不能直接相加作为GEP。",
                       "n_computed": sum(r.get("headline", {}).get("kind") == "computed" for r in rows),
                       "n_partial": sum(r.get("headline", {}).get("kind") == "partial" for r in rows)}}
 
@@ -300,13 +317,8 @@ class Chat(BaseModel):
 
 
 @app.post("/api/chat")
-async def chat(body: Chat):
-    async def stream():
-        async for event in agent.events(body.message, body.session_id, body.region, body.year):
-            yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
-
-    return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+async def chat(body: Chat, request: Request):
+    return await chat_response(body, request, agent, svc)
 
 
 @app.get("/api/health")

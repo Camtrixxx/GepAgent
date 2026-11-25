@@ -1,0 +1,2129 @@
+{
+  "schema_version": 1,
+  "id": "haidian-2025-report-v1",
+  "title": "海淀区2025年度GEP报告成果",
+  "region": "海淀",
+  "region_label": "北京市海淀区",
+  "year": 2025,
+  "version": "来稿2026-11 / SHA256 e9e566f9a47d",
+  "kind": "report_reference",
+  "published_at": "2026-11",
+  "price_basis": "报告声明2025年不变价，待核对",
+  "price_base_year": 2025,
+  "boundary_version": "report-haidian-430.77km2",
+  "verification": {
+    "source": "excerpt_checked",
+    "arithmetic": "partial",
+    "business": "pending",
+    "label": "报告引用 · 待业务核对"
+  },
+  "coverage": {
+    "scope": "海淀区行政辖区",
+    "area_km2": 430.77,
+    "indicator_count": 17,
+    "complete": true
+  },
+  "limitations": [
+    "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+    "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+    "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+  ],
+  "sources": [
+    {
+      "id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "filename": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3.docx",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5",
+      "kind": "provided_document",
+      "published_at": "2026-11",
+      "original_required": true,
+      "notice": "随程序提供已核对的原文摘录；原报告需另行导入，不能凭文件名认定审定版。"
+    }
+  ],
+  "results": [
+    {
+      "id": "haidian-2025-report-v1:MP-1",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "MP-1",
+      "name": "农业产品",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": null,
+      "unit": "元/年",
+      "display_value": null,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第1条数据",
+          "locator": {
+            "block": 108,
+            "row": 1
+          },
+          "quote": "供给产品 | 1 | 农业产品 | — | 14.20（合计） | 6.9%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1，农业产品",
+          "locator": {
+            "block": 182,
+            "row": 1
+          },
+          "quote": "农业产品 | 粮食、蔬菜、水果 | 统计产量×价格 | 统计资料",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1注",
+          "locator": {
+            "block": 183
+          },
+          "quote": "注：本科目按统计口径计量，与生态系统分类面积不直接挂钩。花卉、苗木、禽蛋、牛奶 4 个品种只公布产值，其产量按面积与单产推算；分品种明细存项目档案。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-MP-1",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告仅给农林牧渔合计14.20亿元，未提供本项数值；不是零，也不能重复登记合计。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": false
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "农产品"
+      ],
+      "included_in": "haidian-2025-report-v1:SUPPLY",
+      "value_status": "included_without_breakdown"
+    },
+    {
+      "id": "haidian-2025-report-v1:MP-2",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "MP-2",
+      "name": "林业产品",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": null,
+      "unit": "元/年",
+      "display_value": null,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第2条数据",
+          "locator": {
+            "block": 108,
+            "row": 2
+          },
+          "quote": " | 2 | 林业产品 | — | 含于上 | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1，林业产品",
+          "locator": {
+            "block": 182,
+            "row": 2
+          },
+          "quote": "林业产品 | 苗木、花卉 | 产值统计 | 统计资料",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1注",
+          "locator": {
+            "block": 183
+          },
+          "quote": "注：本科目按统计口径计量，与生态系统分类面积不直接挂钩。花卉、苗木、禽蛋、牛奶 4 个品种只公布产值，其产量按面积与单产推算；分品种明细存项目档案。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-MP-2",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告仅给农林牧渔合计14.20亿元，未提供本项数值；不是零，也不能重复登记合计。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": false
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "林产品"
+      ],
+      "included_in": "haidian-2025-report-v1:SUPPLY",
+      "value_status": "included_without_breakdown"
+    },
+    {
+      "id": "haidian-2025-report-v1:MP-3",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "MP-3",
+      "name": "畜牧业产品",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": null,
+      "unit": "元/年",
+      "display_value": null,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第3条数据",
+          "locator": {
+            "block": 108,
+            "row": 3
+          },
+          "quote": " | 3 | 畜牧业产品 | — | 含于上 | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1，畜牧业产品",
+          "locator": {
+            "block": 182,
+            "row": 3
+          },
+          "quote": "畜牧业产品 | 肉类、禽蛋、牛奶 | 统计产量与产值 | 统计资料",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1注",
+          "locator": {
+            "block": 183
+          },
+          "quote": "注：本科目按统计口径计量，与生态系统分类面积不直接挂钩。花卉、苗木、禽蛋、牛奶 4 个品种只公布产值，其产量按面积与单产推算；分品种明细存项目档案。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-MP-3",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告仅给农林牧渔合计14.20亿元，未提供本项数值；不是零，也不能重复登记合计。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": false
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "牧产品"
+      ],
+      "included_in": "haidian-2025-report-v1:SUPPLY",
+      "value_status": "included_without_breakdown"
+    },
+    {
+      "id": "haidian-2025-report-v1:MP-4",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "MP-4",
+      "name": "渔业产品",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": null,
+      "unit": "元/年",
+      "display_value": null,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第4条数据",
+          "locator": {
+            "block": 108,
+            "row": 4
+          },
+          "quote": " | 4 | 渔业产品 | — | 含于上 | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1，渔业产品",
+          "locator": {
+            "block": 182,
+            "row": 4
+          },
+          "quote": "渔业产品 | 淡水鱼 | 统计产量×价格 | 统计资料",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1注",
+          "locator": {
+            "block": 183
+          },
+          "quote": "注：本科目按统计口径计量，与生态系统分类面积不直接挂钩。花卉、苗木、禽蛋、牛奶 4 个品种只公布产值，其产量按面积与单产推算；分品种明细存项目档案。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-MP-4",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告仅给农林牧渔合计14.20亿元，未提供本项数值；不是零，也不能重复登记合计。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": false
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "渔产品"
+      ],
+      "included_in": "haidian-2025-report-v1:SUPPLY",
+      "value_status": "included_without_breakdown"
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-1",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-1",
+      "name": "水源涵养",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 810000000.0,
+      "unit": "元/年",
+      "display_value": 8.1,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "涵养水源量",
+          "value": 5402.8,
+          "unit": "万立方米/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第5条数据",
+          "locator": {
+            "block": 108,
+            "row": 5
+          },
+          "quote": "调节服务 | 5 | 水源涵养 | 5402.8 万 m³ | 8.10 | 3.9%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.2，式5-2/5-3，正文",
+          "locator": {
+            "block": 193
+          },
+          "quote": "Qwr ＝ Σ［（P ＋ Ii）×（1 − αi）− ET］× Si ÷ 1 000（5-2）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.2，式5-2/5-3，正文",
+          "locator": {
+            "block": 194
+          },
+          "quote": "式中，Qwr 为涵养水源量，万 m³；i 为生态系统类型序号；P 为年降水量，mm，取 917 mm；Ii 为第 i 类的灌溉补水量，mm，仅耕地 147 mm 与城市绿地 91 mm 不为零；αi 为第 i 类的地表径流系数，无量纲；ET 为年蒸散量，mm，取 580 mm；Si 为面积，hm²；1/1 000 为 mm·hm² 转万 m³ 的换算系数。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.2，式5-2/5-3，正文",
+          "locator": {
+            "block": 196
+          },
+          "quote": "Vwr ＝ Qwr × cd ÷ 10 000（5-3）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.2，式5-2/5-3，正文",
+          "locator": {
+            "block": 197
+          },
+          "quote": "式中，Vwr 为水源涵养价值量，元；cd 为水库单位库容造价，15 元/m³；10 000 为万 m³ 转 m³ 的换算系数。采用库容造价而非水价，是因为涵养水源的功能等价物是「把水存起来」，与水库库容对应；水价对应的是「把水送到用户」，两者口径不同，混用会低估。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.2，式5-2/5-3，正文",
+          "locator": {
+            "block": 200
+          },
+          "quote": "注：耕地灌水量大、径流系数高，净通量为负，即该类型在水量平衡上是净支出项，属耗水型下垫面。该项为负值属正常结果，不设下限截断。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-1",
+        "name": "水量平衡及影子工程法",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.2，式5-2/5-3"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告打印式5-3的结果单位存在元/亿元冲突，复核需显式转换。",
+        "917毫米是报告采用的北京降水数据，其海淀适用性未独立核验。",
+        "耕地分项按报告水量平衡为负，复核保留负值，不截断为零。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "城市绿地",
+          "森林",
+          "园地与草地",
+          "耕地",
+          "湿地与水域"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-2",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-2",
+      "name": "土壤保持",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 171000000.0,
+      "unit": "元/年",
+      "display_value": 1.71,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "保持土壤量",
+          "value": 975.03,
+          "unit": "万吨/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第6条数据",
+          "locator": {
+            "block": 108,
+            "row": 6
+          },
+          "quote": " | 6 | 土壤保持 | 975.03 万 t | 1.71 | 0.8%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.3，式5-4/5-5，正文",
+          "locator": {
+            "block": 204
+          },
+          "quote": "Qsr ＝ Σ R × K × LSi ×（1 − Ci）× Si（5-4）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.3，式5-4/5-5，正文",
+          "locator": {
+            "block": 205
+          },
+          "quote": "式中，Qsr 为土壤保持量，t/a；R 为降雨侵蚀力因子，2 200 MJ·mm/(hm²·h·a)；K 为土壤可蚀性因子，0.032 t·hm²·h/(hm²·MJ·mm)；LSi 为第 i 类的坡长坡度因子，无量纲；Ci 为植被覆盖与管理因子，无量纲，取值 0 至 1；Si 为面积，hm²。该式的物理含义是：若地表完全裸露，侵蚀量为 R·K·LS；有植被覆盖时侵蚀量降为 R·K·LS·C；两者之差即植被减少的侵蚀量。LS 与 C 两类因子为本次反演成果，逐类取值见表 3-1。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.3，式5-4/5-5，正文",
+          "locator": {
+            "block": 207
+          },
+          "quote": "Vsr ＝ Qsr ×［cl ÷（ρd × h × 10 000）＋ γ ÷ ρd × cd ＋ Σ rk × ck］（5-5）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.3，式5-4/5-5，正文",
+          "locator": {
+            "block": 208
+          },
+          "quote": "式中，Vsr 为土壤保持价值量，元；cl 为单位面积土地的年产出，30 000 元/hm²；ρd 为土壤容重，1.316 3 t/m³；h 为表土厚度，0.3 m；γ 为泥沙淤积系数，取 0.24；cd 为库容造价，15 元/m³；rk 为土壤中第 k 种养分的含量，t/t，氮 0.001、磷 0.000 5；ck 为第 k 种养分的化肥价格，元/t，氮 4 500、磷 5 500。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.3，式5-4/5-5，正文",
+          "locator": {
+            "block": 211
+          },
+          "quote": "注：森林按地表面积 10 199 hm² 代入，LS 为每单位地表面积的侵蚀力，坡度改正须与 LS 同口径，故面积也取地表面积。湿地与水域 C 取 0 作掩膜，不参与计算。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-2",
+        "name": "按报告分类均值复核土壤保持",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.3，式5-4/5-5"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "这是按报告分类均值和地表面积复现算术，不是逐像元正式核算；分类均值相乘与逐像元汇总未必相同。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-3",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-3",
+      "name": "固碳",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 6000000.0,
+      "unit": "元/年",
+      "display_value": 0.06,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "固定二氧化碳",
+          "value": 5.79,
+          "unit": "万吨二氧化碳/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第7条数据",
+          "locator": {
+            "block": 108,
+            "row": 7
+          },
+          "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.4，式5-6，正文",
+          "locator": {
+            "block": 218
+          },
+          "quote": "Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc（5-6）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.4，式5-6，正文",
+          "locator": {
+            "block": 219
+          },
+          "quote": "式中，Qc 为固碳量，tCO₂/a；βi 为第 i 类的固碳速率，tC/(hm²·a)，森林 1.206、园地与草地 0.523、城市绿地 0.35、耕地 0.30、湿地与水域 0.05；44/12 为碳转二氧化碳的分子量比；pc 为碳价，106 元/tCO₂。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "beijing-carbon-price-source-2025",
+          "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+          "location": "正文：配额线上成交均价",
+          "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+          "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+          "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+          "hash_scope": "excerpt",
+          "published_at": "2026-04-14",
+          "retrieved_at": "2026-11-25"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-3",
+        "name": "按分类型固碳速率与报告面积计算",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.4，式5-6"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "包含五类生态系统，不是仅森林固碳。",
+        "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "城市绿地",
+          "森林",
+          "园地与草地",
+          "耕地",
+          "湿地与水域"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "碳汇",
+        "固碳价值",
+        "吸碳"
+      ],
+      "can_recalculate": true,
+      "scenario_parameters": [
+        {
+          "key": "carbon_price",
+          "name": "二氧化碳价格",
+          "value": 106,
+          "unit": "元/吨二氧化碳",
+          "min": 0,
+          "max": 100000
+        }
+      ]
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-4",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-4",
+      "name": "释氧",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 42000000.0,
+      "unit": "元/年",
+      "display_value": 0.42,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "释放氧气",
+          "value": 4.21,
+          "unit": "万吨氧气/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第8条数据",
+          "locator": {
+            "block": 108,
+            "row": 8
+          },
+          "quote": " | 8 | 释氧 | 4.21 万 t | 0.42 | 0.2%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.5，式5-7，正文",
+          "locator": {
+            "block": 225
+          },
+          "quote": "释氧量按光合作用方程由固碳量换算，每固定 1 mol 碳释放 1 mol 氧，质量比为 32/12：",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.5，式5-7，正文",
+          "locator": {
+            "block": 226
+          },
+          "quote": "Qo ＝ Qc × 32 ÷ 12；　Vo ＝ Qo × po（5-7）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.5，式5-7，正文",
+          "locator": {
+            "block": 227
+          },
+          "quote": "式中，Qo 为释氧量，t/a；32/12 为氧与碳的分子量比；po 为制氧成本，1 000 元/t。释氧量为 4.21 万 t，价值量 0.42 亿元，占 GEP 总值的 0.2%。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-4",
+        "name": "光合作用质量比及制氧替代成本",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.5，式5-7"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "式5-7中Qc与式5-6定义冲突；复核按碳量×32/12，等价于二氧化碳量×32/44。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "城市绿地",
+          "森林",
+          "园地与草地",
+          "耕地",
+          "湿地与水域"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "氧气提供"
+      ],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-5",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-5",
+      "name": "气候调节",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 8743000000.0,
+      "unit": "元/年",
+      "display_value": 87.43,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "等效耗电量",
+          "value": 179.05,
+          "unit": "亿千瓦时/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第9条数据",
+          "locator": {
+            "block": 108,
+            "row": 9
+          },
+          "quote": " | 9 | 气候调节 | 179.05 亿 kWh | 87.43 | 42.5%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.6，式5-8，正文",
+          "locator": {
+            "block": 231
+          },
+          "quote": "Ett ＝ Σ Ti × Si × D × 10 000 × 2 450 ÷ 3 600 ÷ COP（5-8）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.6，式5-8，正文",
+          "locator": {
+            "block": 232
+          },
+          "quote": "式中，Ett 为等效耗电量，kWh/a；Ti 为第 i 类的日蒸腾量，mm/d，森林 2.4、园地与草地 2.15、城市绿地 2.1、耕地 2.0；Si 为面积，hm²；D 为生长季天数，180 d；10 000 为 hm² 转 m²；2 450 为水的汽化潜热，kJ/kg；3 600 为 kJ 转 kWh；COP 为空调能效比，3.0。每（mm/d × hm²）对应的换算系数为 408 333 kWh。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.6，式5-8，正文",
+          "locator": {
+            "block": 236
+          },
+          "quote": "等效耗电量为 179.05 亿 kWh，按 0.488 3 元/kWh 计，价值量 87.43 亿元，占调节服务的 77.4%、占 GEP 总值的 42.5%，为第一大科目。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-5",
+        "name": "蒸腾吸热等效耗电及电价",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.6，式5-8"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "等效耗电量为替代成本计价依据，不是实际发电或电费收入。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "降温",
+        "调温"
+      ],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-6",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-6",
+      "name": "洪水调蓄",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 896000000.0,
+      "unit": "元/年",
+      "display_value": 8.96,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "洪水调蓄量",
+          "value": 5970.2,
+          "unit": "万立方米/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第10条数据",
+          "locator": {
+            "block": 108,
+            "row": 10
+          },
+          "quote": " | 10 | 洪水调蓄 | 5970.2 万 m³ | 8.96 | 4.3%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.7，式5-9，正文",
+          "locator": {
+            "block": 240
+          },
+          "quote": "Cf ＝（Pf − Rf − Ef）× SF × 10 ÷ 10 000 ＋ Vk（5-9）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.7，式5-9，正文",
+          "locator": {
+            "block": 241
+          },
+          "quote": "式中，Cf 为调蓄量，万 m³；Pf 为汛期降水量，688 mm；Rf 为地表径流，8.1 mm；Ef 为蒸散，319 mm；SF 为森林与园地草地面积之和，hm²；10 为 mm·hm² 转 m³ 的换算系数；Vk 为水库总库容，1 700 万 m³。净滞留量为 360.9 mm。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-6",
+        "name": "植被滞留与水库库容",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.7，式5-9"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告汛期降水参数与来源说明存在差异，复核保留报告值688毫米。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "洪水调节"
+      ],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-7",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-7",
+      "name": "空气净化",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 45000000.0,
+      "unit": "元/年",
+      "display_value": 0.45,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "二氧化硫吸收量",
+          "value": 1617,
+          "unit": "吨/年"
+        },
+        {
+          "name": "氮氧化物吸收量",
+          "value": 969,
+          "unit": "吨/年"
+        },
+        {
+          "name": "滞尘量",
+          "value": 11.04,
+          "unit": "万吨/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第11条数据",
+          "locator": {
+            "block": 108,
+            "row": 11
+          },
+          "quote": " | 11 | 空气净化 | SO₂ 1617 t、NOx 969 t、尘 11.04 万 t | 0.45 | 0.2%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.8，式5-10，正文",
+          "locator": {
+            "block": 248
+          },
+          "quote": "Vap ＝ Σ（QSO₂ × pSO₂ ＋ QNOx × pNOx ＋ Qdust × pdust）（5-10）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.8，式5-10，正文",
+          "locator": {
+            "block": 249
+          },
+          "quote": "式中，Vap 为空气净化价值量，元；Q 为各类污染物的吸收量，kg/a；p 为治理成本，元/kg，SO₂ 4.5、NOx 5.0、滞尘 0.30。吸收系数为：森林 SO₂ 152、NOx 95、滞尘 10 100 kg/(hm²·a)；城市绿地滞尘 1 200；耕地 SO₂ 45。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-7",
+        "name": "污染物吸收量与治理成本",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.8，式5-10"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告总表NOx记969吨，分表记968吨；保留总表原值，复核展示未舍入结果。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-8",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-8",
+      "name": "水净化",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 6000000.0,
+      "unit": "元/年",
+      "display_value": 0.06,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "COD去除量",
+          "value": 1908,
+          "unit": "吨/年"
+        },
+        {
+          "name": "氨氮去除量",
+          "value": 53,
+          "unit": "吨/年"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第12条数据",
+          "locator": {
+            "block": 108,
+            "row": 12
+          },
+          "quote": " | 12 | 水净化 | COD 1908 t、氨氮 53 t | 0.06 | 0.0%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.9，式5-11，正文",
+          "locator": {
+            "block": 256
+          },
+          "quote": "Vwp ＝ Σ（QCOD × pCOD ＋ QNH₃ × pNH₃）（5-11）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.9，式5-11，正文",
+          "locator": {
+            "block": 257
+          },
+          "quote": "式中，Vwp 为水净化价值量，元；Q 为污染物去除量，kg/a；p 为处理成本，元/kg，COD 3.0、氨氮 12.0。去除系数为：湿地与水域 COD 859、氨氮 66.6 kg/(hm²·a)；森林 COD 120。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-8",
+        "name": "污染物去除量与处理成本",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.9，式5-11"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "报告总表COD记1908吨，分表记1907吨；保留总表原值，复核展示未舍入结果。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-9",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-9",
+      "name": "噪声削减",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 552000000.0,
+      "unit": "元/年",
+      "display_value": 5.52,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "等效屏障面积",
+          "value": 61.3,
+          "unit": "万平方米"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第13条数据",
+          "locator": {
+            "block": 108,
+            "row": 13
+          },
+          "quote": " | 13 | 噪声削减 | 等效屏障 61.3 万 m² | 5.52 | 2.7%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.10，式5-12，正文",
+          "locator": {
+            "block": 264
+          },
+          "quote": "Vna ＝ L × h ×（c1 ＋ c2）（5-12）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.10，式5-12，正文",
+          "locator": {
+            "block": 265
+          },
+          "quote": "式中，Vna 为噪声削减价值量，元；L 为临路绿带长度，m；h 为绿带高度，3 m；c1＋c2 为声屏障综合造价，900 元/m²。折算关系为 L ＝ Si × 临路比例 ÷ 20，临路比例城市绿地取 5%、森林取 1%，绿带平均宽度取 20 m。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.10，式5-12，正文",
+          "locator": {
+            "block": 268
+          },
+          "quote": "注：临路比例与绿带宽度为本科目的两个结构假设，无标准可直接引用。两值按北京市绿道规划与建成区道路密度的通行经验取定，其影响见 7.5 节敏感性分析。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-9",
+        "name": "临路绿带等效声屏障",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.10，式5-12"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "文字长度换算省略公顷转平方米系数，复核明确补入10000。",
+        "临路比例和绿带宽度是报告结构假设，不等于实测值。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "噪声消减"
+      ],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:RS-10",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "RS-10",
+      "name": "授粉",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 22000000.0,
+      "unit": "元/年",
+      "display_value": 0.22,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "虫媒作物面积",
+          "value": 980,
+          "unit": "公顷"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第14条数据",
+          "locator": {
+            "block": 108,
+            "row": 14
+          },
+          "quote": " | 14 | 授粉 | 虫媒作物 980 hm² | 0.22 | 0.1%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.11，式5-13，正文",
+          "locator": {
+            "block": 272
+          },
+          "quote": "Vpol ＝ Sp × Y × p × r（5-13）",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.11，式5-13，正文",
+          "locator": {
+            "block": 273
+          },
+          "quote": "式中，Vpol 为授粉价值量，元；Sp 为虫媒作物面积，hm²，取园地与草地的 60%；Y 为单产，15 000 kg/hm²；p 为价格，6.00 元/kg；r 为昆虫授粉贡献率，0.25。虫媒作物面积为 980 hm²，价值量 0.22 亿元。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表3-1，面积及因子",
+          "locator": {
+            "block": 148
+          },
+          "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-RS-10",
+        "name": "虫媒作物产值与授粉贡献",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1",
+        "reference": "§5.11，式5-13"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "§5.11单产单位为千克/公顷，参数说明另处误写元/公顷；复核采用前者。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true,
+        "ecosystems": [
+          "详见报告方法与分项"
+        ]
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "作物授粉"
+      ],
+      "can_recalculate": true
+    },
+    {
+      "id": "haidian-2025-report-v1:CS-4",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "CS-4",
+      "name": "休闲游憩",
+      "group": "文化服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 2550000000.0,
+      "unit": "元/年",
+      "display_value": 25.5,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "接待人次",
+          "value": 3779.7,
+          "unit": "万人次/年",
+          "kind": "valuation_basis"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第15条数据",
+          "locator": {
+            "block": 108,
+            "row": 15
+          },
+          "quote": "文化服务 | 15 | 休闲游憩 | 3 779.7 万人次 | 25.50 | 12.4%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表6-1，休闲游憩",
+          "locator": {
+            "block": 285,
+            "row": 1
+          },
+          "quote": "休闲游憩 | 3779.7 万人次 | 25.50 | 12.4%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-CS-4",
+        "name": "报告引用，待补计价过程",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "接待人次到价值量的明确计价过程未提供。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "旅游",
+        "游憩",
+        "文化旅游"
+      ]
+    },
+    {
+      "id": "haidian-2025-report-v1:CS-2",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "CS-2",
+      "name": "景观增值",
+      "group": "文化服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 3790000000.0,
+      "unit": "元/年",
+      "display_value": 37.9,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "住宅成交额",
+          "value": 1527.5,
+          "unit": "亿元",
+          "kind": "valuation_basis"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第16条数据",
+          "locator": {
+            "block": 108,
+            "row": 16
+          },
+          "quote": " | 16 | 景观增值 | 成交额 1 527.5 亿元 | 37.90 | 18.4%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表6-1，景观增值",
+          "locator": {
+            "block": 285,
+            "row": 2
+          },
+          "quote": "景观增值 | 成交额 1527.5 亿元 | 37.90 | 18.4%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-CS-2",
+        "name": "报告引用，待补计价过程",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "成交额1527.5亿元×31%=473.525亿元，不能单独复现37.90亿元，还缺折算项或口径说明。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": []
+    },
+    {
+      "id": "haidian-2025-report-v1:CS-3",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "CS-3",
+      "name": "科研与自然教育",
+      "group": "文化服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "indicator",
+      "value": 1540000000.0,
+      "unit": "元/年",
+      "display_value": 15.4,
+      "display_unit": "亿元/年",
+      "physical": [
+        {
+          "name": "研发经费",
+          "value": 92.4,
+          "unit": "亿元",
+          "kind": "valuation_basis"
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-1，第17条数据",
+          "locator": {
+            "block": 108,
+            "row": 17
+          },
+          "quote": " | 17 | 科研与自然教育 | 研发经费 92.4 亿元 | 15.40 | 7.5%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表6-1，科研与自然教育",
+          "locator": {
+            "block": 285,
+            "row": 3
+          },
+          "quote": "科研与自然教育 | 研发经费 92.4 亿元 | 15.40 | 7.5%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-CS-3",
+        "name": "报告引用，待补计价过程",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "研发经费到价值量的归属和折算依据未提供；不能将倒算比例当作原始参数。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": []
+    },
+    {
+      "id": "haidian-2025-report-v1:SUPPLY",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "SUPPLY",
+      "name": "供给产品合计",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "aggregate",
+      "value": 1420000000.0,
+      "unit": "元/年",
+      "display_value": 14.2,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表4-1，合计",
+          "locator": {
+            "block": 182,
+            "row": 5
+          },
+          "quote": "合计 | 9 个品种 | 合计 14.20 亿元 | —",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§2.3，汇总说明",
+          "locator": {
+            "block": 120
+          },
+          "quote": "汇总时，三大类服务分别小计后再相加。调节服务小计 112.94 亿元，占 54.8%；供给产品 14.20 亿元，占 6.9%；文化服务 78.80 亿元，占 38.3%。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-SUPPLY",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "物质产品"
+      ]
+    },
+    {
+      "id": "haidian-2025-report-v1:REGULATION",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "REGULATION",
+      "name": "调节服务合计",
+      "group": "调节服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "aggregate",
+      "value": 11294000000.0,
+      "unit": "元/年",
+      "display_value": 112.94,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§5.12，调节服务汇总",
+          "locator": {
+            "block": 275
+          },
+          "quote": "10 个科目合计 112.94 亿元，占 GEP 总值的 54.8%。科目结构高度集中：气候调节一项占调节服务的 77.4%，水源涵养与洪水调蓄合计占 15.1%，其余 7 项合计不足 7.5%。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§2.3，汇总说明",
+          "locator": {
+            "block": 120
+          },
+          "quote": "汇总时，三大类服务分别小计后再相加。调节服务小计 112.94 亿元，占 54.8%；供给产品 14.20 亿元，占 6.9%；文化服务 78.80 亿元，占 38.3%。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-REGULATION",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "调节总值"
+      ],
+      "can_recalculate": true,
+      "scenario_parameters": [
+        {
+          "key": "carbon_price",
+          "name": "二氧化碳价格",
+          "value": 106,
+          "unit": "元/吨二氧化碳",
+          "min": 0,
+          "max": 100000
+        }
+      ]
+    },
+    {
+      "id": "haidian-2025-report-v1:CULTURE",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "CULTURE",
+      "name": "文化服务合计",
+      "group": "文化服务",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "aggregate",
+      "value": 7880000000.0,
+      "unit": "元/年",
+      "display_value": 78.8,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表6-1，合计",
+          "locator": {
+            "block": 285,
+            "row": 4
+          },
+          "quote": "合计 | — | 78.80 | 38.3%",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§2.3，汇总说明",
+          "locator": {
+            "block": 120
+          },
+          "quote": "汇总时，三大类服务分别小计后再相加。调节服务小计 112.94 亿元，占 54.8%；供给产品 14.20 亿元，占 6.9%；文化服务 78.80 亿元，占 38.3%。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-CULTURE",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "not_available",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "文化总值"
+      ]
+    },
+    {
+      "id": "haidian-2025-report-v1:GEP",
+      "dataset_id": "haidian-2025-report-v1",
+      "indicator_id": "GEP",
+      "name": "生态产品总值",
+      "group": "全部",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "report_reference",
+      "role": "aggregate",
+      "value": 20594000000.0,
+      "unit": "元/年",
+      "display_value": 205.94,
+      "display_unit": "亿元/年",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-3，GEP总值",
+          "locator": {
+            "block": 124,
+            "row": 1
+          },
+          "quote": "GEP 总值（亿元） | 205.94 | 三大类服务之和，2025 年不变价",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        },
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§2.3，汇总说明",
+          "locator": {
+            "block": 120
+          },
+          "quote": "汇总时，三大类服务分别小计后再相加。调节服务小计 112.94 亿元，占 54.8%；供给产品 14.20 亿元，占 6.9%；文化服务 78.80 亿元，占 38.3%。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ],
+      "method": {
+        "id": "report-2025-GEP",
+        "name": "报告列示成果",
+        "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+        "version": "report-v1"
+      },
+      "limitations": [
+        "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+        "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+        "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+        "总值复核只重新计算调节服务；供给14.20亿元和文化78.80亿元仍引用报告，不能称为全部科目已独立复算。"
+      ],
+      "verification": {
+        "source": "excerpt_checked",
+        "arithmetic": "partial",
+        "business": "pending",
+        "label": "报告引用 · 待业务核对"
+      },
+      "coverage": {
+        "scope": "海淀区行政辖区",
+        "complete": true
+      },
+      "price_basis": "报告声明2025年不变价，待核对",
+      "price_base_year": 2025,
+      "boundary_version": "report-haidian-430.77km2",
+      "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+      "aliases": [
+        "GEP",
+        "总值",
+        "生态价值",
+        "生态产品总值",
+        "生态系统生产总值"
+      ],
+      "can_recalculate": true,
+      "scenario_parameters": [
+        {
+          "key": "carbon_price",
+          "name": "二氧化碳价格",
+          "value": 106,
+          "unit": "元/吨二氧化碳",
+          "min": 0,
+          "max": 100000
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_id": "haidian-2025-report-v1:GEP",
+    "category_ids": [
+      "haidian-2025-report-v1:SUPPLY",
+      "haidian-2025-report-v1:REGULATION",
+      "haidian-2025-report-v1:CULTURE"
+    ],
+    "indicator_count": 17,
+    "reported_total": {
+      "value": 20594000000.0,
+      "unit": "元/年"
+    },
+    "area_density": {
+      "value": 4781,
+      "unit": "万元/平方公里",
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-3，单位面积GEP",
+          "locator": {
+            "block": 124,
+            "row": 2
+          },
+          "quote": "单位面积 GEP（万元/km²） | 4781 | 以辖区面积 430.77 km² 为分母",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ]
+    },
+    "per_capita": {
+      "value": 0.662,
+      "unit": "万元/人",
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "表2-3，人均GEP",
+          "locator": {
+            "block": 124,
+            "row": 3
+          },
+          "quote": "人均 GEP（万元/人） | 0.662 | 以常住人口 311.1 万人为分母",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ]
+    },
+    "spatialized_value": {
+      "value": 12714000000.0,
+      "unit": "元/年",
+      "coverage": "仅供给产品与调节服务，文化服务未空间化",
+      "source_refs": [
+        {
+          "source_id": "haidian-report-2025",
+          "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+          "location": "§2.5，空间分布",
+          "locator": {
+            "block": 131
+          },
+          "quote": "29 个单元合计 127.14 亿元，相当于 GEP 的 61.7%。其余 78.80 亿元为文化服务：休闲游憩按接待人次、景观增值按成交额、科研与自然教育按研发经费计量，三者都没有面状分布的依据。把游客量与成交额按面积摊到各街道，得到的只是看似精确的数，因此这部分不进入专题图。图 2-2 所呈现的，是可以落到地块上的那部分价值。分单元汇总与分科目汇总在此闭合：29 个单元合计与第四章供给产品 14.20 亿元、第五章调节服务 112.94 亿元之和完全一致，说明切分与分摊没有重复或遗漏。",
+          "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+        }
+      ]
+    },
+    "aggregation": "只使用同报告三大类合计；不对所有结果行相加，不叠加不同方法或分析记录。"
+  },
+  "spatial_reference": {
+    "notice": "以下仅为报告文字列出的部分街镇，不是29街镇完整数据库或可裁切的价值栅格。",
+    "coverage": "供给产品与调节服务；不含文化服务",
+    "values": [
+      {
+        "name": "苏家坨镇",
+        "value": 4495000000.0,
+        "unit": "元/年"
+      },
+      {
+        "name": "上庄镇",
+        "value": 1407000000.0,
+        "unit": "元/年"
+      },
+      {
+        "name": "温泉镇",
+        "value": 1406000000.0,
+        "unit": "元/年"
+      },
+      {
+        "name": "西北旺镇",
+        "value": 1244000000.0,
+        "unit": "元/年"
+      },
+      {
+        "name": "香山街道",
+        "value": 1151000000.0,
+        "unit": "元/年"
+      },
+      {
+        "name": "四季青镇",
+        "value": 1059000000.0,
+        "unit": "元/年"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "haidian-report-2025",
+        "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+        "location": "§2.5，街镇分布文字",
+        "locator": {
+          "block": 132
+        },
+        "quote": "总量高度集中。苏家坨镇 44.95 亿元，占 35.4%，一镇超过上庄、温泉、西北旺三镇之和；上庄 14.07 亿元、温泉 14.06 亿元、西北旺 12.44 亿元、香山 11.51 亿元、四季青 10.59 亿元。前六个单元合计 107.62 亿元，占 84.6%，面积约占全区六成，且以林地和耕地为主——面积与类型结构共同决定了这一集中度。其余 23 个单元合计 19.52 亿元，单个均不足 5 亿元，其中 19 个不足 1 亿元。",
+        "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+      }
+    ]
+  }
+}

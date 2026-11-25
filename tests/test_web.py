@@ -18,7 +18,10 @@ ROW = "北京市园林绿化局 2025年森林资源情况 一、林地和湿地�
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(web, "svc", GepService(tmp_path))
-    return TestClient(web.app)
+    monkeypatch.setenv("GEP_ADMIN_TOKEN", "test-maintainer-token-not-a-production-secret")
+    client = TestClient(web.app)
+    assert client.post("/api/access/login", json={"token": "test-maintainer-token-not-a-production-secret"}).status_code == 200
+    return client
 
 
 def test_lifespan_warms_tools_without_blocking_pages_or_calling_model(tmp_path, monkeypatch):
@@ -152,7 +155,8 @@ def fill(client, value=15320.35, snippet="(一)森林面积 公顷 1 873601.15 2
 
 def test_overview_lists_all_subjects(client):
     d = client.get("/api/overview", params=R).json()
-    assert len(d["subjects"]) == 23 and d["total"]["computed"] == 0
+    assert len(d["subjects"]) == 23 and d["total"]["computed"] is None
+    assert d["total"]["aggregatable"] is False
 
 
 def test_subject_view_has_steps_and_params(client):
@@ -218,7 +222,8 @@ def test_failed_first_fill_can_retry_without_change_reason(client):
 
 def test_chat_sse_preserves_public_activity_and_context(client, monkeypatch):
     async def events(message, session_id, region, year):
-        assert (message, session_id, region, year) == ("查看来源", "test-chat", "海淀", 2025)
+        assert (message, region, year) == ("查看来源", "海淀", 2025)
+        assert session_id.startswith("w-") and session_id != "test-chat"
         yield {"type": "activity", "id": "1", "state": "running", "label": "搜索网页"}
         yield {"type": "delta", "text": "查到资料"}
         yield {"type": "done", "text": "已完成"}
@@ -254,7 +259,7 @@ def test_chat_default_sessions_are_independent_and_explicit_session_continues(cl
     assert send("第一位访客") == "第一位访客"
     assert send("第二位访客") == "第二位访客"
     assert len(histories) == 2
-    assert all(key.startswith("workbench-") for key in histories)
+    assert all(key.startswith("w-") for key in histories)
     assert send("第一次提问", session_id="workbench-explicit") == "第一次提问"
     assert send("继续提问", session_id="workbench-explicit") == "第一次提问、继续提问"
     assert len(histories) == 3

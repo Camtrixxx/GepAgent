@@ -1,6 +1,8 @@
 # GEP 核算智能体
 
-用自然语言回答 GEP（生态产品总值）科目的“是什么、怎么算、值是多少”。智能体主动联网找资料、选择可计算方法、推导参数并核算；优先交付有依据的完整结果、部分结果或标明假设的估算。正式核算缺参数时仍保留符号，不以0代替。
+面向业务人员与领导的生态价值问答与分析工作台：查询已有年度成果，理解数据和方法，按需复算、开展空间统计与情景分析，并生成可追溯的汇报简报。智能体优先读取指定地区和年度的成果，必要时主动联网找资料；缺少数据时交付范围明确的部分结果或标明假设的估算，不以0代替缺失数据。
+
+主导航为“问一问”和“成果”。成果页分为共享的“区域成果”与当前浏览器的“分析记录”。报告引用、系统算术复核和情景估算分别保留，不能把程序校验通过解释为业务审定，也不将不同版本或范围的结果直接相加。
 
 - 对话层：开源 agent 框架 [nanobot](https://github.com/HKUDS/nanobot)，当前默认模型为 `kimi-k3.1-pro`（`kimi` 预设）。
 - 核算层：本仓库的 `gep_core/`。知识库、定级、校验、状态机、审计和计算都是确定性代码，以 MCP 工具的形式交给 agent 调用。
@@ -17,9 +19,9 @@
 LLM 负责理解问题、找证据、选择方法、组织数值推导与解释结果；数值执行和正式证据校验由代码完成：
 
 - **不编造**：查证证据的原文片段必须能在系统自己保存的快照里逐字找到（V-04），提交的数值必须能从片段里读出（V-05）。
-- **不心算**：科目结果只来自 `engine.py`。只有通过校验（S2/S5 且 V1）的参数会代入，其余保持为符号，绝不以 0 代替。
+- **不心算**：正式参数核算由 `engine.py` 执行，只有通过校验（S2/S5 且 V1）的参数会代入，其余保持为符号。已有报告引用与 `results.py` 的算术复核单独标注，绝不以 0 代替缺失值。
 - **不改判**：没有任何工具能设置状态、等级或解锁。校验不通过就回退状态，同一规则连续 3 次不通过升为 S8。
-- **可追溯**：每次取数、状态变化和明细登记都写入只能追加的审计日志，同时记录规则版本。
+- **可追溯**：正式参数提交、状态变化和明细登记写入只能追加的审计日志，同时记录规则版本；对话工具调用、分析和导出另存浏览器所属记录。仅浏览公开成果不生成一条核算审计。
 - **主动估算**：`what_if` 用于标准模型情景，`calculate` 用于单位换算、加权汇总、多步数值推导与探索性估算。辅助计算逐项记录输入、单位、来源/假设与中间结果，保存到 `data/calculations/`，不写入正式参数，也不代表已经通过来源或量纲审核。
 
 ## 目录
@@ -36,14 +38,17 @@ gep_core/
   kb.py              知识库加载、公式展开、一致性检查
   engine.py          科目计算（sympy）
   calculator.py      有界算术求值与辅助估算，不执行任意Python
+  catalog/           固定版本成果与来源摘录（海淀2025报告、北京2024/2025碳价）
+  results.py         成果查询、原件校验导入、报告算术复核、可比性检查
+  reporting.py       从固定成果/分析快照生成Word或HTML简报，不调用模型补数字
   xuannv.py          玄女已发布成果的文件校验、分类面积复算与候选参数
   rules.py           A/B/C/D 定级与 V-01～V-06 校验
   store.py           SQLite：证据、参数状态、明细清单、审计日志
   service.py         业务层，agent 工具与存储之间的唯一通道
-  mcp_server.py      暴露给 nanobot 的 16 个 MCP 工具
+  mcp_server.py      向对话层提供成果、知识、计算、来源与空间分析工具
 skills/gep-accounting/SKILL.md   给模型的工作流程与硬性规则
 tests/               pytest：核心规则、拦截、审计、计算过程、参数修改、工作台接口，以及全部方法可求值
-gep_web/             核算工作台：FastAPI 后端 + 静态前端
+gep_web/             核算工作台：FastAPI 后端 + 静态前端；product.py为成果接口，workspace.py保存浏览器分析与导出
 deploy/nanobot-config.json       nanobot 配置模板（不含密钥）
 scripts/             建实例、渲染标准页面
 ```
@@ -52,14 +57,14 @@ scripts/             建实例、渲染标准页面
 
 | 目录 | 内容 |
 |---|---|
-| `data/` | 证据库和来源快照 |
+| `data/` | 证据库、来源快照、导入的原报告、浏览器分析与简报；包含维护令牌，不进Git |
 | `.nanobot-gep/` | nanobot 实例：会话、日志、WebUI 密钥 |
 | `third_party/` | nanobot 源码 |
 | `gep_core/kb/pages/` | 标准逐页截图 |
 
 ## 安装
 
-需要 Python 3.11，以及 Kimi 国内站（api.moonshot.cn）的 API key。
+需要 Python 3.11，以及 Kimi 国内站（api.moonshot.cn）的 API key。以下脚本面向Linux，需安装Git、curl、`ss`（iproute2）和`setsid`（util-linux）。本项目工作台无需Node；仅开发浏览器测试或使用上游自带WebUI时需要。
 
 ```bash
 python3.11 -m venv /data/heyuhang/gep_env
@@ -70,7 +75,8 @@ git -c http.proxy=http://127.0.0.1:7890 clone https://github.com/HKUDS/nanobot.g
 git -C third_party/nanobot checkout 5c72ced          # 当前验证过的版本（v0.4.1）
 $PIP install -e third_party/nanobot
 $PIP install -r requirements.txt
-(cd third_party/nanobot/webui && npm install && npm run build)   # 源码安装不带前端，需要自己编译
+# 可选：仅使用 nanobot 自带 WebUI 时需要，不是 GEP 工作台依赖。
+# (cd third_party/nanobot/webui && npm install && npm run build)
 
 echo 'MOONSHOT_API_KEY=sk-...' > .env && chmod 600 .env
 scripts/setup_instance.sh
@@ -80,6 +86,8 @@ scripts/setup_instance.sh
 
 - 全局 pip 配置里的 NVIDIA 额外源会导致 SSL 报错，所以上面统一加了 `--isolated`。
 - 访问 GitHub 要走 Mihomo 代理（`127.0.0.1:7890`）。
+
+迁往其他服务器时，将示例虚拟环境路径换成实际路径：`GEP_PY` 用于 `setup_instance.sh`，`GEP_BIN` 用于 `workbench.sh`；同时检查实例配置 `.nanobot-gep/config.json` 中 `tools.mcpServers.gep.command` 的Python路径。配置模板的 `network.proxy` 与MCP的 `env.HTTPS_PROXY` 默认指向本机7890，目标服务器没有该代理时应调整或清空；只更改工作台端口不会更改这些配置。已有实例配置不会被 `setup_instance.sh` 自动覆盖。
 
 ## 运行
 
@@ -103,7 +111,7 @@ ssh -N -L 8765:127.0.0.1:8765 <服务器>
 
 ## 核算工作台（浏览器界面）
 
-面向普通用户的对话工作台：浅色侧栏、对话主区和按需展开的计算详情。首页从提问开始，“核算结果”独立展示各项价值；公式、来源和修改记录逐层展开。
+面向普通用户的对话工作台：浅色侧栏、对话主区和按需展开的成果详情。首页从提问开始，“成果”显示指定地区和年度的资料版本；原值、实物量、来源、限制和复算过程逐层展开。旧的参数计算视图保留在维护入口，普通用户不必先填写整张参数表。
 
 ```bash
 scripts/workbench.sh start     # 启动工作台（:8780），后台预热智能体与核算工具
@@ -114,31 +122,112 @@ scripts/workbench.sh restart   # 更新后重启
 
 工作台默认监听 **`0.0.0.0:8780`**，使用 HTTP，无需登录。公网端口映射的目标为本服务器的 **TCP 8780**；映射完成后打开 `http://<公网地址>:<公网端口>/`。页面、接口、地图和对话流共用这个端口，不需要另外映射 nanobot 的端口。服务在后台运行，关闭终端后仍可访问。
 
-监听地址和端口可通过 `GEP_WEB_HOST`、`GEP_WEB_PORT` 配置（支持 `.env`，命令行环境变量优先）；例如 `GEP_WEB_HOST=127.0.0.1 scripts/workbench.sh restart` 可恢复仅本机访问。`status` 会报告实际监听地址。匿名访问使用同一份核算资料库；前端各对话以及未指定会话编号的 API 请求分别生成会话编号。
+监听地址和端口可通过 `GEP_WEB_HOST`、`GEP_WEB_PORT` 配置（支持 `.env`，命令行环境变量优先）；例如 `GEP_WEB_HOST=127.0.0.1 scripts/workbench.sh restart` 可恢复仅本机访问。`status` 会报告实际监听地址。公开成果共享，分析记录、导出文件与空间分析资产按当前浏览器身份隔离；调用方自填的会话编号不能获得其他浏览器的会话。此脚本提供后台进程启停，不安装开机自启服务。
 
 通过 VS Code Remote SSH 使用时，项目的 `.vscode/settings.json` 会自动转发 8780 并打开内部预览。若旧标签页显示“未能加载页面”，打开底部“端口（Ports）”，确认 8780 已转发；没有则点“转发端口”输入 `8780`，再右键该行选择“在编辑器中预览”。使用该行的实际本地地址，本机端口被占用时转发地址可能不是 8780。
 
 尚未配置公网映射时，也可以从自己的电脑通过 SSH 转发访问：`ssh -N -L 8780:127.0.0.1:8780 <服务器>`，然后打开 `http://127.0.0.1:8780`。聊天里的本机链接本身不会建立 SSH 转发。
 
 - **计算过程**：按标准公式逐步列出，每一步包括公式编号、代入的数值及其等级和来源、结果。求和公式会按生态类型等拆成分项。缺参数时显示“已知部分小计”，并注明它不计入正式结果。
-- **修改或填写参数**：需要填写来源名称、数据年份、适用范围，并上传来源文件或粘贴原文，再从原文里摘出原文片段。系统先预检，通过六项校验才写入。已锁定的参数还要填写修改原因；解锁和修改都记入审计日志，记录操作人。预检不通过时，原值不变。
+- **修改或填写参数**：维护者登录后，需要填写来源名称、数据年份、适用范围，并上传来源文件或粘贴原文，再从原文里摘出原文片段。系统先预检，通过六项校验才写入。已锁定的参数还要填写修改原因；解锁和修改都记入审计日志。预检不通过时，原值不变。程序准入不等于成果审定。
 - **试算**：在“用到的数据”中展开试算、填写假设值，只看结果变化，不写入任何数据。
 - **智能体过程**：直接订阅 nanobot 的公开进度与工具事件。显示真实搜索词、查到的网页链接、阅读网页、核对数据和计算状态；新搜索记录附实际耗时，未取得结果时说明超时、无匹配网页或服务不可用。可以展开回看、打开来源网页或停止生成。不展示模型内部推理文本。
 - **辅助计算**：在对话过程里显示输入、依据、表达式与计算结果，始终标明“辅助计算（未审核）”。原文定位可直接读取已经保存的快照，无需重复下载。
-- **连续对话**：最近对话与过程记录保存在当前浏览器；服务端沿用 nanobot 会话。切换地区或年份会开启新对话，避免上下文混用。
-- **追溯**：本次估算和试算直接在原对话的“查看计算过程”中展开，保留输入、来源和逐步代入结果；查阅方法本身不代表已经保存核算资料。“核算结果”页汇总已核对数据形成的结果，可继续查看来源与修改记录。部分结果始终明确标记，各科目不直接累加成一个总值。
+- **连续对话**：最近对话保存在当前浏览器；服务端用浏览器身份与会话编号共同隔离上下文。切换地区或年份会开启新对话。每轮完成、出错或中止的分析在服务端留存，可从“成果→分析记录”重新打开。
+- **追溯与导出**：原对话和分析记录均保留输入、来源、逐步代入和真实工具调用；资料查询本身不代表完成计算。可下载Word或HTML简报，以及分析调用记录JSON。对话中要求“生成简报”后，工具准备内容，服务端实际生成文件，回答下方显示下载链接，需点击保存；成果详情的“下载简报”按钮会生成文件并尝试自动下载，仍保留链接供浏览器拦截时重试。生成失败会保留分析并提供重试入口。导出时固定所选结果和分析快照，后续数据变化不会改写已导出的文档。
 
 前端是原生 HTML/CSS/JS（`gep_web/static/`），不需要构建工具、前端框架或外部 CDN。后端 `gep_web/app.py` 直接调用核算层；`gep_web/agent.py` 是对 nanobot 原有运行时的薄适配，通过 MCP 调用同一核算层。只需一个 Web 服务及其 MCP 子进程，不再启动 `nanobot serve :8900`。旧版已启动的独立 serve 进程可停止，CLI 和 nanobot 自带 WebUI 仍可独立使用。
 
-工作台只给智能体启用查询所需工具，在运行时禁用通用 shell、文件写入及 CLI 安装工具，不修改 nanobot 第三方源码或原实例配置。停止生成会取消当前任务，已经完成的证据提交仍保留。`GEP_CONFIG` 可指定 nanobot 配置，`GEP_DATA` 同时指定工作台与 MCP 的数据目录；`GEP_XUANNV_ROOT` 可指定独立的玄女成果目录。
+工作台在运行时禁用通用shell、文件写入及CLI安装工具，不修改nanobot第三方源码。公开问答的MCP进程设置 `GEP_AGENT_READ_ONLY=1`，禁止提交共享参数、登记明细或改写缺失状态；查询、抓取来源、计算和空间分析仍可执行并保存独立分析。停止生成会取消当前任务，已完成的分析步骤保留。`GEP_CONFIG` 可指定nanobot配置，`GEP_DATA` 同时指定工作台与MCP的数据目录；`GEP_XUANNV_ROOT` 可指定独立的玄女成果目录。
+
+公开智能体使用 `$GEP_DATA/workbench/agent_workspace` 和 `workbench/sessions`，不读取CLI的个人会话、`USER.md`、`AGENTS.md`、个人常驻技能或共享记忆；产品身份与核算技能由项目文件载入。旧CLI对话仍留在原实例，未自动迁入网页。升级前生成但没有浏览器归属登记的空间地图、分析和导出，也不会因为持有旧编号就自动获准访问；旧链接可能返回404，原文件不被删除，可在当前浏览器重新执行分析。当前没有历史归属批量迁移或跨浏览器认领接口。
 
 完整的 `skills/gep-accounting/SKILL.md` 通过原生 `always: true` 技能机制进入 system 上下文，保证关闭文件工具后规则仍有效；每轮用户消息只保存范围和原问题，不再重复塞入整份规则。DDGS中文查询使用中文地区设置；失败时最多尝试一次备用搜索（可使用已有网络代理），总等待上限10秒。不增加新的智能体层或独立服务。
 
-对外身份统一为“GEP 生态价值助手”。`deploy/SOUL.md` 定义自我介绍与产品身份，`scripts/setup_instance.sh` 将其安装到实例工作区；模型每轮对话都会读取，因此既有对话的后续回答也适用。该规则不删改资料来源、标准或数据集的真实名称。
+对外身份统一为“GEP 生态价值助手”。`deploy/SOUL.md` 定义自我介绍与产品身份，`scripts/setup_instance.sh` 将其安装到CLI实例工作区；公开工作台在运行时启动时单独载入产品身份。修改身份或运行规则后重启工作台，使既有网页会话的后续回答使用新配置。该规则不删改资料来源、标准或数据集的真实名称。
 
 默认仍使用 `kimi-k3.1-pro`，活动模型预设的 `reasoningEffort` 显式设为 `low`，避免未配置时使用模型默认的最大思考档。数值仍由核算工具执行并保留完整步骤。服务启动时后台预热工具，不发送模型生成请求；失败时保留页面并在下次聊天重试。界面根据实际事件显示“正在分析问题”“正在分析已取得的资料”和“正在生成回答”，不展示内部推理原文。旧会话中的历史规则原文保留，新轮不再继续累积；已有很长历史时，新对话能获得更干净的上下文。
 
 为优先交付结果，每轮对话最多进行8次网页查询，之后先计算已有资料支持的估算或部分结果；来源读取和数值计算仍可继续。下一轮追问获得新的检索预算。原文足以支持估值时可先交付未审核估算，再完善正式证据，不能用未知参数补0凑总值。
+
+网页来源快照只读取HTTP/HTTPS公网地址，逐次校验DNS与跳转并固定连接到已验证IP，保留原域名的Host、SNI及TLS证书验证；拒绝账号密码URL、本机、内网和元数据地址。最多4次跳转、10 MB正文，采用30秒读取预算及单次I/O超时；仍支持服务器配置的 `HTTPS_PROXY`。配置代理、主机路由和TLS信任属于部署者管理的基础设施，此校验不能代替网络出口隔离；网站不支持限量原始正文读取时返回明确错误。来源刷新生成独立内容指纹，已引用快照保持不变。
+
+## 成果资料、时间对比与报告
+
+程序内置的是可追溯的资料版本，不是已审定成果库：
+
+- `haidian-2025-report-v1`：同事提供的《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》，2026年11月编制。17个指标、三大类合计与总值分别登记。供给产品4项只知合计，分项值为 `null`，并用 `included_in` 指向合计；不填零、不重复填14.20亿元。
+- 报告的10项调节服务可按固定参数做算术复核，明确保留水源涵养单位、释氧碳/二氧化碳基数、固碳类型顺序、噪声面积换算和授粉单产单位等解释。完整GEP的复核仍引用供给和文化服务的报告值，标为**部分复算与引用汇总**。固碳允许显式改变 `carbon_price`（元/吨二氧化碳）做情景，比较基准采用未舍入的同方法复算值，不覆盖报告原值。
+- `beijing-carbon-price-2024`、`beijing-carbon-price-2025`：北京地方碳配额线上成交均价111、106元/吨二氧化碳，分别关联政府原文和核对过的摘录。时间对比得到差值−5元/吨、约−4.5045%，**只是价格变化，不是海淀GEP或固碳实物量同比**。未提供2024年海淀完整GEP，不生成虚构趋势。
+- 报告引用的森林面积、地表面积口径和影像时段与当前玄女生产资产存在差异。两套资料保留各自版本；报告中可空间化的127.14亿元只含供给与调节服务，不能将全部GEP按面积摊至任意地块。
+
+部署包包含原文摘录、Word正文块/表格行位置与原文件SHA256；原DOCX不进Git。没有原件时来源明确显示 `excerpt_only`，不能声称系统持有完整原报告。维护者可在服务器导入已核对版本：
+
+```bash
+/data/heyuhang/gep_env/bin/python scripts/import_report.py \
+  '北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3.docx' \
+  --data data
+```
+
+导入核对文件SHA256和每处已登记摘录，原子保存原件、结构化快照及回执到 `data/catalog/sources/`，不修改 `gep.sqlite` 的证据与参数。源文件修改后哈希不符会拒绝，需建立新的成果版本，不能静默覆盖旧版本。部署时使用自定义 `GEP_DATA` 应同时传相同的 `--data`。
+
+Word和HTML简报来自同一份结构化快照，包含所选结果、原值、方法、输入与计算、来源、限制及核查状态；生成不需要额外模型调用。导出数据清单与文档字节分别有SHA256，用于复核和归档。报告引用值、情景值及不同范围结果分别列示，不自动相加。
+
+## 公开访问与维护权限
+
+公开查询、对话、复算、情景分析、空间统计和生成简报不要求账号。共享参数变更、来源上传或写入需要维护者权限；公开问答工具不能自行提升权限。来源名称和用户填写的 `actor` 不是认证凭据，成果是否业务审定也不是程序权限的同义词。
+
+维护令牌优先取环境变量 `GEP_ADMIN_TOKEN`；本地备用文件为 `$GEP_DATA/workbench/maintainer.token`（默认 `data/workbench/maintainer.token`），首次初始化会生成。初始化会将工作台目录收紧为700，密钥、令牌与工作区数据库收紧为600，恢复备份后也会检查。通过界面维护入口输入令牌，或API请求使用 `Authorization: Bearer <维护令牌>`。令牌不写进源码、接口示例、对话或验收日志。更换环境变量后重启服务；更换当前有效维护令牌使旧维护登录失效。
+
+浏览器身份由签名的HttpOnly、SameSite Cookie维护，访客凭据有效期30天，维护登录12小时。HTTPS访问时Cookie设置Secure；公网使用维护登录和私人分析时应通过受信任的反向代理提供HTTPS，并让应用正确识别转发后的协议，单纯端口映射仍是HTTP。当前没有跨设备账号同步；清除Cookie、换浏览器或访客凭据到期后，无法自动找回原浏览器的私人分析。维护登录也不会授予其他浏览器分析的读取权。需要长期保存时下载简报与调用记录。部署备份应保留整个 `GEP_DATA`（含 `workbench/cookie.key`、`workbench/workspace.sqlite`、`workbench/sessions` 与导出文件），不要只复制主核算SQLite。
+
+部署仍是一个FastAPI工作台及MCP子进程，遥感兼容计算用独立Python进程；不需要新增数据库服务、检索服务或容器编排。可部署程序是当前交付形态，原生前端不需构建。首次安装/升级运行 `pip install -r requirements.txt`，其中 `python-docx` 用于Word简报。模型配置、区域/核算年、方法指标库、参数和维护权限分别保留在实例配置、请求上下文、YAML知识库、核算库及上述权限配置中。
+
+## 标准化接口
+
+完整HTTP请求结构见运行服务的 `/openapi.json`，交互说明在 `/docs`。现有 `/api/` 为当前接口合同；新增可选字段保持兼容，破坏性变更需另立版本。成果目录 `schema_version=1`、报告数据清单 `schema_version="1.0"` 分别表示数据格式，不能用它们代替报告或方法版本。
+
+| 方法与路径 | 输入与用途 | 输出与权限 |
+|---|---|---|
+| `GET /api/health` | 健康检查 | 核算/智能体可用状态 |
+| `GET /api/access` | 当前访问身份 | `role`、`can_edit`、分析隔离说明 |
+| `POST /api/access/login` | `{"token":"<维护令牌>"}` | 设置维护Cookie；令牌错误返回401 |
+| `POST /api/access/logout` | 退出维护身份 | 清除维护Cookie，公开访问继续可用 |
+| `GET /api/results` | `region`、`year`、可选 `query` | `datasets`、`results`、当前浏览器的 `analyses`；严格匹配地区与年份 |
+| `GET /api/datasets/{dataset_id}` | 固定资料版本编号 | 指标清单、合计、来源与版本限制 |
+| `GET /api/results/{result_id}` | 查询所得结果编号 | 数值/单位/原值、实物量、来源摘录及定位、方法与核查情况 |
+| `POST /api/results/{result_id}/recalculate` | `{"overrides":{}}` 或固碳价格情景 | 计算步骤、输入、原值、解释、独立 `analysis_id`；不会改基准 |
+| `POST /api/compare` | `left_id`、`right_id` | `comparable`、`reasons`、`delta` 与独立分析；不可比时差值为空 |
+| `POST /api/chat` | `message`、`region`、`year`、可选 `session_id` | SSE进度、工具活动、文本及终止事件；完成时给 `analysis_id`；简报成功时附 `report.download_url`，失败时附 `report_error` |
+| `GET /api/analyses/{analysis_id}` | 分析编号 | 仅所属浏览器可读，其他访问返回404 |
+| `GET /api/analyses/{analysis_id}/trace` | 分析编号 | 下载含工具参数、返回及时间的JSON记录；同上 |
+| `POST /api/reports` | `result_ids`、`analysis_ids`、`title`、`format` (`docx`/`html`) | 固定快照并生成文件，返回 `id`、`sha256`、`download_url` |
+| `GET /api/reports/{report_id}/download` | 导出编号 | 当前浏览器所属Word/HTML附件 |
+| `GET /api/reports/{report_id}/manifest` | 导出编号 | 与文档对应的固定数据清单及快照指纹 |
+| `GET /api/xuannv`、`POST /api/xuannv/analyze` | 资产状态或已文档化的范围/分析操作 | 空间结果、地图及分析记录；资料覆盖和时段不伪装成请求年实测 |
+| `GET /api/xuannv/records/{record_id}/{filename}` | `filename` 仅 `record.json` 或 `map.png` | 当前浏览器已登记归属的空间记录或地图；无归属返回404 |
+| `POST /api/change`、`POST /api/source/text`、`POST /api/source/file` | 现有共享参数与来源维护 | 需要维护者权限，匿名访问403；参数仍需原有校验 |
+
+成果金额的 `value` 以 `unit` 为准（年度估值通常为 `元/年`）；`display_value/display_unit` 保存原报告数值，不能把亿元与元混用。`physical` 可包含实物量或 `kind="valuation_basis"` 的计价基数。`verification` 将来源核对、算术复核、业务确认分别记录。来源 `sha256` 若带 `hash_scope="excerpt"` 是摘录指纹，不能称为整页/原文件指纹。
+
+HTTP错误使用对应状态码：401认证失败，403权限或来源限制，404编号不存在或不属于当前浏览器，422请求格式/参数不支持。FastAPI请求错误使用 `detail` 字段；权限中间件及部分领域工具使用 `{"error":"E_…","message":"…"}`，调用方须同时检查HTTP状态和领域错误；`comparable=false` 是有效业务答复，不是网络失败。聊天一旦开始流式返回，后续失败用SSE `error` 事件说明，不能把HTTP200等同回答完成。API响应（含权限拒绝）提供 `X-Request-ID` 以关联分析记录，并设置 `Cache-Control: no-store`；分析与导出接口不允许跨浏览器使用相同编号获取数据。
+
+API客户端需要保留Cookie，才能在下一请求读取自己的分析或下载简报。最小调用示例（运行于本地测试终端，未包含维护令牌）：
+
+```bash
+curl -c /tmp/gep-client.cookies -b /tmp/gep-client.cookies \
+  'http://127.0.0.1:8780/api/results?region=%E6%B5%B7%E6%B7%80&year=2025&query=%E5%9B%BA%E7%A2%B3'
+curl -c /tmp/gep-client.cookies -b /tmp/gep-client.cookies \
+  -H 'Content-Type: application/json' \
+  -d '{"overrides":{"carbon_price":120}}' \
+  'http://127.0.0.1:8780/api/results/haidian-2025-report-v1:RS-3/recalculate'
+curl -c /tmp/gep-client.cookies -b /tmp/gep-client.cookies \
+  -H 'Content-Type: application/json' \
+  -d '{"left_id":"beijing-carbon-price-2024:carbon_price","right_id":"beijing-carbon-price-2025:carbon_price"}' \
+  'http://127.0.0.1:8780/api/compare'
+```
+
+同一核算层通过MCP提供 `query_results`、`get_result`、`recalculate_result`、`compare_results`，与HTTP使用同一成果目录和公式。`prepare_report` 返回报告准备请求，不自行创建文件；工作台完成当前轮分析归档后，按有权访问的成果和同一会话的近期分析生成附件。每次最多选择40项成果、10项分析，关联展开最多40条记录；报告API支持 `docx`/`html`，暂不直接导出PDF。模型不负责凭空拼装最终数值。
 
 ## 玄女遥感成果接入
 

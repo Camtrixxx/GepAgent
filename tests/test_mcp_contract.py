@@ -11,7 +11,8 @@ def test_agent_tools_have_compact_methods_explicit_estimates_and_missing_result_
 import asyncio,json
 from gep_core.mcp_server import mcp,get_subject_method,get_graph,what_if,calculate,compute_subject
 names={t.name for t in asyncio.run(mcp.list_tools())}
-assert len(names)==17 and {"calculate","read_snapshot","get_xuannv_parameters","analyze_xuannv"} <= names
+assert len(names)==22 and {"calculate","read_snapshot","get_xuannv_parameters","analyze_xuannv",
+                          "query_results","get_result","recalculate_result","compare_results","prepare_report"} <= names
 brief=get_subject_method("RS-3","海淀")
 assert all("params" not in m for m in brief["methods"])
 rate=next(m for m in brief["methods"] if m["id"]=="db11_m2")
@@ -48,4 +49,72 @@ print(json.dumps({"tools":len(names),"result":out["result"]}))
                             env={**os.environ, "GEP_DATA": str(tmp_path)},
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["tools"] == 17
+    assert json.loads(result.stdout)["tools"] == 22
+
+
+def test_public_mcp_rejects_shared_writes_before_touching_database(tmp_path):
+    script = '''
+import json
+from gep_core.mcp_server import svc, submit_evidence, set_index_members, mark_missing
+def counts():
+    import sqlite3
+    with sqlite3.connect(svc.root / "gep.sqlite") as db:
+        return {table: db.execute("select count(*) from " + table).fetchone()[0]
+                for table in ("evidence", "param_state", "index_members", "audit")}
+before=counts()
+responses=[submit_evidence("RS-3","海淀",2025,"RS-3.CCO2",106,"元/tCO2","lookup","来源",2025,"北京"),
+           set_index_members("RS-9","海淀",2025,"i",["路段"]),
+           mark_missing("RS-3","海淀",2025,"RS-3.CCO2","测试")]
+assert all(result["error"]=="E_READ_ONLY" for result in responses)
+assert counts()==before
+print(json.dumps(before))
+'''
+    result = subprocess.run([sys.executable, "-c", script], cwd=Path(__file__).resolve().parents[1],
+                            env={**os.environ, "GEP_DATA": str(tmp_path), "GEP_AGENT_READ_ONLY": "1"},
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+
+
+def test_catalog_tools_retrieve_recalculate_compare_and_report_errors(tmp_path):
+    script = '''
+import json,math
+from gep_core.mcp_server import query_results,get_result,recalculate_result,compare_results,prepare_report
+rows=query_results("北京市海淀区",2025,"固碳")
+assert len(rows["results"])==1
+rid=rows["results"][0]["id"]
+assert rows["results"][0]["verification"]["business"]=="pending"
+original=get_result(rid)
+assert original["value"]==6000000 and original["source_refs"][0]["quote"]
+assert original["source_refs"][0]["sha256"]
+assert query_results("朝阳",2025)["results"]==[]
+assert query_results("海淀",2024)["results"]==[]
+assert get_result("missing")["error"]=="E_RESULT_NOT_FOUND"
+calculated=recalculate_result(rid,{"carbon_price":120})
+assert calculated["kind"]=="scenario" and calculated["formal"] is False
+assert math.isclose(calculated["result"]["value"],6946567.32,abs_tol=.01)
+assert math.isclose(calculated["comparison"]["absolute"],810432.854,abs_tol=.01)
+assert get_result(rid)["value"]==6000000
+assert recalculate_result(rid,{"carbon_price":-1})["error"]=="E_RESULT_INPUT"
+assert recalculate_result(rid,{"new_value":1})["error"]=="E_RESULT_INPUT"
+compared=compare_results("beijing-carbon-price-2024:carbon_price","beijing-carbon-price-2025:carbon_price")
+assert compared["comparable"] and compared["delta"]["absolute"]==-5
+assert math.isclose(compared["delta"]["relative_percent"],-5/111*100)
+assert compare_results(rid,rid)["comparable"] is False
+assert compare_results(rid,"missing")["error"]=="E_RESULT_NOT_FOUND"
+prepared=prepare_report([rid,rid],"  海淀固碳简报  ","html")
+assert prepared["kind"]=="report_request" and prepared["result_ids"]==[rid]
+assert prepared["title"]=="海淀固碳简报" and prepared["format"]=="html"
+assert prepared["include_conversation"] is True and "download_url" not in prepared
+assert prepare_report()["result_ids"]==[]
+assert prepare_report(["missing"])["error"]=="E_RESULT_NOT_FOUND"
+assert prepare_report([rid]*51)["error"]=="E_RESULT_INPUT"
+assert prepare_report([rid],format="pdf")["error"]=="E_RESULT_INPUT"
+assert prepare_report([rid],title="  ")["error"]=="E_RESULT_INPUT"
+assert prepare_report([rid],title="a"*121)["error"]=="E_RESULT_INPUT"
+assert get_result(rid)["value"]==6000000
+print(json.dumps({"value":calculated["result"]["value"],"difference":compared["delta"]["absolute"]}))
+'''
+    result = subprocess.run([sys.executable, "-c", script], cwd=Path(__file__).resolve().parents[1],
+                            env={**os.environ, "GEP_DATA": str(tmp_path)},
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr

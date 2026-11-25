@@ -15,6 +15,7 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base);
+  await page.click("#nav-results");
   await page.click("#nav-data");
   await page.waitForFunction(() => document.querySelector("#data-status").textContent.includes("GB"));
   const analysisResponse = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/xuannv/analyze");
@@ -26,6 +27,12 @@ try {
   assert.match(await page.locator("#data-preview").textContent(), /9,471/);
   const record = await page.request.get(base + area.record_url);
   assert.equal((await record.json()).record_id, area.record_id);
+  const otherBrowser = await browser.newContext();
+  assert.equal((await otherBrowser.request.get(base + area.record_url)).status(), 404,
+    "Another anonymous browser cannot read this analysis record");
+  assert.equal((await otherBrowser.request.get(base + area.image.url)).status(), 404,
+    "Another anonymous browser cannot read this analysis map");
+  await otherBrowser.close();
   await page.screenshot({ path: "logs/xuannv-full-integration/data-desktop.png", fullPage: true });
 
   const soilInputs = {

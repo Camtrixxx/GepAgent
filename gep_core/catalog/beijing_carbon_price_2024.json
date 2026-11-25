@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "id": "beijing-carbon-price-2024",
+  "title": "北京市2024年碳配额价格",
+  "region": "北京",
+  "year": 2024,
+  "version": "official-series-v1",
+  "kind": "source_observation",
+  "verification": {
+    "source": "official_excerpt_verified",
+    "arithmetic": "not_applicable",
+    "business": "not_applicable",
+    "label": "官方公开价格 · 来源已核对"
+  },
+  "coverage": {
+    "scope": "北京市地方碳市场",
+    "complete": true
+  },
+  "limitations": [
+    "北京地方碳市场配额线上成交均价，不是全国碳市场价格，也不是每吨碳价格。",
+    "这里只比较年度价格，不能据此推断海淀GEP或固碳实物量的年度变化。"
+  ],
+  "sources": [
+    {
+      "id": "beijing-carbon-price-source-2024",
+      "title": "北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展",
+      "url": "https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html",
+      "kind": "official_web",
+      "sha256": "3a1788238cff324692ff4d205891cdf54c63c803f724048d5283ac7fc5eb8355",
+      "hash_scope": "excerpt",
+      "excerpt": "2024年北京市碳市场运行平稳有序，交易总量为367万吨，成交额3.71亿元。碳价稳中有升，配额线上成交均价达111元/吨，在7个地方碳市场中价格最高。",
+      "published_at": "2025-05-13",
+      "retrieved_at": "2026-11-25"
+    }
+  ],
+  "results": [
+    {
+      "id": "beijing-carbon-price-2024:carbon_price",
+      "dataset_id": "beijing-carbon-price-2024",
+      "indicator_id": "carbon_price",
+      "name": "北京碳配额线上成交均价",
+      "group": "价格资料",
+      "region": "北京",
+      "year": 2024,
+      "kind": "source_observation",
+      "role": "parameter",
+      "value": 111,
+      "unit": "元/吨二氧化碳",
+      "display_value": 111,
+      "display_unit": "元/吨二氧化碳",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "beijing-carbon-price-source-2024",
+          "title": "北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展",
+          "location": "正文：配额线上成交均价",
+          "quote": "2024年北京市碳市场运行平稳有序，交易总量为367万吨，成交额3.71亿元。碳价稳中有升，配额线上成交均价达111元/吨，在7个地方碳市场中价格最高。",
+          "url": "https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html",
+          "sha256": "3a1788238cff324692ff4d205891cdf54c63c803f724048d5283ac7fc5eb8355",
+          "hash_scope": "excerpt",
+          "published_at": "2025-05-13",
+          "retrieved_at": "2026-11-25"
+        }
+      ],
+      "method": {
+        "id": "beijing-carbon-allowance-online-annual-average",
+        "name": "北京地方碳配额线上年度成交均价",
+        "version": "official-series-v1"
+      },
+      "limitations": [
+        "北京地方碳市场配额线上成交均价，不是全国碳市场价格，也不是每吨碳价格。",
+        "这里只比较年度价格，不能据此推断海淀GEP或固碳实物量的年度变化。"
+      ],
+      "verification": {
+        "source": "official_excerpt_verified",
+        "arithmetic": "not_applicable",
+        "business": "not_applicable",
+        "label": "官方公开价格 · 来源已核对"
+      },
+      "coverage": {
+        "scope": "北京市地方碳市场",
+        "complete": true
+      },
+      "price_basis": "年度实际成交价格",
+      "price_base_year": null,
+      "boundary_version": "beijing-local-carbon-market",
+      "dataset_version": "official-series-v1",
+      "aliases": [
+        "碳价",
+        "碳价格",
+        "碳交易价格",
+        "配额价格"
+      ]
+    }
+  ],
+  "summary": {
+    "total_id": null,
+    "indicator_count": 1,
+    "aggregation": "价格资料，不计入GEP总额。"
+  }
+}

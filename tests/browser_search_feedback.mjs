@@ -60,7 +60,7 @@ try {
   assert.equal(await page.locator(".message-footer .trace-link").count(), 0,
     "Reading a method or plan must not imply that data was saved to the formal database");
   assert.doesNotMatch(await page.locator("#messages").innerText(), /已保存资料/);
-  assert.match(await page.locator(".conversation-calculation").innerText(), /本次对话.*未计入.*核算结果/);
+  assert.match(await page.locator(".conversation-calculation").innerText(), /本次分析.*不会自动替换区域成果/);
   assert.match((await page.locator(".calculation-equation").innerText()).replaceAll(",", ""), /4648764\.582/);
   assert.deepEqual(subjectRequests, [], "The conversation must keep this call's calculation instead of fetching another method");
   evidence.results.push({ name: "read_only_lookup_does_not_claim_saved_data", status: "passed" });
@@ -83,12 +83,13 @@ try {
   await page.locator("#history [data-chat]").first().click();
   assert.equal(await page.locator(".message-footer .trace-link").count(), 0);
   assert.doesNotMatch(await page.locator("#messages").innerText(), /已保存资料/);
-  assert.match(await page.locator(".conversation-calculation").innerText(), /未计入.*核算结果/);
+  assert.match(await page.locator(".conversation-calculation").innerText(), /不会自动替换区域成果/);
   assert.match(await page.locator(".activity-list").innerText(), /这次搜索超时/);
   evidence.results.push({ name: "historical_events_reopen_without_false_saved_link", status: "passed" });
   await page.click("#nav-results");
+  await page.click("#open-maintenance");
   await page.waitForFunction(() => document.querySelector("#results-summary").textContent.includes("个项目"));
-  assert.match(await page.locator("#results-summary").innerText(), /已核对.*对话.*估算/);
+  assert.match(await page.locator("#results-summary").innerText(), /程序检查.*业务审定.*报告引用.*对话分析/);
   assert.equal(await page.locator(".result-card").count(), 23);
   await page.click('[data-subject="RS-3"]');
   await page.waitForSelector(".detail-title");

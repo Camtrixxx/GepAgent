@@ -60,6 +60,7 @@ async function test(name, run) {
 try {
   await test("data_to_conversation", async (page) => {
     await ready(page);
+    await page.click("#nav-results");
     await page.click("#nav-data");
     await page.locator("#data-view [data-prompt]").click();
     assert.equal(await page.locator("#chat-view").isVisible(), true, "Data CTA must open the chat composer");
@@ -113,6 +114,7 @@ try {
     });
     await ready(page);
     await page.click("#nav-results");
+    await page.click("#open-maintenance");
     await page.click('[data-subject="RS-3"]');
     await page.click('[data-tab="data"]');
     const evidence = page.locator(".data-actions [data-evidence]");
@@ -132,6 +134,7 @@ try {
     await page.route("**/api/evidence/*", (route) => route.fulfill({ status: 503, json: { detail: "来源服务暂时不可用" } }));
     await ready(page);
     await page.click("#nav-results");
+    await page.click("#open-maintenance");
     await page.click('[data-subject="RS-3"]');
     await page.click('[data-tab="data"]');
     await page.locator(".data-actions [data-evidence]").first().click();
@@ -199,6 +202,7 @@ try {
   });
 
   await test("closed_edit_cannot_reuse_another_source", async (page) => {
+    await page.route("**/api/access", route => route.fulfill({json:{role:"maintainer",can_edit:true}}));
     const sourcePaused = deferred(), releaseSource = deferred();
     const snapshots = [], checks = [];
     await page.route("**/api/source/text", async (route) => {
@@ -217,6 +221,7 @@ try {
     });
     await ready(page);
     await page.click("#nav-results");
+    await page.click("#open-maintenance");
     await page.click('[data-subject="RS-3"]');
     await page.click('[data-tab="data"]');
     const editButtons = page.locator(".data-actions [data-edit]");
@@ -276,6 +281,7 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.click("#menu");
+    await page.click("#nav-results");
     await page.click("#nav-data");
     assert.equal(await page.locator("#sidebar-shade").isVisible(), false);
     assert.equal(await page.locator("#data-view").isVisible(), true);

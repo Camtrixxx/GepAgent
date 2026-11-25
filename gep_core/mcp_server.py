@@ -7,6 +7,7 @@ gep_core.service. There is deliberately no tool to set state, grade or unlock.
 from __future__ import annotations
 
 import sys
+import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -19,6 +20,111 @@ from gep_core.store import Evidence  # noqa: E402
 
 mcp = FastMCP("gep")
 svc = GepService()
+
+
+def _catalog():
+    # Kept in the deterministic layer; no separate retrieval service or agent.
+    from gep_core.results import ResultCatalog
+    return ResultCatalog(svc.root)
+
+
+def _catalog_error(exc: Exception) -> dict:
+    if isinstance(exc, KeyError):
+        return {"error": "E_RESULT_NOT_FOUND", "message": "未找到这条成果，请先查询当前地区和年份的成果编号。"}
+    return {"error": "E_RESULT_INPUT", "message": str(exc)}
+
+
+def _read_only_error() -> dict | None:
+    if os.environ.get("GEP_AGENT_READ_ONLY") == "1":
+        return {"error": "E_READ_ONLY", "message": "公开问答不能修改共享核算资料；可继续查询、复算或进行有依据的情景估算。"}
+    return None
+
+
+@mcp.tool()
+def query_results(region: str, year: int, query: str = "") -> dict:
+    """优先查询已整理的地区/年度成果、指标值、报告版本和引用依据。query可填固碳、GEP等指标名，留空看年度全貌。
+    严格匹配地区与年份；没有结果不代表网上没有资料，可继续自主检索。
+    value=null表示没有分项值，不能用0或所属合计代替；报告引用不等于本系统复算或业务审定。
+    指标详情及原文用get_result。北京市碳价应显式查询region=北京，不能把价格变化称为海淀GEP变化。"""
+    try:
+        result = _catalog().query(region, year, query)
+    except (KeyError, ValueError) as exc:
+        return _catalog_error(exc)
+    # Keep the first query short enough to answer ordinary questions quickly.
+    fields = {"id", "indicator_id", "name", "group", "kind", "value", "unit", "display_value",
+              "display_unit", "physical", "limitations", "included_in", "coverage", "can_recalculate"}
+    rows = []
+    for row in result.get("results", []):
+        brief = {k: v for k, v in row.items() if k in fields}
+        brief["verification"] = {k: v for k, v in row.get("verification", {}).items() if k in {"business", "label"}}
+        brief["source_refs"] = [{k: v for k, v in ref.items() if k in {"source_id", "location", "quote", "url"}}
+                                for ref in row.get("source_refs", [])]
+        rows.append(brief)
+    return {**result, "results": rows,
+            "detail_notice": "此处为成果目录；完整来源指纹、方法及参数用get_result读取。"}
+
+
+@mcp.tool()
+def get_result(result_id: str) -> dict:
+    """读取query_results返回的成果编号，查看原值、实物量、原文定位、来源指纹、方法、数据版本与限制。
+    这是结果引用；报告原值与系统复算必须分开。供给科目若仅有合计，不得为每个子科目重复赋合计。
+    原文中的算式可能存在单位、类别顺序或符号歧义，复算请调用recalculate_result保留解释记录。"""
+    try:
+        return _catalog().get_result(result_id)
+    except (KeyError, ValueError) as exc:
+        return _catalog_error(exc)
+
+
+@mcp.tool()
+def recalculate_result(result_id: str, overrides: dict[str, float] | None = None) -> dict:
+    """按报告固定参数复核已具备计算明细的调节服务，返回输入、公式、完整数字代入与来源，不覆盖报告原值。
+    先query_results/get_result获得编号。overrides可给carbon_price（元/吨二氧化碳）做固碳价格情景。
+    未更改参数称报告算术复核；改价称情景试算；都不是业务审定、原始来源质量或方法合规的自动证明。
+    合计中保留直接引用部分；全GEP含未独立复算的供给/文化时不得称作完整独立复算。
+    若需只算森林，不能用五类合计冒充，应读出森林参数并调用calculate单独计算。"""
+    try:
+        return _catalog().recalculate(result_id, overrides)
+    except (KeyError, ValueError) as exc:
+        return _catalog_error(exc)
+
+
+@mcp.tool()
+def compare_results(left_id: str, right_id: str) -> dict:
+    """比较两条已存在成果，先检查指标、地区、边界、单位、方法及价格口径，再返回差值和增幅。
+    缺历史成果不得编造；不可比时明确reasons并解释，不能只看两个数字就说生态改善。
+    两个碳价年度观测只支持价格对比；两种方法或不同版本差异不等于年度变化。
+    相同id或零基数按工具返回处理，不额外心算比例。"""
+    try:
+        return _catalog().compare(left_id, right_id)
+    except (KeyError, ValueError) as exc:
+        return _catalog_error(exc)
+
+
+@mcp.tool()
+def prepare_report(result_ids: list[str] | None = None, title: str = "生态价值简报", format: str = "docx") -> dict:
+    """用户明确要求生成或导出报告时，准备真实成果和当前会话分析，交由工作台生成可下载文档。
+    result_ids填写query_results/get_result给出的成果编号；仅整理当前会话分析时可留空。
+    最多40个编号，title最多120字，format只能docx或html。不读取其他用户的分析，不改动共享成果。
+    本工具只确认导出请求；下载文件和真实URL由工作台在回答完成后提供，不能编造链接或提前声称文件已生成。
+    用户仅询问报告内容、来源或可信度时，不调用此工具。"""
+    try:
+        ids = result_ids or []
+        if not isinstance(ids, list) or len(ids) > 40 or any(not isinstance(rid, str) or not rid for rid in ids):
+            raise ValueError("成果编号须为列表，最多选择40项，并使用查询返回的真实编号。")
+        if format not in {"docx", "html"}:
+            raise ValueError("报告格式仅支持docx或html。")
+        title = title.strip()
+        if not title or len(title) > 120:
+            raise ValueError("报告标题须为1至120个字符。")
+        ids = list(dict.fromkeys(ids))
+        catalog = _catalog()
+        for rid in ids:
+            catalog.get_result(rid)
+    except (KeyError, ValueError) as exc:
+        return _catalog_error(exc)
+    return {"kind": "report_request", "result_ids": ids, "title": title, "format": format,
+            "include_conversation": True,
+            "notice": "资料已准备，回答完成后由工作台生成可下载文档；此时尚无下载URL。"}
 
 
 @mcp.tool()
@@ -155,6 +261,8 @@ def submit_evidence(code: str, region: str, year: int, param_key: str, value: fl
     lookup 须给原文 snippet（逐字摘自快照）、snapshot 路径；双源时把第二来源的值填 second_value。
     estimation 须给 value_low/value_high，以及 ≥3 条文献 refs 或 analog_region。
     scope 为来源的适用空间范围，如“海淀”“北京”“华北”“全国”。不要编造来源或片段：校验会在快照中逐字定位。"""
+    if denied := _read_only_error():
+        return denied
     ev = Evidence(region=region, year=year, param_key=param_key, unit=unit, channel=channel, value=value,
                   value_low=value_low, value_high=value_high, source=source, snippet=snippet,
                   snapshot=snapshot or None, data_year=data_year, scope=scope, method=method,
@@ -169,12 +277,16 @@ def set_index_members(code: str, region: str, year: int, index: str, members: li
     """登记开放下标的明细清单，例如 RS-10 的作物种类、CS-1 的景区、RS-9 的道路类型。
     plan_subject 返回 open_index 时使用。登记后返回新的取数计划，每个明细的参数单独取数。
     明细须来自查证到的统计或名录，不得编造。"""
+    if denied := _read_only_error():
+        return denied
     return svc.set_index_members(code, region, year, index, members, method_id or None)
 
 
 @mcp.tool()
 def mark_missing(code: str, region: str, year: int, param_key: str, reason: str) -> dict:
     """三条通道均失败时把参数标记为 S8（缺失），写入缺口清单，reason 写明失败原因与补齐建议。"""
+    if denied := _read_only_error():
+        return denied
     return svc.mark_missing(code, region, year, param_key, reason)
 
 

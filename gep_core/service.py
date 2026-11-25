@@ -321,14 +321,11 @@ class GepService:
         return result
 
     def snapshot_url(self, url: str) -> dict:
-        import httpx
+        from .network import configured_proxy, fetch_public
         from readability import Document  # readability-lxml ships with nanobot
-        proxy = os.environ.get("HTTPS_PROXY")
-        r = httpx.get(url, timeout=30, follow_redirects=True, proxy=proxy,
-                      headers={"User-Agent": "Mozilla/5.0 GEP-agent"})
-        r.raise_for_status()
+        r = fetch_public(url, proxy=configured_proxy())
         ctype = r.headers.get("content-type", "")
-        if "pdf" in ctype or url.lower().endswith(".pdf"):
+        if "pdf" in ctype.lower() or r.url.path.lower().endswith(".pdf"):
             import io
             import pypdf
             text = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(r.content)).pages)

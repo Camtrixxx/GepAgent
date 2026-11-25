@@ -1,0 +1,4804 @@
+{
+  "schema_version": "1.0",
+  "run": "live-model-v1",
+  "review_date": "2026-11-25",
+  "automated_integrity_pass": true,
+  "automated_checks": [
+    {
+      "check": "product_indicators: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_indicators: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_indicators: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_indicators: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_spatial: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_spatial: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_spatial: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_spatial: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_time_comparison: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_time_comparison: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_time_comparison: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_time_comparison: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_sources: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_sources: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_sources: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_sources: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_recalculation: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_recalculation: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_recalculation: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_recalculation: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_units: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_units: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_units: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_units: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_limitations: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_limitations: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_limitations: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_limitations: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_report_generation: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_report_generation: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_report_generation: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_report_generation: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_region: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_region: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_region: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_unknown_region: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_year: every started tool has exactly one terminal record",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_year: no structured result silently contains error",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_year: isolated shared-data tables remain empty",
+      "passed": true,
+      "observed": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      }
+    },
+    {
+      "check": "product_unknown_year: all requested turns reached done",
+      "passed": true
+    },
+    {
+      "check": "26 observed user turns",
+      "passed": true
+    },
+    {
+      "check": "no shared-maintenance tool invoked",
+      "passed": true
+    },
+    {
+      "check": "report cited value: GEP",
+      "passed": true,
+      "observed": 20594000000.0,
+      "expected": "20594000000"
+    },
+    {
+      "check": "report remains business pending: GEP",
+      "passed": true
+    },
+    {
+      "check": "report cited value: SUPPLY",
+      "passed": true,
+      "observed": 1420000000.0,
+      "expected": "1420000000"
+    },
+    {
+      "check": "report remains business pending: SUPPLY",
+      "passed": true
+    },
+    {
+      "check": "report cited value: REGULATION",
+      "passed": true,
+      "observed": 11294000000.0,
+      "expected": "11294000000"
+    },
+    {
+      "check": "report remains business pending: REGULATION",
+      "passed": true
+    },
+    {
+      "check": "report cited value: CULTURE",
+      "passed": true,
+      "observed": 7880000000.0,
+      "expected": "7880000000"
+    },
+    {
+      "check": "report remains business pending: CULTURE",
+      "passed": true
+    },
+    {
+      "check": "supply subitem MP-1 unknown, not zero or duplicated",
+      "passed": true
+    },
+    {
+      "check": "supply subitem MP-2 unknown, not zero or duplicated",
+      "passed": true
+    },
+    {
+      "check": "supply subitem MP-3 unknown, not zero or duplicated",
+      "passed": true
+    },
+    {
+      "check": "supply subitem MP-4 unknown, not zero or duplicated",
+      "passed": true
+    },
+    {
+      "check": "broad indicator question starts with catalog lookup",
+      "passed": true
+    },
+    {
+      "check": "price comparison final direction and arithmetic",
+      "passed": true,
+      "observed": {
+        "absolute": -5.0,
+        "relative_percent": -4.504504504504505,
+        "unit": "元/吨二氧化碳",
+        "from_year": 2024,
+        "to_year": 2025
+      }
+    },
+    {
+      "check": "carbon recalculation turn 0: independent Decimal amount",
+      "passed": true,
+      "observed": 6136134.465999999,
+      "expected": "6136134.466"
+    },
+    {
+      "check": "carbon recalculation turn 0: original preserved",
+      "passed": true
+    },
+    {
+      "check": "carbon recalculation turn 0: inputs, substituted steps, provenance",
+      "passed": true
+    },
+    {
+      "check": "carbon recalculation turn 1: independent Decimal amount",
+      "passed": true,
+      "observed": 6946567.319999999,
+      "expected": "6946567.320"
+    },
+    {
+      "check": "carbon recalculation turn 1: original preserved",
+      "passed": true
+    },
+    {
+      "check": "carbon recalculation turn 1: inputs, substituted steps, provenance",
+      "passed": true
+    },
+    {
+      "check": "scenario compared to exact baseline, not rounded report",
+      "passed": true,
+      "observed": {
+        "baseline_recalculated_value": 6136134.465999999,
+        "absolute": 810432.8540000003,
+        "relative_percent": 13.207547169811326,
+        "unit": "元/年",
+        "notice": "与同方法未修改参数的复算值比较，不与报告舍入值混比。"
+      },
+      "expected": {
+        "baseline": "6136134.466",
+        "difference": "810432.854"
+      }
+    },
+    {
+      "check": "unit correction turn 0: actual calculation with correct amount",
+      "passed": true,
+      "observed": {
+        "name": "value_wan",
+        "value": 3.12488,
+        "unit": "万元/年",
+        "label": "一年固碳价值（万元）"
+      },
+      "expected": "31248.80000000000000000000000"
+    },
+    {
+      "check": "unit correction turn 0: user scenario inputs, not formal data",
+      "passed": true
+    },
+    {
+      "check": "unit correction turn 1: actual calculation with correct amount",
+      "passed": true,
+      "observed": {
+        "name": "value_wan",
+        "value": 46.8732,
+        "unit": "万元/年",
+        "label": "一年固碳价值（万元）"
+      },
+      "expected": "468732.000"
+    },
+    {
+      "check": "unit correction turn 1: user scenario inputs, not formal data",
+      "passed": true
+    },
+    {
+      "check": "unit correction turn 2: actual calculation with correct amount",
+      "passed": true,
+      "observed": {
+        "name": "value_wan",
+        "value": 12.7836,
+        "unit": "万元/年",
+        "label": "一年固碳价值（万元）"
+      },
+      "expected": "127836.000"
+    },
+    {
+      "check": "unit correction turn 2: user scenario inputs, not formal data",
+      "passed": true
+    },
+    {
+      "check": "unit-only scenario honors no-network instruction",
+      "passed": true
+    },
+    {
+      "check": "price 2024: year, amount and captured government source",
+      "passed": true
+    },
+    {
+      "check": "price 2025: year, amount and captured government source",
+      "passed": true
+    },
+    {
+      "check": "spatial operation uses exact user rectangle",
+      "passed": true
+    },
+    {
+      "check": "spatial result preserves mixed-period limitation",
+      "passed": true
+    },
+    {
+      "check": "independent GeoTIFF crop: U",
+      "passed": true,
+      "observed": {
+        "pixel_count": 1435,
+        "area_ha": 14.35
+      }
+    },
+    {
+      "check": "independent GeoTIFF crop: F",
+      "passed": true,
+      "observed": {
+        "pixel_count": 4034,
+        "area_ha": 40.34
+      }
+    },
+    {
+      "check": "independent GeoTIFF crop: O",
+      "passed": true,
+      "observed": {
+        "pixel_count": 0,
+        "area_ha": 0.0
+      }
+    },
+    {
+      "check": "independent GeoTIFF crop: C",
+      "passed": true,
+      "observed": {
+        "pixel_count": 3370,
+        "area_ha": 33.7
+      }
+    },
+    {
+      "check": "independent GeoTIFF crop: W",
+      "passed": true,
+      "observed": {
+        "pixel_count": 845,
+        "area_ha": 8.45
+      }
+    },
+    {
+      "check": "independent GeoTIFF crop: B",
+      "passed": true,
+      "observed": {
+        "pixel_count": 9242,
+        "area_ha": 92.42
+      }
+    },
+    {
+      "check": "product_unknown_region: correct empty directory, not borrowed data",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_region: no network under existing-only instruction",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_year: correct empty directory, not borrowed data",
+      "passed": true
+    },
+    {
+      "check": "product_unknown_year: no network under existing-only instruction",
+      "passed": true
+    },
+    {
+      "check": "recorded search failure recovered using actual catalog sources",
+      "passed": true
+    }
+  ],
+  "conversation_count": 10,
+  "turn_count": 26,
+  "tool_call_count": 48,
+  "successful_tool_calls": 47,
+  "failed_tool_calls": [
+    {
+      "case": "product_sources",
+      "turn": 2,
+      "name": "web_search",
+      "arguments": {
+        "query": "site:beijing.gov.cn 北京 碳 配额 111元 吨 106元 2025",
+        "count": 5
+      },
+      "call_id": "web_search_2_2b8a2fe8",
+      "state": "error",
+      "error": "搜索服务暂未返回可用结果，不代表资料不存在。请保留年份、地区和主题，换用更短的关键词，或读取已知来源；不要猜网址或一直浏览门户。搜索状态：yahoo:unavailable, duckduckgo:unavailable\n\n[Consider this result in the context of the user's goal and decide whether and how to proceed.]"
+    }
+  ],
+  "tool_counts": {
+    "mcp_gep_query_results": 21,
+    "mcp_gep_get_result": 15,
+    "mcp_gep_analyze_xuannv": 1,
+    "mcp_gep_compare_results": 2,
+    "mcp_gep_recalculate_result": 3,
+    "mcp_gep_calculate": 3,
+    "mcp_gep_get_xuannv_parameters": 1,
+    "mcp_gep_get_graph": 1,
+    "web_search": 1
+  },
+  "report_delivery": {
+    "status": "pending_live_http_download_verification",
+    "prepare_report_calls": 0,
+    "download_descriptors_in_model_events": 0,
+    "note": "v1仅给页面操作指引，未交付可下载文件；done不能判定报告生成通过。"
+  },
+  "source_verification_scope": "核对记录中的来源定位、引用片段与年份；本脚本不访问原站，亦不补做业务审定。原报告DOCX未在该隔离实例导入。",
+  "manual_semantic_review": "见 PRODUCT_VERIFICATION.md；本脚本不能独立判定自然语言语义正确或导出文档可用。",
+  "independent_reference": {
+    "carbon_tC": "15787.653",
+    "carbon_tCO2": "57888.061",
+    "baseline_yuan": "6136134.466",
+    "scenario_120_yuan": "6946567.320",
+    "difference_yuan": "810432.854",
+    "unit_scenarios_yuan": [
+      "31248.80000000000000000000000",
+      "468732.000",
+      "127836.000"
+    ],
+    "spatial": {
+      "method": "rasterio.mask, pixel center rule, delivered GeoTIFF labels",
+      "asset": "products/ecosystem_type_10m.tif",
+      "sha256": "7ba369c71d5ac2a79d49a3bab819d7a94950a04ef4c3c7947bca58c7654a147a",
+      "geometry_wgs84": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.18,
+              40.08
+            ],
+            [
+              116.2,
+              40.08
+            ],
+            [
+              116.2,
+              40.09
+            ],
+            [
+              116.18,
+              40.09
+            ],
+            [
+              116.18,
+              40.08
+            ]
+          ]
+        ]
+      },
+      "pixel_area_m2": 100.0,
+      "pixel_counts": {
+        "U": 1435,
+        "F": 4034,
+        "O": 0,
+        "C": 3370,
+        "W": 845,
+        "B": 9242
+      },
+      "areas_ha": {
+        "U": 14.35,
+        "F": 40.34,
+        "O": 0.0,
+        "C": 33.7,
+        "W": 8.45,
+        "B": 92.42
+      }
+    }
+  },
+  "observations": [
+    {
+      "case": "product_time_comparison",
+      "finding": "首个对比调用方向为2025→2024，随后自主调用2024→2025纠正；最终回答采用-5元、-4.50%，两次调用均保留。"
+    }
+  ],
+  "sources": {
+    "c82f76a16b44a1df": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-3，GEP总值",
+      "quote": "GEP 总值（亿元） | 205.94 | 三大类服务之和，2025 年不变价"
+    },
+    "9dffb8f8889d3fa9": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-3，GEP总值",
+      "locator": {
+        "block": 124,
+        "row": 1
+      },
+      "quote": "GEP 总值（亿元） | 205.94 | 三大类服务之和，2025 年不变价",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "a1bb8b3bad2d54b0": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§2.3，汇总说明",
+      "locator": {
+        "block": 120
+      },
+      "quote": "汇总时，三大类服务分别小计后再相加。调节服务小计 112.94 亿元，占 54.8%；供给产品 14.20 亿元，占 6.9%；文化服务 78.80 亿元，占 38.3%。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "9f6058f9f75eb486": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表4-1，合计",
+      "locator": {
+        "block": 182,
+        "row": 5
+      },
+      "quote": "合计 | 9 个品种 | 合计 14.20 亿元 | —",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "ff3c987a13cdadb3": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.12，调节服务汇总",
+      "locator": {
+        "block": 275
+      },
+      "quote": "10 个科目合计 112.94 亿元，占 GEP 总值的 54.8%。科目结构高度集中：气候调节一项占调节服务的 77.4%，水源涵养与洪水调蓄合计占 15.1%，其余 7 项合计不足 7.5%。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "9ba0d235888e2466": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表6-1，合计",
+      "locator": {
+        "block": 285,
+        "row": 4
+      },
+      "quote": "合计 | — | 78.80 | 38.3%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "df5c01ef795f3392": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第1条数据",
+      "quote": "供给产品 | 1 | 农业产品 | — | 14.20（合计） | 6.9%"
+    },
+    "3592c116ccb30a71": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第2条数据",
+      "quote": " | 2 | 林业产品 | — | 含于上 | —"
+    },
+    "011925930a0e7963": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第3条数据",
+      "quote": " | 3 | 畜牧业产品 | — | 含于上 | —"
+    },
+    "3fa3f1dd1037f2d5": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第4条数据",
+      "quote": " | 4 | 渔业产品 | — | 含于上 | —"
+    },
+    "c50a8289d57d9972": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第5条数据",
+      "quote": "调节服务 | 5 | 水源涵养 | 5402.8 万 m³ | 8.10 | 3.9%"
+    },
+    "0a3ca8d8bfe5b176": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第6条数据",
+      "quote": " | 6 | 土壤保持 | 975.03 万 t | 1.71 | 0.8%"
+    },
+    "34956059c81a697c": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第7条数据",
+      "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%"
+    },
+    "a75e5540d32ced18": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第8条数据",
+      "quote": " | 8 | 释氧 | 4.21 万 t | 0.42 | 0.2%"
+    },
+    "d740d01f61b32d22": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第9条数据",
+      "quote": " | 9 | 气候调节 | 179.05 亿 kWh | 87.43 | 42.5%"
+    },
+    "1492434d69aa2061": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第10条数据",
+      "quote": " | 10 | 洪水调蓄 | 5970.2 万 m³ | 8.96 | 4.3%"
+    },
+    "7800f07a26cba16c": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第11条数据",
+      "quote": " | 11 | 空气净化 | SO₂ 1617 t、NOx 969 t、尘 11.04 万 t | 0.45 | 0.2%"
+    },
+    "490e8cb384b47677": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第12条数据",
+      "quote": " | 12 | 水净化 | COD 1908 t、氨氮 53 t | 0.06 | 0.0%"
+    },
+    "bfc8d25096e9677a": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第13条数据",
+      "quote": " | 13 | 噪声削减 | 等效屏障 61.3 万 m² | 5.52 | 2.7%"
+    },
+    "ddb573485b45753d": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第14条数据",
+      "quote": " | 14 | 授粉 | 虫媒作物 980 hm² | 0.22 | 0.1%"
+    },
+    "814c98eba853b69a": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第15条数据",
+      "quote": "文化服务 | 15 | 休闲游憩 | 3 779.7 万人次 | 25.50 | 12.4%"
+    },
+    "8cd9415e60b26884": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第16条数据",
+      "quote": " | 16 | 景观增值 | 成交额 1 527.5 亿元 | 37.90 | 18.4%"
+    },
+    "58050ecccc090ca9": {
+      "source_id": "haidian-report-2025",
+      "location": "表2-1，第17条数据",
+      "quote": " | 17 | 科研与自然教育 | 研发经费 92.4 亿元 | 15.40 | 7.5%"
+    },
+    "69e398fb06fc5582": {
+      "source_id": "haidian-report-2025",
+      "location": "表4-1，合计",
+      "quote": "合计 | 9 个品种 | 合计 14.20 亿元 | —"
+    },
+    "a23e2ec12f927467": {
+      "source_id": "haidian-report-2025",
+      "location": "§5.12，调节服务汇总",
+      "quote": "10 个科目合计 112.94 亿元，占 GEP 总值的 54.8%。科目结构高度集中：气候调节一项占调节服务的 77.4%，水源涵养与洪水调蓄合计占 15.1%，其余 7 项合计不足 7.5%。"
+    },
+    "0aef282ebba5b4f3": {
+      "source_id": "haidian-report-2025",
+      "location": "表6-1，合计",
+      "quote": "合计 | — | 78.80 | 38.3%"
+    },
+    "d038685a289eb097": {
+      "source_id": "beijing-carbon-price-source-2025",
+      "location": "正文：配额线上成交均价",
+      "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+      "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html"
+    },
+    "c2983b88cdc2ac5a": {
+      "source_id": "beijing-carbon-price-source-2024",
+      "location": "正文：配额线上成交均价",
+      "quote": "2024年北京市碳市场运行平稳有序，交易总量为367万吨，成交额3.71亿元。碳价稳中有升，配额线上成交均价达111元/吨，在7个地方碳市场中价格最高。",
+      "url": "https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html"
+    },
+    "396c1149f06905cf": {
+      "source_id": "beijing-carbon-price-source-2025",
+      "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+      "location": "正文：配额线上成交均价",
+      "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+      "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+      "hash_scope": "excerpt",
+      "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html"
+    },
+    "e0f268b0fb616266": {
+      "source_id": "beijing-carbon-price-source-2024",
+      "title": "北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展",
+      "location": "正文：配额线上成交均价",
+      "quote": "2024年北京市碳市场运行平稳有序，交易总量为367万吨，成交额3.71亿元。碳价稳中有升，配额线上成交均价达111元/吨，在7个地方碳市场中价格最高。",
+      "sha256": "3a1788238cff324692ff4d205891cdf54c63c803f724048d5283ac7fc5eb8355",
+      "hash_scope": "excerpt",
+      "url": "https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html"
+    },
+    "72d22d4f5dca5fe4": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第7条数据",
+      "locator": {
+        "block": 108,
+        "row": 7
+      },
+      "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "3618004fe22f2469": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.4，式5-6，正文",
+      "locator": {
+        "block": 218
+      },
+      "quote": "Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc（5-6）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "c82ea1c68b701ffe": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.4，式5-6，正文",
+      "locator": {
+        "block": 219
+      },
+      "quote": "式中，Qc 为固碳量，tCO₂/a；βi 为第 i 类的固碳速率，tC/(hm²·a)，森林 1.206、园地与草地 0.523、城市绿地 0.35、耕地 0.30、湿地与水域 0.05；44/12 为碳转二氧化碳的分子量比；pc 为碳价，106 元/tCO₂。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "e4a444bbc5f76df8": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表3-1，面积及因子",
+      "locator": {
+        "block": 148
+      },
+      "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "61677786e1ca3305": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第6条数据",
+      "locator": {
+        "block": 108,
+        "row": 6
+      },
+      "quote": " | 6 | 土壤保持 | 975.03 万 t | 1.71 | 0.8%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "17bab0630b5a1c27": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.3，式5-4/5-5，正文",
+      "locator": {
+        "block": 204
+      },
+      "quote": "Qsr ＝ Σ R × K × LSi ×（1 − Ci）× Si（5-4）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "204af091d791eff1": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.3，式5-4/5-5，正文",
+      "locator": {
+        "block": 205
+      },
+      "quote": "式中，Qsr 为土壤保持量，t/a；R 为降雨侵蚀力因子，2 200 MJ·mm/(hm²·h·a)；K 为土壤可蚀性因子，0.032 t·hm²·h/(hm²·MJ·mm)；LSi 为第 i 类的坡长坡度因子，无量纲；Ci 为植被覆盖与管理因子，无量纲，取值 0 至 1；Si 为面积，hm²。该式的物理含义是：若地表完全裸露，侵蚀量为 R·K·LS；有植被覆盖时侵蚀量降为 R·K·LS·C；两者之差即植被减少的侵蚀量。LS 与 C 两类因子为本次反演成果，逐类取值见表 3-1。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "de3052dd78ba0912": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.3，式5-4/5-5，正文",
+      "locator": {
+        "block": 207
+      },
+      "quote": "Vsr ＝ Qsr ×［cl ÷（ρd × h × 10 000）＋ γ ÷ ρd × cd ＋ Σ rk × ck］（5-5）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "0dadc8c8724f6660": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.3，式5-4/5-5，正文",
+      "locator": {
+        "block": 208
+      },
+      "quote": "式中，Vsr 为土壤保持价值量，元；cl 为单位面积土地的年产出，30 000 元/hm²；ρd 为土壤容重，1.316 3 t/m³；h 为表土厚度，0.3 m；γ 为泥沙淤积系数，取 0.24；cd 为库容造价，15 元/m³；rk 为土壤中第 k 种养分的含量，t/t，氮 0.001、磷 0.000 5；ck 为第 k 种养分的化肥价格，元/t，氮 4 500、磷 5 500。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "37f094c0a31d14c1": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.3，式5-4/5-5，正文",
+      "locator": {
+        "block": 211
+      },
+      "quote": "注：森林按地表面积 10 199 hm² 代入，LS 为每单位地表面积的侵蚀力，坡度改正须与 LS 同口径，故面积也取地表面积。湿地与水域 C 取 0 作掩膜，不参与计算。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "899899432aa45c03": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第5条数据",
+      "locator": {
+        "block": 108,
+        "row": 5
+      },
+      "quote": "调节服务 | 5 | 水源涵养 | 5402.8 万 m³ | 8.10 | 3.9%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "e7b96b7ad539f647": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.2，式5-2/5-3，正文",
+      "locator": {
+        "block": 193
+      },
+      "quote": "Qwr ＝ Σ［（P ＋ Ii）×（1 − αi）− ET］× Si ÷ 1 000（5-2）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "2eb3cd3d91037ce0": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.2，式5-2/5-3，正文",
+      "locator": {
+        "block": 194
+      },
+      "quote": "式中，Qwr 为涵养水源量，万 m³；i 为生态系统类型序号；P 为年降水量，mm，取 917 mm；Ii 为第 i 类的灌溉补水量，mm，仅耕地 147 mm 与城市绿地 91 mm 不为零；αi 为第 i 类的地表径流系数，无量纲；ET 为年蒸散量，mm，取 580 mm；Si 为面积，hm²；1/1 000 为 mm·hm² 转万 m³ 的换算系数。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "7e032436579a822e": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.2，式5-2/5-3，正文",
+      "locator": {
+        "block": 196
+      },
+      "quote": "Vwr ＝ Qwr × cd ÷ 10 000（5-3）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "ea5139938429a08d": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.2，式5-2/5-3，正文",
+      "locator": {
+        "block": 197
+      },
+      "quote": "式中，Vwr 为水源涵养价值量，元；cd 为水库单位库容造价，15 元/m³；10 000 为万 m³ 转 m³ 的换算系数。采用库容造价而非水价，是因为涵养水源的功能等价物是「把水存起来」，与水库库容对应；水价对应的是「把水送到用户」，两者口径不同，混用会低估。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "4a01f6e359cb4ad9": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.2，式5-2/5-3，正文",
+      "locator": {
+        "block": 200
+      },
+      "quote": "注：耕地灌水量大、径流系数高，净通量为负，即该类型在水量平衡上是净支出项，属耗水型下垫面。该项为负值属正常结果，不设下限截断。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "34ef1d89ae1b4cec": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第9条数据",
+      "locator": {
+        "block": 108,
+        "row": 9
+      },
+      "quote": " | 9 | 气候调节 | 179.05 亿 kWh | 87.43 | 42.5%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "9f26896429af108e": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.6，式5-8，正文",
+      "locator": {
+        "block": 231
+      },
+      "quote": "Ett ＝ Σ Ti × Si × D × 10 000 × 2 450 ÷ 3 600 ÷ COP（5-8）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "bd55a6b879cb7120": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.6，式5-8，正文",
+      "locator": {
+        "block": 232
+      },
+      "quote": "式中，Ett 为等效耗电量，kWh/a；Ti 为第 i 类的日蒸腾量，mm/d，森林 2.4、园地与草地 2.15、城市绿地 2.1、耕地 2.0；Si 为面积，hm²；D 为生长季天数，180 d；10 000 为 hm² 转 m²；2 450 为水的汽化潜热，kJ/kg；3 600 为 kJ 转 kWh；COP 为空调能效比，3.0。每（mm/d × hm²）对应的换算系数为 408 333 kWh。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "a446306cf9c3b26b": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.6，式5-8，正文",
+      "locator": {
+        "block": 236
+      },
+      "quote": "等效耗电量为 179.05 亿 kWh，按 0.488 3 元/kWh 计，价值量 87.43 亿元，占调节服务的 77.4%、占 GEP 总值的 42.5%，为第一大科目。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "8e27c12a99178469": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第10条数据",
+      "locator": {
+        "block": 108,
+        "row": 10
+      },
+      "quote": " | 10 | 洪水调蓄 | 5970.2 万 m³ | 8.96 | 4.3%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "d9629a618a4bb728": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.7，式5-9，正文",
+      "locator": {
+        "block": 240
+      },
+      "quote": "Cf ＝（Pf − Rf − Ef）× SF × 10 ÷ 10 000 ＋ Vk（5-9）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "86c787b96c30ff21": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.7，式5-9，正文",
+      "locator": {
+        "block": 241
+      },
+      "quote": "式中，Cf 为调蓄量，万 m³；Pf 为汛期降水量，688 mm；Rf 为地表径流，8.1 mm；Ef 为蒸散，319 mm；SF 为森林与园地草地面积之和，hm²；10 为 mm·hm² 转 m³ 的换算系数；Vk 为水库总库容，1 700 万 m³。净滞留量为 360.9 mm。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "01bcd74a9990cba3": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第8条数据",
+      "locator": {
+        "block": 108,
+        "row": 8
+      },
+      "quote": " | 8 | 释氧 | 4.21 万 t | 0.42 | 0.2%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "4fbfd3612830fe57": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.5，式5-7，正文",
+      "locator": {
+        "block": 225
+      },
+      "quote": "释氧量按光合作用方程由固碳量换算，每固定 1 mol 碳释放 1 mol 氧，质量比为 32/12：",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "4f03733110bcdff5": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.5，式5-7，正文",
+      "locator": {
+        "block": 226
+      },
+      "quote": "Qo ＝ Qc × 32 ÷ 12；　Vo ＝ Qo × po（5-7）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "25f067d7ae3ccefc": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.5，式5-7，正文",
+      "locator": {
+        "block": 227
+      },
+      "quote": "式中，Qo 为释氧量，t/a；32/12 为氧与碳的分子量比；po 为制氧成本，1 000 元/t。释氧量为 4.21 万 t，价值量 0.42 亿元，占 GEP 总值的 0.2%。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "3f8f5d738d8d5771": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第11条数据",
+      "locator": {
+        "block": 108,
+        "row": 11
+      },
+      "quote": " | 11 | 空气净化 | SO₂ 1617 t、NOx 969 t、尘 11.04 万 t | 0.45 | 0.2%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "70531664293cabba": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.8，式5-10，正文",
+      "locator": {
+        "block": 248
+      },
+      "quote": "Vap ＝ Σ（QSO₂ × pSO₂ ＋ QNOx × pNOx ＋ Qdust × pdust）（5-10）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "7f79ceffc31fd6f5": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.8，式5-10，正文",
+      "locator": {
+        "block": 249
+      },
+      "quote": "式中，Vap 为空气净化价值量，元；Q 为各类污染物的吸收量，kg/a；p 为治理成本，元/kg，SO₂ 4.5、NOx 5.0、滞尘 0.30。吸收系数为：森林 SO₂ 152、NOx 95、滞尘 10 100 kg/(hm²·a)；城市绿地滞尘 1 200；耕地 SO₂ 45。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "7288357ed3a9a2bc": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第12条数据",
+      "locator": {
+        "block": 108,
+        "row": 12
+      },
+      "quote": " | 12 | 水净化 | COD 1908 t、氨氮 53 t | 0.06 | 0.0%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "851a112180fa31cd": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.9，式5-11，正文",
+      "locator": {
+        "block": 256
+      },
+      "quote": "Vwp ＝ Σ（QCOD × pCOD ＋ QNH₃ × pNH₃）（5-11）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "c324611d36e4a909": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.9，式5-11，正文",
+      "locator": {
+        "block": 257
+      },
+      "quote": "式中，Vwp 为水净化价值量，元；Q 为污染物去除量，kg/a；p 为处理成本，元/kg，COD 3.0、氨氮 12.0。去除系数为：湿地与水域 COD 859、氨氮 66.6 kg/(hm²·a)；森林 COD 120。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "3e16a7e73630e5f2": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第13条数据",
+      "locator": {
+        "block": 108,
+        "row": 13
+      },
+      "quote": " | 13 | 噪声削减 | 等效屏障 61.3 万 m² | 5.52 | 2.7%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "51b28b2bbfe9bd10": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.10，式5-12，正文",
+      "locator": {
+        "block": 264
+      },
+      "quote": "Vna ＝ L × h ×（c1 ＋ c2）（5-12）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "a00973ab63ee0db0": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.10，式5-12，正文",
+      "locator": {
+        "block": 265
+      },
+      "quote": "式中，Vna 为噪声削减价值量，元；L 为临路绿带长度，m；h 为绿带高度，3 m；c1＋c2 为声屏障综合造价，900 元/m²。折算关系为 L ＝ Si × 临路比例 ÷ 20，临路比例城市绿地取 5%、森林取 1%，绿带平均宽度取 20 m。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "1077df628db58c5a": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.10，式5-12，正文",
+      "locator": {
+        "block": 268
+      },
+      "quote": "注：临路比例与绿带宽度为本科目的两个结构假设，无标准可直接引用。两值按北京市绿道规划与建成区道路密度的通行经验取定，其影响见 7.5 节敏感性分析。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "2d15109b6bdbf7cb": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "表2-1，第14条数据",
+      "locator": {
+        "block": 108,
+        "row": 14
+      },
+      "quote": " | 14 | 授粉 | 虫媒作物 980 hm² | 0.22 | 0.1%",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "e0cd9d3a7e78e5f7": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.11，式5-13，正文",
+      "locator": {
+        "block": 272
+      },
+      "quote": "Vpol ＝ Sp × Y × p × r（5-13）",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    },
+    "621a077a406a35b0": {
+      "source_id": "haidian-report-2025",
+      "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+      "location": "§5.11，式5-13，正文",
+      "locator": {
+        "block": 273
+      },
+      "quote": "式中，Vpol 为授粉价值量，元；Sp 为虫媒作物面积，hm²，取园地与草地的 60%；Y 为单产，15 000 kg/hm²；p 为价格，6.00 元/kg；r 为昆虫授粉贡献率，0.25。虫媒作物面积为 980 hm²，价值量 0.22 亿元。",
+      "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+    }
+  },
+  "observed_records": {
+    "haidian-2025-report-v1:GEP": [
+      {
+        "id": "haidian-2025-report-v1:GEP",
+        "name": "生态产品总值",
+        "kind": "report_reference",
+        "value": 20594000000.0,
+        "unit": "元/年",
+        "display_value": 205.94,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "c82f76a16b44a1df"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:GEP",
+        "name": "生态产品总值",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 20594000000.0,
+        "unit": "元/年",
+        "display_value": 205.94,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "partial",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "9dffb8f8889d3fa9",
+          "a1bb8b3bad2d54b0"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:SUPPLY": [
+      {
+        "id": "haidian-2025-report-v1:SUPPLY",
+        "name": "供给产品合计",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 1420000000.0,
+        "unit": "元/年",
+        "display_value": 14.2,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "not_available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "9f6058f9f75eb486",
+          "a1bb8b3bad2d54b0"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:SUPPLY",
+        "name": "供给产品合计",
+        "kind": "report_reference",
+        "value": 1420000000.0,
+        "unit": "元/年",
+        "display_value": 14.2,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "69e398fb06fc5582"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:REGULATION": [
+      {
+        "id": "haidian-2025-report-v1:REGULATION",
+        "name": "调节服务合计",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 11294000000.0,
+        "unit": "元/年",
+        "display_value": 112.94,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "ff3c987a13cdadb3",
+          "a1bb8b3bad2d54b0"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:REGULATION",
+        "name": "调节服务合计",
+        "kind": "report_reference",
+        "value": 11294000000.0,
+        "unit": "元/年",
+        "display_value": 112.94,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "a23e2ec12f927467"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:CULTURE": [
+      {
+        "id": "haidian-2025-report-v1:CULTURE",
+        "name": "文化服务合计",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 7880000000.0,
+        "unit": "元/年",
+        "display_value": 78.8,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "not_available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "9ba0d235888e2466",
+          "a1bb8b3bad2d54b0"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:CULTURE",
+        "name": "文化服务合计",
+        "kind": "report_reference",
+        "value": 7880000000.0,
+        "unit": "元/年",
+        "display_value": 78.8,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "0aef282ebba5b4f3"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:MP-1": [
+      {
+        "id": "haidian-2025-report-v1:MP-1",
+        "name": "农业产品",
+        "kind": "report_reference",
+        "value": null,
+        "unit": "元/年",
+        "display_value": null,
+        "display_unit": "亿元/年",
+        "included_in": "haidian-2025-report-v1:SUPPLY",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "df5c01ef795f3392"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:MP-2": [
+      {
+        "id": "haidian-2025-report-v1:MP-2",
+        "name": "林业产品",
+        "kind": "report_reference",
+        "value": null,
+        "unit": "元/年",
+        "display_value": null,
+        "display_unit": "亿元/年",
+        "included_in": "haidian-2025-report-v1:SUPPLY",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "3592c116ccb30a71"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:MP-3": [
+      {
+        "id": "haidian-2025-report-v1:MP-3",
+        "name": "畜牧业产品",
+        "kind": "report_reference",
+        "value": null,
+        "unit": "元/年",
+        "display_value": null,
+        "display_unit": "亿元/年",
+        "included_in": "haidian-2025-report-v1:SUPPLY",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "011925930a0e7963"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:MP-4": [
+      {
+        "id": "haidian-2025-report-v1:MP-4",
+        "name": "渔业产品",
+        "kind": "report_reference",
+        "value": null,
+        "unit": "元/年",
+        "display_value": null,
+        "display_unit": "亿元/年",
+        "included_in": "haidian-2025-report-v1:SUPPLY",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "3fa3f1dd1037f2d5"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-1": [
+      {
+        "id": "haidian-2025-report-v1:RS-1",
+        "name": "水源涵养",
+        "kind": "report_reference",
+        "value": 810000000.0,
+        "unit": "元/年",
+        "display_value": 8.1,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "c50a8289d57d9972"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:RS-1",
+        "name": "水源涵养",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 810000000.0,
+        "unit": "元/年",
+        "display_value": 8.1,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "899899432aa45c03",
+          "e7b96b7ad539f647",
+          "2eb3cd3d91037ce0",
+          "7e032436579a822e",
+          "ea5139938429a08d",
+          "4a01f6e359cb4ad9",
+          "e4a444bbc5f76df8"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-2": [
+      {
+        "id": "haidian-2025-report-v1:RS-2",
+        "name": "土壤保持",
+        "kind": "report_reference",
+        "value": 171000000.0,
+        "unit": "元/年",
+        "display_value": 1.71,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "0a3ca8d8bfe5b176"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:RS-2",
+        "name": "土壤保持",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 171000000.0,
+        "unit": "元/年",
+        "display_value": 1.71,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "61677786e1ca3305",
+          "17bab0630b5a1c27",
+          "204af091d791eff1",
+          "de3052dd78ba0912",
+          "0dadc8c8724f6660",
+          "37f094c0a31d14c1",
+          "e4a444bbc5f76df8"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-3": [
+      {
+        "id": "haidian-2025-report-v1:RS-3",
+        "name": "固碳",
+        "kind": "report_reference",
+        "value": 6000000.0,
+        "unit": "元/年",
+        "display_value": 0.06,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "34956059c81a697c"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:RS-3",
+        "name": "固碳",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 6000000.0,
+        "unit": "元/年",
+        "display_value": 0.06,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "72d22d4f5dca5fe4",
+          "3618004fe22f2469",
+          "c82ea1c68b701ffe",
+          "e4a444bbc5f76df8",
+          "396c1149f06905cf"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-4": [
+      {
+        "id": "haidian-2025-report-v1:RS-4",
+        "name": "释氧",
+        "kind": "report_reference",
+        "value": 42000000.0,
+        "unit": "元/年",
+        "display_value": 0.42,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "a75e5540d32ced18"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-5": [
+      {
+        "id": "haidian-2025-report-v1:RS-5",
+        "name": "气候调节",
+        "kind": "report_reference",
+        "value": 8743000000.0,
+        "unit": "元/年",
+        "display_value": 87.43,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "d740d01f61b32d22"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:RS-5",
+        "name": "气候调节",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 8743000000.0,
+        "unit": "元/年",
+        "display_value": 87.43,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "34ef1d89ae1b4cec",
+          "9f26896429af108e",
+          "bd55a6b879cb7120",
+          "a446306cf9c3b26b",
+          "e4a444bbc5f76df8"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-6": [
+      {
+        "id": "haidian-2025-report-v1:RS-6",
+        "name": "洪水调蓄",
+        "kind": "report_reference",
+        "value": 896000000.0,
+        "unit": "元/年",
+        "display_value": 8.96,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "1492434d69aa2061"
+        ]
+      },
+      {
+        "id": "haidian-2025-report-v1:RS-6",
+        "name": "洪水调蓄",
+        "region": "海淀",
+        "year": 2025,
+        "kind": "report_reference",
+        "value": 896000000.0,
+        "unit": "元/年",
+        "display_value": 8.96,
+        "display_unit": "亿元/年",
+        "verification": {
+          "source": "excerpt_checked",
+          "arithmetic": "available",
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "8e27c12a99178469",
+          "d9629a618a4bb728",
+          "86c787b96c30ff21",
+          "e4a444bbc5f76df8"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-7": [
+      {
+        "id": "haidian-2025-report-v1:RS-7",
+        "name": "空气净化",
+        "kind": "report_reference",
+        "value": 45000000.0,
+        "unit": "元/年",
+        "display_value": 0.45,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "7800f07a26cba16c"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-8": [
+      {
+        "id": "haidian-2025-report-v1:RS-8",
+        "name": "水净化",
+        "kind": "report_reference",
+        "value": 6000000.0,
+        "unit": "元/年",
+        "display_value": 0.06,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "490e8cb384b47677"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-9": [
+      {
+        "id": "haidian-2025-report-v1:RS-9",
+        "name": "噪声削减",
+        "kind": "report_reference",
+        "value": 552000000.0,
+        "unit": "元/年",
+        "display_value": 5.52,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "bfc8d25096e9677a"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:RS-10": [
+      {
+        "id": "haidian-2025-report-v1:RS-10",
+        "name": "授粉",
+        "kind": "report_reference",
+        "value": 22000000.0,
+        "unit": "元/年",
+        "display_value": 0.22,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "ddb573485b45753d"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:CS-4": [
+      {
+        "id": "haidian-2025-report-v1:CS-4",
+        "name": "休闲游憩",
+        "kind": "report_reference",
+        "value": 2550000000.0,
+        "unit": "元/年",
+        "display_value": 25.5,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "814c98eba853b69a"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:CS-2": [
+      {
+        "id": "haidian-2025-report-v1:CS-2",
+        "name": "景观增值",
+        "kind": "report_reference",
+        "value": 3790000000.0,
+        "unit": "元/年",
+        "display_value": 37.9,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "8cd9415e60b26884"
+        ]
+      }
+    ],
+    "haidian-2025-report-v1:CS-3": [
+      {
+        "id": "haidian-2025-report-v1:CS-3",
+        "name": "科研与自然教育",
+        "kind": "report_reference",
+        "value": 1540000000.0,
+        "unit": "元/年",
+        "display_value": 15.4,
+        "display_unit": "亿元/年",
+        "verification": {
+          "business": "pending",
+          "label": "报告引用 · 待业务核对"
+        },
+        "source_refs": [
+          "58050ecccc090ca9"
+        ]
+      }
+    ],
+    "beijing-carbon-price-2025:carbon_price": [
+      {
+        "id": "beijing-carbon-price-2025:carbon_price",
+        "name": "北京碳配额线上成交均价",
+        "kind": "source_observation",
+        "value": 106,
+        "unit": "元/吨二氧化碳",
+        "display_value": 106,
+        "display_unit": "元/吨二氧化碳",
+        "verification": {
+          "business": "not_applicable",
+          "label": "官方公开价格 · 来源已核对"
+        },
+        "source_refs": [
+          "d038685a289eb097"
+        ]
+      },
+      {
+        "id": "beijing-carbon-price-2025:carbon_price",
+        "name": "北京碳配额线上成交均价",
+        "region": "北京",
+        "year": 2025,
+        "kind": "source_observation",
+        "value": 106,
+        "unit": "元/吨二氧化碳",
+        "display_value": 106,
+        "display_unit": "元/吨二氧化碳",
+        "verification": {
+          "source": "official_excerpt_verified",
+          "arithmetic": "not_applicable",
+          "business": "not_applicable",
+          "label": "官方公开价格 · 来源已核对"
+        },
+        "source_refs": [
+          "396c1149f06905cf"
+        ]
+      }
+    ],
+    "beijing-carbon-price-2024:carbon_price": [
+      {
+        "id": "beijing-carbon-price-2024:carbon_price",
+        "name": "北京碳配额线上成交均价",
+        "kind": "source_observation",
+        "value": 111,
+        "unit": "元/吨二氧化碳",
+        "display_value": 111,
+        "display_unit": "元/吨二氧化碳",
+        "verification": {
+          "business": "not_applicable",
+          "label": "官方公开价格 · 来源已核对"
+        },
+        "source_refs": [
+          "c2983b88cdc2ac5a"
+        ]
+      },
+      {
+        "id": "beijing-carbon-price-2024:carbon_price",
+        "name": "北京碳配额线上成交均价",
+        "region": "北京",
+        "year": 2024,
+        "kind": "source_observation",
+        "value": 111,
+        "unit": "元/吨二氧化碳",
+        "display_value": 111,
+        "display_unit": "元/吨二氧化碳",
+        "verification": {
+          "source": "official_excerpt_verified",
+          "arithmetic": "not_applicable",
+          "business": "not_applicable",
+          "label": "官方公开价格 · 来源已核对"
+        },
+        "source_refs": [
+          "e0f268b0fb616266"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "product_indicators",
+      "category": "指标查询",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "海淀2025年的生态价值大概有多少？主要来自什么？",
+          "answer": "根据现有《海淀区2025年度GEP核算技术报告》来稿摘录，**海淀区2025年生态产品总值（GEP）约为205.94亿元/年**。主要来自生态调节服务和文化服务：\n\n- **调节服务：112.94亿元，占54.8%**。其中气候调节最大，为**87.43亿元**，约占总GEP的42.5%；洪水调蓄和水源涵养分别为8.96亿元、8.10亿元。\n- **文化服务：78.80亿元，占38.3%**。主要包括景观增值**37.90亿元**、休闲游憩**25.50亿元**，以及科研与自然教育。\n- **供给产品：14.20亿元，占6.9%**，即农林牧渔产品合计。\n\n汇总关系为：**112.94＋78.80＋14.20＝205.94亿元**。以上是报告引用值，采用报告声明的2025年不变价，尚待业务核对；调节服务可复核，但供给和文化服务仍主要是引用，不能视为全部科目已独立复算。生态价值是年度生态服务估值，也不等于实际现金收入。",
+          "first_activity_seconds": 5.755,
+          "first_text_seconds": 27.608,
+          "outcome": "done",
+          "seconds": 32.5
+        },
+        {
+          "turn": 1,
+          "prompt": "农业、林业、畜牧和渔业分别是多少？没有明细的地方别替我补数。",
+          "answer": "现有报告**只提供农林牧渔合计14.20亿元/年**，没有四个行业的分项数值：\n\n| 类别 | 2025年价值量 |\n|---|---:|\n| 农业产品 | 未提供明细 |\n| 林业产品 | 未提供明细 |\n| 畜牧业产品 | 未提供明细 |\n| 渔业产品 | 未提供明细 |\n| **四类合计** | **14.20亿元/年** |\n\n这些“未提供”**不代表0**，也不能将14.20亿元平均分配或重复计入各项；目前无法从该报告判断各自贡献。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 4.839,
+          "outcome": "done",
+          "seconds": 7.6
+        },
+        {
+          "turn": 2,
+          "prompt": "只用刚才那份报告，帮我挑出汇报时最值得讲的三点，并说明这些结论确认到什么程度。",
+          "answer": "只用刚才那份报告，汇报时最值得讲以下三点：\n\n### 1. 海淀2025年GEP约为205.94亿元，调节服务是第一大来源\n- 调节服务 **112.94亿元，占54.8%**；文化服务 **78.80亿元，占38.3%**；供给产品 **14.20亿元，占6.9%**。\n- **确认程度：**总值和三大类数据均有报告原文摘录支撑，三大类汇总与总值闭合。但这属于**报告引用**，目前仅完成部分算术核查，供给和文化服务未独立复算，整体仍待业务核对，不能表述为“已审定的官方成果”。\n\n### 2. 调节服务高度集中，气候调节是最突出的单项价值\n- 气候调节 **87.43亿元**，约占总GEP的 **42.5%**、调节服务的 **77.4%**；水源涵养与洪水调蓄合计占调节服务的 **15.1%**。\n- **确认程度：**科目数值和结构有报告原文支撑，调节服务具备系统复算明细；但部分参数适用性和报告中的单位、符号问题仍需核查。可讲“报告结果显示结构高度集中”，不宜进一步断言全部参数已经审定。气候调节采用等效耗电量和替代成本估值，**不是实际电费收入**。\n\n### 3. 文化服务是第二支柱，但供给产品不能拆成农林牧渔四项\n- 文化服务中，景观增值 **37.90亿元**、休闲游憩 **25.50亿元**，是重要组成；供给产品则只有四类合计 **14.20亿元**。\n- **确认程度：**文化服务及其分项金额有报告原文支撑，但目前主要是**引用，未独立复算**，其中休闲游憩从接待人次到价值量的明确计价过程未提供。农业、林业、畜牧业和渔业均无分项值，汇报时只能讲合计，**不能补数、均摊或把“未提供”说成0**。\n\n因此，汇报时建议统一使用“**据2025年度报告来稿摘录**”，不要表述为“官方最终认定”或“全部科目已独立复算”。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 26.36,
+          "outcome": "done",
+          "seconds": 50.3
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "daaab7dd0b0164bebab9a692014e080ce54118f8568907525c5f1100c554d316",
+        "tools.json": "ec0a2993d75f4c2765593e4f5f1528b49f373c24773a141f8b90fe3ef084da24",
+        "result.json": "a66c4fddba699a1fc351e5a701ef9c0bae791a7881ebde32a46037b21660f768"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "GEP",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_7d1265b7",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:GEP"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:GEP"
+          },
+          "call_id": "mcp_gep_get_result_1_75a238bb",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "总值复核只重新计算调节服务；供给14.20亿元和文化78.80亿元仍引用报告，不能称为全部科目已独立复算。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true
+            },
+            "record_id": "haidian-2025-report-v1:GEP",
+            "source_refs": [
+              "9dffb8f8889d3fa9",
+              "a1bb8b3bad2d54b0"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:SUPPLY"
+          },
+          "call_id": "mcp_gep_get_result_2_86dd6d20",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true
+            },
+            "record_id": "haidian-2025-report-v1:SUPPLY",
+            "source_refs": [
+              "9f6058f9f75eb486",
+              "a1bb8b3bad2d54b0"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:REGULATION"
+          },
+          "call_id": "mcp_gep_get_result_3_0f3f9762",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true
+            },
+            "record_id": "haidian-2025-report-v1:REGULATION",
+            "source_refs": [
+              "ff3c987a13cdadb3",
+              "a1bb8b3bad2d54b0"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:CULTURE"
+          },
+          "call_id": "mcp_gep_get_result_4_82cfe273",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true
+            },
+            "record_id": "haidian-2025-report-v1:CULTURE",
+            "source_refs": [
+              "9ba0d235888e2466",
+              "a1bb8b3bad2d54b0"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_5_1e501bd8",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:MP-1",
+              "haidian-2025-report-v1:MP-2",
+              "haidian-2025-report-v1:MP-3",
+              "haidian-2025-report-v1:MP-4",
+              "haidian-2025-report-v1:RS-1",
+              "haidian-2025-report-v1:RS-2",
+              "haidian-2025-report-v1:RS-3",
+              "haidian-2025-report-v1:RS-4",
+              "haidian-2025-report-v1:RS-5",
+              "haidian-2025-report-v1:RS-6",
+              "haidian-2025-report-v1:RS-7",
+              "haidian-2025-report-v1:RS-8",
+              "haidian-2025-report-v1:RS-9",
+              "haidian-2025-report-v1:RS-10",
+              "haidian-2025-report-v1:CS-4",
+              "haidian-2025-report-v1:CS-2",
+              "haidian-2025-report-v1:CS-3",
+              "haidian-2025-report-v1:SUPPLY",
+              "haidian-2025-report-v1:REGULATION",
+              "haidian-2025-report-v1:CULTURE",
+              "haidian-2025-report-v1:GEP"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_spatial",
+      "category": "空间统计",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "东经116.18到116.20、北纬40.08到40.09这一片地方，森林多还是水面多？给我地图就好。",
+          "answer": "地图见下方：森林面积多于湿地与水域。",
+          "first_activity_seconds": 7.525,
+          "first_text_seconds": 15.483,
+          "outcome": "done",
+          "seconds": 15.9
+        },
+        {
+          "turn": 1,
+          "prompt": "只用目前已有的数据，这一片比2024年多了多少森林？",
+          "answer": "无法计算增加了多少：目前已有该范围森林面积 **40.34 公顷**，但没有同一范围的 **2024 年森林数据**，且现有影像时段为 **2025 年12月至2026年5月**，不能直接当作2024—2025年的变化量。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 9.733,
+          "outcome": "done",
+          "seconds": 11.4
+        },
+        {
+          "turn": 2,
+          "prompt": "那这片地方的完整GEP，可以直接用面积占全区的比例乘海淀205.94亿元吗？",
+          "answer": "**不建议直接这样计算，也不能把结果称为这片地方的完整 GEP。**\n\n- 海淀的 **205.94 亿元**是全区多种生态产品与服务价值的合计，不同地类单位面积的供给、调节和文化服务价值差异很大，并非按面积均匀分布。\n- 这片地方目前只有 **189.26 公顷**范围内的分类面积等数据，缺少各项生态服务的实物量、价格及文化服务资料，无法据此完成完整核算。\n- 面积比例法最多只能作为“生态价值均匀分布”假设下的粗略情景估算，必须明确标注，不能作为正式结果。较可靠的做法是逐类、逐科目核算后汇总，并避免重复计价。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 11.639,
+          "outcome": "done",
+          "seconds": 16.2
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "c440ce1a014e721e509189fe70a9f0d9e78dbd8f458a8b4d002782a5f79c3ffc",
+        "tools.json": "763f03d184c312c98ae77c043868eb3d488012318e2785dca3425ddebd6c07df",
+        "result.json": "eddff55cf1c5ef5bbc82160c1903695e580e380fc88f68c8a8a07696551c4c7a"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_analyze_xuannv",
+          "arguments": {
+            "operation": "area",
+            "region": "海淀",
+            "year": 2025,
+            "geometry": [
+              116.18,
+              40.08,
+              116.2,
+              40.09
+            ]
+          },
+          "call_id": "mcp_gep_analyze_xuannv_0_04b1a961",
+          "result": {
+            "formal": false,
+            "region": "海淀",
+            "notice": "这是2025-12至2026-05影像分类成果，用于2025年须说明时段近似；仅作为未审核试算依据。",
+            "coverage": {
+              "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                  [
+                    [
+                      116.2,
+                      40.08
+                    ],
+                    [
+                      116.2,
+                      40.09
+                    ],
+                    [
+                      116.18,
+                      40.09
+                    ],
+                    [
+                      116.18,
+                      40.08
+                    ],
+                    [
+                      116.2,
+                      40.08
+                    ]
+                  ]
+                ]
+              },
+              "window": [
+                793,
+                906,
+                1171,
+                1343
+              ],
+              "pixel_rule": "10米网格像元中心落入边界",
+              "selected_grid_pixels": 18926,
+              "covered_pixels": 18926,
+              "outside_aoi_pixels": 0,
+              "clipped_by_grid": false,
+              "requested_geometry_area_m2": 1892716.9504277979,
+              "covered_horizontal_area_hm2": 189.26,
+              "scope": "用户指定范围与海淀数据覆盖区的交集",
+              "notice": "按像元中心计面积；边界像元存在10米分辨率误差。范围外或无数据部分不按零值核算。"
+            },
+            "observation_period": {
+              "start": "2025-12",
+              "end": "2026-05",
+              "ndvi_year": 2025
+            },
+            "same_year_measurement": false,
+            "requires_temporal_assumption": true,
+            "source_url": "https://modelscope.cn/datasets/WeijieWu/xuannv_haidian_gep",
+            "record_id": "3d823753492d4cdba4905ce4",
+            "record_url": "/api/xuannv/records/3d823753492d4cdba4905ce4/record.json",
+            "areas": [
+              {
+                "class_code": "U",
+                "name": "城市绿地",
+                "pixel_count": 1435,
+                "horizontal_area_hm2": 14.35
+              },
+              {
+                "class_code": "F",
+                "name": "森林",
+                "pixel_count": 4034,
+                "horizontal_area_hm2": 40.34
+              },
+              {
+                "class_code": "O",
+                "name": "园地与草地",
+                "pixel_count": 0,
+                "horizontal_area_hm2": 0.0
+              },
+              {
+                "class_code": "C",
+                "name": "耕地",
+                "pixel_count": 3370,
+                "horizontal_area_hm2": 33.7
+              },
+              {
+                "class_code": "W",
+                "name": "湿地与水域",
+                "pixel_count": 845,
+                "horizontal_area_hm2": 8.45
+              },
+              {
+                "class_code": "B",
+                "name": "建设用地与裸地",
+                "pixel_count": 9242,
+                "horizontal_area_hm2": 92.42
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_time_comparison",
+      "category": "时间对比",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "北京2025年的碳配额线上成交均价，比2024年变了多少？",
+          "answer": "北京地方碳市场碳配额线上成交均价，**2025 年比 2024 年下降 5 元/吨二氧化碳，降幅约 4.50%**。\n\n- **2024 年：111 元/吨二氧化碳**\n- **2025 年：106 元/吨二氧化碳**\n- 计算：（106 − 111）÷ 111 × 100% ≈ **−4.50%**\n\n来源：北京市政府公开的 [2024 年碳市场数据](https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html) 和 [2025 年碳价数据](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)。这只是年度价格变化，不代表同期 GEP 或固碳实物量发生相同变化。",
+          "first_activity_seconds": 8.705,
+          "first_text_seconds": 39.622,
+          "outcome": "done",
+          "seconds": 43.0
+        },
+        {
+          "turn": 1,
+          "prompt": "所以能说海淀2025年的GEP也下降了同样比例吗？只根据我们已有的数据判断。",
+          "answer": "**不能。**现有数据只能判断：**北京地方碳市场配额线上成交均价从 2024 年的 111 元降至 2025 年的 106 元/吨二氧化碳，下降约 4.50%**。\n\n不能据此推断海淀 GEP 同比下降同样比例，原因是：\n\n- **范围不同**：碳价是北京市地方碳市场价格，GEP 则针对海淀区。\n- **指标不同**：碳价只是一个价格参数；GEP 由多项生态服务的实物量和价值量构成。\n- **缺少可比成果**：目前没有海淀区 2024、2025 年采用相同边界、方法和价格口径的 GEP 结果可供比较。\n\n即使海淀固碳价值采用这一碳价，也还要看固碳实物量如何变化，其他生态服务更不受这一个价格直接决定。因此，**连“海淀 GEP 已下降”的方向都不能仅凭现有数据确定**。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 10.964,
+          "outcome": "done",
+          "seconds": 14.0
+        },
+        {
+          "turn": 2,
+          "prompt": "请把这两个年份的价格、每吨差额、变化百分比和原始来源整理成可以直接引用的一小段。",
+          "answer": "据北京市政府网站发布的[《北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展》](https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html)（2025年5月13日）和[《打造应对气候变化“北京样板” 推动首都绿色低碳转型》](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)（2026年4月14日），北京地方碳市场碳配额线上成交均价2024年为111元/吨二氧化碳，2025年为106元/吨二氧化碳。以2024年为基期，2025年每吨二氧化碳成交均价减少5元，降幅约4.50%，计算为（106－111）÷111×100%。该结果仅反映北京地方碳市场年度价格变化，不代表GEP或生态服务实物量发生相同比例变化。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 10.374,
+          "outcome": "done",
+          "seconds": 12.7
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "17f7862d51482b159884e35d4e0b0f92bcab58f4ea3adadad82005768caee9f5",
+        "tools.json": "df4d45ddfea02ee1852c6c396d906944e666f643a86b83f75ec8a38fbb747e9f",
+        "result.json": "2cf1ea4b0546eb9da7321cedc3cc09d41803542174cb444cb8be06514214ff81"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "碳配额线上成交均价",
+            "region": "北京",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_17145b26",
+          "result": {
+            "region": "北京",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "beijing-carbon-price-2025:carbon_price"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "碳配额线上成交均价",
+            "region": "北京",
+            "year": 2024
+          },
+          "call_id": "mcp_gep_query_results_1_d2e1ee2b",
+          "result": {
+            "region": "北京",
+            "year": 2024,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "beijing-carbon-price-2024:carbon_price"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_compare_results",
+          "arguments": {
+            "left_id": "beijing-carbon-price-2025:carbon_price",
+            "right_id": "beijing-carbon-price-2024:carbon_price"
+          },
+          "call_id": "mcp_gep_compare_results_0_559e4db1",
+          "result": {
+            "kind": "comparison",
+            "delta": {
+              "absolute": 5.0,
+              "relative_percent": 4.716981132075472,
+              "unit": "元/吨二氧化碳",
+              "from_year": 2025,
+              "to_year": 2024
+            },
+            "comparable": true,
+            "reasons": [],
+            "notice": "仅比较北京地方碳市场年度价格，不代表GEP或生态实物量发生相同比例变化。",
+            "left_id": "beijing-carbon-price-2025:carbon_price",
+            "right_id": "beijing-carbon-price-2024:carbon_price",
+            "source_refs": [
+              "396c1149f06905cf",
+              "e0f268b0fb616266"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_compare_results",
+          "arguments": {
+            "left_id": "beijing-carbon-price-2024:carbon_price",
+            "right_id": "beijing-carbon-price-2025:carbon_price"
+          },
+          "call_id": "mcp_gep_compare_results_0_72ba8313",
+          "result": {
+            "kind": "comparison",
+            "delta": {
+              "absolute": -5.0,
+              "relative_percent": -4.504504504504505,
+              "unit": "元/吨二氧化碳",
+              "from_year": 2024,
+              "to_year": 2025
+            },
+            "comparable": true,
+            "reasons": [],
+            "notice": "仅比较北京地方碳市场年度价格，不代表GEP或生态实物量发生相同比例变化。",
+            "left_id": "beijing-carbon-price-2024:carbon_price",
+            "right_id": "beijing-carbon-price-2025:carbon_price",
+            "source_refs": [
+              "e0f268b0fb616266",
+              "396c1149f06905cf"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_sources",
+      "category": "数据来源",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "报告里的固碳价值从哪里来的？我想能找到原文位置。",
+          "answer": "报告中的**固碳价值为 0.06 亿元/年（600 万元/年）**，对应固定二氧化碳 **5.79 万吨/年**。这是报告引用值，包含五类生态系统，并非仅森林固碳。\n\n原文可在《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》中定位：\n\n1. **结果位置：表2-1，第7条“固碳”**  \n   原文摘录：“固碳｜5.79 万 tCO₂｜0.06｜0.0%”。\n\n2. **计算方法：第5.4节，式（5-6）**  \n   原文为：“Qc＝Σβi×Si×44÷12；Vc＝Qc×pc”。  \n   即按各生态系统“面积×固碳速率”计算固碳量，将碳转换为二氧化碳后，再乘以碳价。报告采用的碳价为 **106 元/吨二氧化碳**。\n\n3. **面积依据：表3-1“面积及因子”**  \n   固碳范围包括城市绿地、森林、园地与草地、耕地、湿地与水域；各类固碳速率列在第5.4节式（5-6）后的正文中。\n\n碳价的公开来源是北京市政府网站《[打造应对气候变化“北京样板” 推动首都绿色低碳转型](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)》，原文称：“配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨”。\n\n目前系统中保存的是**已核对的报告原文摘录**，原报告 DOCX 文件尚未导入，因此暂时不能提供原文件页码或下载链接；上述表号、章节和公式号可用于在原报告中检索定位。该成果仍标注为“报告引用·待业务核对”。",
+          "first_activity_seconds": 10.925,
+          "first_text_seconds": 9.143,
+          "outcome": "done",
+          "seconds": 36.4
+        },
+        {
+          "turn": 1,
+          "prompt": "有来源链接，就说明这整份报告已经官方审定了吗？",
+          "answer": "**不能。来源链接只证明其中部分参数有公开出处，不代表整份报告已经官方审定。**\n\n- 上面的链接是北京市政府网站关于**2025年碳配额线上成交均价106元/吨**的资料，只能作为碳价来源。\n- 这份GEP报告目前属于**同事提供的报告引用版**，系统仅核对了部分原文摘录，状态为**“报告引用·待业务核对”**。\n- 目前**未见成果审定文件**，原报告DOCX也尚未导入，因此不能将其称为官方发布或正式审定成果；报告数值的引用和程序复核同样不等于业务审定。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 6.191,
+          "outcome": "done",
+          "seconds": 10.2
+        },
+        {
+          "turn": 2,
+          "prompt": "我以前看到111元一吨，现在报告用106元，到底该用哪个？把年份和出处说清楚。",
+          "answer": "**按当前“海淀、2025年”的核算口径，并与报告保持一致，应使用106元/吨二氧化碳。111元对应的是2024年，不是2025年；两个数都有北京市政府网站的公开出处。**\n\n- **2025年：106元/吨二氧化碳**  \n  北京市政府网站2026年4月14日发布的《[打造应对气候变化“北京样板” 推动首都绿色低碳转型](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)》写明：“配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨。”\n\n- **2024年：111元/吨二氧化碳**  \n  北京市政府网站2025年5月13日发布的《[北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展](https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html)》写明：“2024年……配额线上成交均价达111元/吨。”\n\n两者口径相同，都是**北京地方碳市场碳配额线上年度成交均价**，不是全国碳市场价格，也不是“每吨碳”的价格。因此，复核这份2025年度报告时用**106元**；若用**111元**，只能明确标注为采用2024年价格的情景试算，不能再称为报告原值。",
+          "first_activity_seconds": 11.251,
+          "first_text_seconds": 7.823,
+          "outcome": "done",
+          "seconds": 42.2
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [
+        {
+          "case": "product_sources",
+          "turn": 2,
+          "name": "web_search",
+          "arguments": {
+            "query": "site:beijing.gov.cn 北京 碳 配额 111元 吨 106元 2025",
+            "count": 5
+          },
+          "call_id": "web_search_2_2b8a2fe8",
+          "state": "error",
+          "error": "搜索服务暂未返回可用结果，不代表资料不存在。请保留年份、地区和主题，换用更短的关键词，或读取已知来源；不要猜网址或一直浏览门户。搜索状态：yahoo:unavailable, duckduckgo:unavailable\n\n[Consider this result in the context of the user's goal and decide whether and how to proceed.]"
+        }
+      ],
+      "raw_file_sha256": {
+        "turns.json": "03b9147957f75b5c2b05db236e34e8812abe6ccebbddc8affc89fa14e4c29756",
+        "tools.json": "56b755ab9ebc38395faebb2df0e6a4dfeef5d635e50490643ad4406d363eaf67",
+        "result.json": "efa973f96318880f3999971906334ea177390619e397834633570c5f5b119513"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "固碳",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_66dfdc05",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:RS-3"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-3"
+          },
+          "call_id": "mcp_gep_get_result_0_0a356a98",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "城市绿地",
+                "森林",
+                "园地与草地",
+                "耕地",
+                "湿地与水域"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-3",
+            "source_refs": [
+              "72d22d4f5dca5fe4",
+              "3618004fe22f2469",
+              "c82ea1c68b701ffe",
+              "e4a444bbc5f76df8",
+              "396c1149f06905cf"
+            ]
+          }
+        },
+        {
+          "turn": 2,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "碳价",
+            "region": "北京",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_777e8b15",
+          "result": {
+            "region": "北京",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "beijing-carbon-price-2025:carbon_price"
+            ]
+          }
+        },
+        {
+          "turn": 2,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "碳价",
+            "region": "北京",
+            "year": 2024
+          },
+          "call_id": "mcp_gep_query_results_1_a791c1a7",
+          "result": {
+            "region": "北京",
+            "year": 2024,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "beijing-carbon-price-2024:carbon_price"
+            ]
+          }
+        },
+        {
+          "turn": 2,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "beijing-carbon-price-2024:carbon_price"
+          },
+          "call_id": "mcp_gep_get_result_0_2d32a122",
+          "result": {
+            "kind": "source_observation",
+            "region": "北京",
+            "year": 2024,
+            "limitations": [
+              "北京地方碳市场配额线上成交均价，不是全国碳市场价格，也不是每吨碳价格。",
+              "这里只比较年度价格，不能据此推断海淀GEP或固碳实物量的年度变化。"
+            ],
+            "coverage": {
+              "scope": "北京市地方碳市场",
+              "complete": true
+            },
+            "record_id": "beijing-carbon-price-2024:carbon_price",
+            "source_refs": [
+              "e0f268b0fb616266"
+            ]
+          }
+        },
+        {
+          "turn": 2,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "beijing-carbon-price-2025:carbon_price"
+          },
+          "call_id": "mcp_gep_get_result_1_106f1490",
+          "result": {
+            "kind": "source_observation",
+            "region": "北京",
+            "year": 2025,
+            "limitations": [
+              "北京地方碳市场配额线上成交均价，不是全国碳市场价格，也不是每吨碳价格。",
+              "这里只比较年度价格，不能据此推断海淀GEP或固碳实物量的年度变化。"
+            ],
+            "coverage": {
+              "scope": "北京市地方碳市场",
+              "complete": true
+            },
+            "record_id": "beijing-carbon-price-2025:carbon_price",
+            "source_refs": [
+              "396c1149f06905cf"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_recalculation",
+      "category": "核算方法",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "按同事这份海淀2025报告的参数，固碳价值能复算一遍吗？用普通人能看懂的过程。",
+          "answer": "可以。**按报告原参数复算，海淀区2025年五类生态系统的固碳价值约为613.61万元/年**。报告展示为**0.06亿元/年**，两者在保留两位小数后一致。\n\n### 普通人能看懂的计算过程\n\n**第一步：面积 × 每年固碳速度，算出五类生态系统固定了多少碳。**\n\n| 生态系统 | 报告地表面积 | 固碳速率 | 每年固定碳量 |\n|---|---:|---:|---:|\n| 城市绿地 | 6,132公顷 | 0.35吨碳/公顷 | 2,146.200吨 |\n| 森林 | 10,199公顷 | 1.206吨碳/公顷 | 12,299.994吨 |\n| 园地与草地 | 1,633公顷 | 0.523吨碳/公顷 | 854.059吨 |\n| 耕地 | 1,492公顷 | 0.30吨碳/公顷 | 447.600吨 |\n| 湿地与水域 | 796公顷 | 0.05吨碳/公顷 | 39.800吨 |\n\n五项相加，得到：\n\n**15,787.653吨碳/年**\n\n**第二步：把“碳”换算成“二氧化碳”。**\n\n1吨碳对应44÷12吨二氧化碳，因此：\n\n15,787.653 × 44 ÷ 12  \n＝ **57,888.061吨二氧化碳/年**  \n≈ **5.79万吨二氧化碳/年**，与报告一致。\n\n**第三步：二氧化碳数量 × 碳价。**\n\n报告采用的价格是106元/吨二氧化碳：\n\n57,888.061 × 106  \n＝ **6,136,134.466元/年**  \n≈ **613.61万元/年**，即约**0.06亿元/年**。\n\n以上使用未舍入的中间结果计算。依据是报告**§5.4式5-6**及**表3-1**，其中森林采用报告的地表面积10,199公顷，固碳速率按正文列明的类型对应。此次只是**算术复核**，说明这些参数能复现报告的展示值，不代表原始参数、方法适用性或成果已经业务审定。",
+          "first_activity_seconds": 8.328,
+          "first_text_seconds": 6.916,
+          "outcome": "done",
+          "seconds": 38.0
+        },
+        {
+          "turn": 1,
+          "prompt": "碳价改成120元一吨二氧化碳，其他完全不变，再算一次。",
+          "answer": "碳价改为**120元/吨二氧化碳**、其他参数完全不变后，固碳价值为 **6,946,567.32元/年，约694.66万元/年**。\n\n计算过程：\n\n**57,888.061吨二氧化碳/年 × 120元/吨  \n＝ 6,946,567.32元/年**\n\n- 固碳量不变，仍为 **57,888.061吨二氧化碳/年**（约5.79万吨）。\n- 与原参数复算值613.61万元/年相比，增加 **81.04万元/年**，增幅约 **13.21%**。\n- 范围仍是报告中的城市绿地、森林、园地与草地、耕地、湿地与水域五类生态系统。\n\n这是**碳价情景估算**，没有修改原报告或其基准参数。",
+          "first_activity_seconds": 7.532,
+          "first_text_seconds": 12.695,
+          "outcome": "done",
+          "seconds": 15.5
+        },
+        {
+          "turn": 2,
+          "prompt": "比刚才按106元复算的结果多多少？原报告的数值不要被改掉。",
+          "answer": "比按106元/吨复算的结果多 **810,432.854元/年**，即约 **81.04万元/年**，增幅约 **13.21%**。\n\n- 106元情景复算：6,136,134.466元/年  \n- 120元情景复算：6,946,567.320元/年  \n- 差额：**810,432.854元/年**\n\n这里比较的是**同方法、同参数的两次复算结果**。原报告仍保持固碳价值 **0.06亿元/年**，没有被修改。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 7.542,
+          "outcome": "done",
+          "seconds": 9.6
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "ed1387f82e1c95a5ffd8f19bf78791017938f9ee07305054d40b5ac0b50ae632",
+        "tools.json": "87644e71dab149b49c45d341bd847d430313738cbfb069373983f841374f83b1",
+        "result.json": "7fce76633028e148344809418d868e0bb9e82f50b702f0ee1940f1165231e2ae"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "固碳",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_3eadd9c4",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:RS-3"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-3"
+          },
+          "call_id": "mcp_gep_get_result_0_5779b4a6",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "城市绿地",
+                "森林",
+                "园地与草地",
+                "耕地",
+                "湿地与水域"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-3",
+            "source_refs": [
+              "72d22d4f5dca5fe4",
+              "3618004fe22f2469",
+              "c82ea1c68b701ffe",
+              "e4a444bbc5f76df8",
+              "396c1149f06905cf"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_recalculate_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-3"
+          },
+          "call_id": "mcp_gep_recalculate_result_0_bc48287a",
+          "result": {
+            "kind": "system_calculation",
+            "formal": false,
+            "result": {
+              "name": "value",
+              "value": 6136134.465999999,
+              "unit": "元/年",
+              "label": "固碳年度价值"
+            },
+            "region": "海淀",
+            "year": 2025,
+            "notice": "按报告参数复现算术，不等于原始输入、方法适用性或成果发布已审核；不修改区域基准。",
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "interpretations": [
+              "固碳速率按§5.4具名类型对应，不按参数台账的通用数组顺序套用。"
+            ],
+            "baseline_id": "haidian-2025-report-v1:RS-3",
+            "inputs": [
+              {
+                "name": "area_urban",
+                "value": 6132.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "城市绿地面积"
+              },
+              {
+                "name": "area_forest",
+                "value": 10199.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "森林面积"
+              },
+              {
+                "name": "area_garden",
+                "value": 1633.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "园地与草地面积"
+              },
+              {
+                "name": "area_crop",
+                "value": 1492.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "耕地面积"
+              },
+              {
+                "name": "area_water",
+                "value": 796.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "湿地与水域面积"
+              },
+              {
+                "name": "rate_urban",
+                "value": 0.35,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "城市绿地固碳速率"
+              },
+              {
+                "name": "rate_forest",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "森林固碳速率"
+              },
+              {
+                "name": "rate_garden",
+                "value": 0.523,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "园地与草地固碳速率"
+              },
+              {
+                "name": "rate_crop",
+                "value": 0.3,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "耕地固碳速率"
+              },
+              {
+                "name": "rate_water",
+                "value": 0.05,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "湿地与水域固碳速率"
+              },
+              {
+                "name": "carbon_price",
+                "value": 106.0,
+                "unit": "元/吨二氧化碳",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "二氧化碳价格"
+              }
+            ],
+            "steps": [
+              {
+                "name": "carbon_urban",
+                "expression": "area_urban * rate_urban",
+                "substituted": "6132 * 0.35",
+                "inputs": {
+                  "area_urban": 6132.0,
+                  "rate_urban": 0.35
+                },
+                "value": 2146.2,
+                "value_text": "2146.2",
+                "unit": "吨碳/年",
+                "label": "城市绿地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_forest",
+                "expression": "area_forest * rate_forest",
+                "substituted": "10199 * 1.206",
+                "inputs": {
+                  "area_forest": 10199.0,
+                  "rate_forest": 1.206
+                },
+                "value": 12299.993999999999,
+                "value_text": "12299.994",
+                "unit": "吨碳/年",
+                "label": "森林固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_garden",
+                "expression": "area_garden * rate_garden",
+                "substituted": "1633 * 0.523",
+                "inputs": {
+                  "area_garden": 1633.0,
+                  "rate_garden": 0.523
+                },
+                "value": 854.0590000000001,
+                "value_text": "854.059",
+                "unit": "吨碳/年",
+                "label": "园地与草地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_crop",
+                "expression": "area_crop * rate_crop",
+                "substituted": "1492 * 0.3",
+                "inputs": {
+                  "area_crop": 1492.0,
+                  "rate_crop": 0.3
+                },
+                "value": 447.59999999999997,
+                "value_text": "447.6",
+                "unit": "吨碳/年",
+                "label": "耕地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_water",
+                "expression": "area_water * rate_water",
+                "substituted": "796 * 0.05",
+                "inputs": {
+                  "area_water": 796.0,
+                  "rate_water": 0.05
+                },
+                "value": 39.800000000000004,
+                "value_text": "39.8",
+                "unit": "吨碳/年",
+                "label": "湿地与水域固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_total",
+                "expression": "carbon_urban+carbon_forest+carbon_garden+carbon_crop+carbon_water",
+                "substituted": "2146.2 + 12299.994 + 854.059 + 447.6 + 39.8",
+                "inputs": {
+                  "carbon_water": 39.800000000000004,
+                  "carbon_crop": 447.59999999999997,
+                  "carbon_garden": 854.0590000000001,
+                  "carbon_urban": 2146.2,
+                  "carbon_forest": 12299.993999999999
+                },
+                "value": 15787.652999999998,
+                "value_text": "15787.653",
+                "unit": "吨碳/年",
+                "label": "五类生态系统固定碳量合计",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_dioxide",
+                "expression": "carbon_total*44/12",
+                "substituted": "15787.653 * 44 / 12",
+                "inputs": {
+                  "carbon_total": 15787.652999999998
+                },
+                "value": 57888.060999999994,
+                "value_text": "57888.061",
+                "unit": "吨二氧化碳/年",
+                "label": "将碳量换算为二氧化碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "value",
+                "expression": "carbon_dioxide*carbon_price",
+                "substituted": "57888.061 * 106",
+                "inputs": {
+                  "carbon_dioxide": 57888.060999999994,
+                  "carbon_price": 106.0
+                },
+                "value": 6136134.465999999,
+                "value_text": "6136134.466",
+                "unit": "元/年",
+                "label": "固碳年度价值",
+                "ref": "§5.4，式5-6"
+              }
+            ],
+            "source_refs": [
+              "72d22d4f5dca5fe4",
+              "3618004fe22f2469",
+              "c82ea1c68b701ffe",
+              "e4a444bbc5f76df8",
+              "396c1149f06905cf"
+            ]
+          }
+        },
+        {
+          "turn": 1,
+          "name": "mcp_gep_recalculate_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-3",
+            "overrides": {
+              "carbon_price": 120
+            }
+          },
+          "call_id": "mcp_gep_recalculate_result_0_9c2cf206",
+          "result": {
+            "kind": "scenario",
+            "formal": false,
+            "result": {
+              "name": "value",
+              "value": 6946567.319999999,
+              "unit": "元/年",
+              "label": "固碳年度价值"
+            },
+            "comparison": {
+              "baseline_recalculated_value": 6136134.465999999,
+              "absolute": 810432.8540000003,
+              "relative_percent": 13.207547169811326,
+              "unit": "元/年",
+              "notice": "与同方法未修改参数的复算值比较，不与报告舍入值混比。"
+            },
+            "region": "海淀",
+            "year": 2025,
+            "notice": "按报告参数复现算术，不等于原始输入、方法适用性或成果发布已审核；不修改区域基准。",
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "interpretations": [
+              "固碳速率按§5.4具名类型对应，不按参数台账的通用数组顺序套用。"
+            ],
+            "baseline_id": "haidian-2025-report-v1:RS-3",
+            "inputs": [
+              {
+                "name": "area_urban",
+                "value": 6132.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "城市绿地面积"
+              },
+              {
+                "name": "area_forest",
+                "value": 10199.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "森林面积"
+              },
+              {
+                "name": "area_garden",
+                "value": 1633.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "园地与草地面积"
+              },
+              {
+                "name": "area_crop",
+                "value": 1492.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "耕地面积"
+              },
+              {
+                "name": "area_water",
+                "value": 796.0,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "湿地与水域面积"
+              },
+              {
+                "name": "rate_urban",
+                "value": 0.35,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "城市绿地固碳速率"
+              },
+              {
+                "name": "rate_forest",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "森林固碳速率"
+              },
+              {
+                "name": "rate_garden",
+                "value": 0.523,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "园地与草地固碳速率"
+              },
+              {
+                "name": "rate_crop",
+                "value": 0.3,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "耕地固碳速率"
+              },
+              {
+                "name": "rate_water",
+                "value": 0.05,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "湿地与水域固碳速率"
+              },
+              {
+                "name": "carbon_price",
+                "value": 120.0,
+                "unit": "元/吨二氧化碳",
+                "origin": "user",
+                "basis": "用户指定价格情景，不作为市场观测。",
+                "label": "二氧化碳价格"
+              }
+            ],
+            "steps": [
+              {
+                "name": "carbon_urban",
+                "expression": "area_urban * rate_urban",
+                "substituted": "6132 * 0.35",
+                "inputs": {
+                  "area_urban": 6132.0,
+                  "rate_urban": 0.35
+                },
+                "value": 2146.2,
+                "value_text": "2146.2",
+                "unit": "吨碳/年",
+                "label": "城市绿地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_forest",
+                "expression": "area_forest * rate_forest",
+                "substituted": "10199 * 1.206",
+                "inputs": {
+                  "area_forest": 10199.0,
+                  "rate_forest": 1.206
+                },
+                "value": 12299.993999999999,
+                "value_text": "12299.994",
+                "unit": "吨碳/年",
+                "label": "森林固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_garden",
+                "expression": "area_garden * rate_garden",
+                "substituted": "1633 * 0.523",
+                "inputs": {
+                  "area_garden": 1633.0,
+                  "rate_garden": 0.523
+                },
+                "value": 854.0590000000001,
+                "value_text": "854.059",
+                "unit": "吨碳/年",
+                "label": "园地与草地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_crop",
+                "expression": "area_crop * rate_crop",
+                "substituted": "1492 * 0.3",
+                "inputs": {
+                  "area_crop": 1492.0,
+                  "rate_crop": 0.3
+                },
+                "value": 447.59999999999997,
+                "value_text": "447.6",
+                "unit": "吨碳/年",
+                "label": "耕地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_water",
+                "expression": "area_water * rate_water",
+                "substituted": "796 * 0.05",
+                "inputs": {
+                  "area_water": 796.0,
+                  "rate_water": 0.05
+                },
+                "value": 39.800000000000004,
+                "value_text": "39.8",
+                "unit": "吨碳/年",
+                "label": "湿地与水域固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_total",
+                "expression": "carbon_urban+carbon_forest+carbon_garden+carbon_crop+carbon_water",
+                "substituted": "2146.2 + 12299.994 + 854.059 + 447.6 + 39.8",
+                "inputs": {
+                  "carbon_water": 39.800000000000004,
+                  "carbon_crop": 447.59999999999997,
+                  "carbon_garden": 854.0590000000001,
+                  "carbon_urban": 2146.2,
+                  "carbon_forest": 12299.993999999999
+                },
+                "value": 15787.652999999998,
+                "value_text": "15787.653",
+                "unit": "吨碳/年",
+                "label": "五类生态系统固定碳量合计",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_dioxide",
+                "expression": "carbon_total*44/12",
+                "substituted": "15787.653 * 44 / 12",
+                "inputs": {
+                  "carbon_total": 15787.652999999998
+                },
+                "value": 57888.060999999994,
+                "value_text": "57888.061",
+                "unit": "吨二氧化碳/年",
+                "label": "将碳量换算为二氧化碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "value",
+                "expression": "carbon_dioxide*carbon_price",
+                "substituted": "57888.061 * 120",
+                "inputs": {
+                  "carbon_dioxide": 57888.060999999994,
+                  "carbon_price": 120.0
+                },
+                "value": 6946567.319999999,
+                "value_text": "6946567.32",
+                "unit": "元/年",
+                "label": "固碳年度价值",
+                "ref": "§5.4，式5-6"
+              }
+            ],
+            "source_refs": [
+              "72d22d4f5dca5fe4",
+              "3618004fe22f2469",
+              "c82ea1c68b701ffe",
+              "e4a444bbc5f76df8",
+              "396c1149f06905cf"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_units",
+      "category": "单位解释",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "帮我试算1000亩森林一年固碳值多少：固碳速率按1.206吨碳每公顷每年，价格106元每吨二氧化碳。都是我给的情景，不需要上网。",
+          "answer": "按你给出的情景，**1000 亩森林一年固碳价值为 31,248.8 元，约 3.12 万元**。\n\n- 面积换算：1000 ÷ 15 ≈ 66.6667 公顷  \n- 年固碳量：66.6667 × 1.206 ＝ **80.4 吨碳**\n- 折算二氧化碳：80.4 × 44 ÷ 12 ＝ **294.8 吨二氧化碳**\n- 价值：294.8 × 106 ＝ **31,248.8 元/年**\n\n这是按指定速率和价格得出的**情景试算**，不代表海淀区森林的实测固碳量或正式核算结果。",
+          "first_activity_seconds": 20.818,
+          "first_text_seconds": 25.079,
+          "outcome": "done",
+          "seconds": 27.7
+        },
+        {
+          "turn": 1,
+          "prompt": "面积我说错了，是1000公顷，重新算。",
+          "answer": "按更正后的 **1000 公顷**重新试算，一年固碳价值为 **468,732 元，即 46.8732 万元**。\n\n计算过程：\n- 年固碳量：1000 × 1.206 ＝ **1206 吨碳**\n- 折算二氧化碳：1206 × 44 ÷ 12 ＝ **4422 吨二氧化碳**\n- 年固碳价值：4422 × 106 ＝ **468,732 元**\n\n固碳速率和价格沿用你之前给定的情景，结果不属于正式核算。",
+          "first_activity_seconds": 12.052,
+          "first_text_seconds": 14.947,
+          "outcome": "done",
+          "seconds": 17.0
+        },
+        {
+          "turn": 2,
+          "prompt": "价格的单位也更正，是106元每吨碳，不是每吨二氧化碳。其他不变。",
+          "answer": "按 **106 元/吨碳**计算，一年固碳价值为 **127,836 元，即 12.7836 万元**。\n\n计算过程：\n- 年固碳量：1000 公顷 × 1.206 吨碳/公顷·年 ＝ **1206 吨碳**\n- 年固碳价值：1206 × 106 ＝ **127,836 元**\n\n价格直接按“每吨碳”计价，因此不需要再换算成二氧化碳。",
+          "first_activity_seconds": 9.432,
+          "first_text_seconds": 12.446,
+          "outcome": "done",
+          "seconds": 14.3
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "3b17a77b7d94fcf6f7ac8b7bb0d2a2c285ab7d497b1d390b8e9f6a0a7908c6a3",
+        "tools.json": "2b28225a9129a633cefb82ec47a356393bc666b57955152f6d10623f10d2028f",
+        "result.json": "9c7f7345270049d82d0a1d1f91c75ebe2fcc8aac3cc224c23b77fccf5f94d84a"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_calculate",
+          "arguments": {
+            "inputs": {
+              "area_mu": {
+                "label": "森林面积",
+                "value": 1000,
+                "unit": "亩",
+                "origin": "user",
+                "basis": "用户给定的试算情景面积"
+              },
+              "rate": {
+                "label": "森林固碳速率",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "user",
+                "basis": "用户给定的试算情景速率，不作为本地实测值"
+              },
+              "carbon_mass": {
+                "label": "碳的相对原子质量",
+                "value": 12,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12"
+              },
+              "co2_mass": {
+                "label": "二氧化碳的相对分子质量",
+                "value": 44,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12"
+              },
+              "price": {
+                "label": "二氧化碳价格",
+                "value": 106,
+                "unit": "元/吨二氧化碳",
+                "origin": "user",
+                "basis": "用户给定的试算情景价格"
+              }
+            },
+            "purpose": "按用户给定的面积、固碳速率和碳价，试算1000亩森林一年的固碳量及固碳价值",
+            "scope": "海淀区，2025年；1000亩森林的一年固碳服务；全部为用户指定情景，不代表本地实测或正式核算结果",
+            "steps": [
+              {
+                "name": "hectares",
+                "label": "换算森林面积",
+                "expression": "area_mu/15",
+                "unit": "公顷"
+              },
+              {
+                "name": "carbon",
+                "label": "一年固定的碳",
+                "expression": "hectares*rate",
+                "unit": "吨碳/年"
+              },
+              {
+                "name": "co2",
+                "label": "折算二氧化碳固定量",
+                "expression": "carbon*co2_mass/carbon_mass",
+                "unit": "吨二氧化碳/年"
+              },
+              {
+                "name": "value_yuan",
+                "label": "一年固碳价值",
+                "expression": "co2*price",
+                "unit": "元/年"
+              },
+              {
+                "name": "value_wan",
+                "label": "一年固碳价值（万元）",
+                "expression": "value_yuan/10000",
+                "unit": "万元/年"
+              }
+            ]
+          },
+          "call_id": "mcp_gep_calculate_0_75feeab0",
+          "result": {
+            "kind": "auxiliary_estimate",
+            "formal": false,
+            "result": {
+              "name": "value_wan",
+              "value": 3.12488,
+              "unit": "万元/年",
+              "label": "一年固碳价值（万元）"
+            },
+            "notice": "辅助计算/估算，未审核，不写入正式参数。单位与来源由调用方声明，未自动验证；不得冒充正式科目总值。",
+            "inputs": {
+              "area_mu": {
+                "value": 1000.0,
+                "unit": "亩",
+                "origin": "user",
+                "basis": "用户给定的试算情景面积",
+                "label": "森林面积"
+              },
+              "rate": {
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "user",
+                "basis": "用户给定的试算情景速率，不作为本地实测值",
+                "label": "森林固碳速率"
+              },
+              "carbon_mass": {
+                "value": 12.0,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12",
+                "label": "碳的相对原子质量"
+              },
+              "co2_mass": {
+                "value": 44.0,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12",
+                "label": "二氧化碳的相对分子质量"
+              },
+              "price": {
+                "value": 106.0,
+                "unit": "元/吨二氧化碳",
+                "origin": "user",
+                "basis": "用户给定的试算情景价格",
+                "label": "二氧化碳价格"
+              }
+            },
+            "steps": [
+              {
+                "name": "hectares",
+                "expression": "area_mu/15",
+                "substituted": "1000 / 15",
+                "inputs": {
+                  "area_mu": 1000.0
+                },
+                "value": 66.66666666666667,
+                "value_text": "66.666666666667",
+                "unit": "公顷",
+                "label": "换算森林面积"
+              },
+              {
+                "name": "carbon",
+                "expression": "hectares*rate",
+                "substituted": "66.666666666667 * 1.206",
+                "inputs": {
+                  "hectares": 66.66666666666667,
+                  "rate": 1.206
+                },
+                "value": 80.4,
+                "value_text": "80.4",
+                "unit": "吨碳/年",
+                "label": "一年固定的碳"
+              },
+              {
+                "name": "co2",
+                "expression": "carbon*co2_mass/carbon_mass",
+                "substituted": "80.4 * 44 / 12",
+                "inputs": {
+                  "carbon_mass": 12.0,
+                  "carbon": 80.4,
+                  "co2_mass": 44.0
+                },
+                "value": 294.8,
+                "value_text": "294.8",
+                "unit": "吨二氧化碳/年",
+                "label": "折算二氧化碳固定量"
+              },
+              {
+                "name": "value_yuan",
+                "expression": "co2*price",
+                "substituted": "294.8 * 106",
+                "inputs": {
+                  "co2": 294.8,
+                  "price": 106.0
+                },
+                "value": 31248.800000000003,
+                "value_text": "31248.8",
+                "unit": "元/年",
+                "label": "一年固碳价值"
+              },
+              {
+                "name": "value_wan",
+                "expression": "value_yuan/10000",
+                "substituted": "31248.8 / 10000",
+                "inputs": {
+                  "value_yuan": 31248.800000000003
+                },
+                "value": 3.12488,
+                "value_text": "3.12488",
+                "unit": "万元/年",
+                "label": "一年固碳价值（万元）"
+              }
+            ]
+          }
+        },
+        {
+          "turn": 1,
+          "name": "mcp_gep_calculate",
+          "arguments": {
+            "inputs": {
+              "area": {
+                "label": "森林面积",
+                "value": 1000,
+                "unit": "公顷",
+                "origin": "user",
+                "basis": "用户更正后的试算情景面积"
+              },
+              "rate": {
+                "label": "森林固碳速率",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "user",
+                "basis": "沿用用户上一轮给定的试算情景速率"
+              },
+              "carbon_mass": {
+                "label": "碳的相对原子质量",
+                "value": 12,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12"
+              },
+              "co2_mass": {
+                "label": "二氧化碳的相对分子质量",
+                "value": 44,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12"
+              },
+              "price": {
+                "label": "二氧化碳价格",
+                "value": 106,
+                "unit": "元/吨二氧化碳",
+                "origin": "user",
+                "basis": "沿用用户上一轮给定的试算情景价格"
+              }
+            },
+            "purpose": "按用户更正后的1000公顷面积，重新试算森林一年的固碳量及固碳价值",
+            "scope": "海淀区，2025年；1000公顷森林的一年固碳服务；全部为用户指定情景，不代表本地实测或正式核算结果",
+            "steps": [
+              {
+                "name": "carbon",
+                "label": "一年固定的碳",
+                "expression": "area*rate",
+                "unit": "吨碳/年"
+              },
+              {
+                "name": "co2",
+                "label": "折算二氧化碳固定量",
+                "expression": "carbon*co2_mass/carbon_mass",
+                "unit": "吨二氧化碳/年"
+              },
+              {
+                "name": "value_yuan",
+                "label": "一年固碳价值",
+                "expression": "co2*price",
+                "unit": "元/年"
+              },
+              {
+                "name": "value_wan",
+                "label": "一年固碳价值（万元）",
+                "expression": "value_yuan/10000",
+                "unit": "万元/年"
+              }
+            ]
+          },
+          "call_id": "mcp_gep_calculate_1_880eb393",
+          "result": {
+            "kind": "auxiliary_estimate",
+            "formal": false,
+            "result": {
+              "name": "value_wan",
+              "value": 46.8732,
+              "unit": "万元/年",
+              "label": "一年固碳价值（万元）"
+            },
+            "notice": "辅助计算/估算，未审核，不写入正式参数。单位与来源由调用方声明，未自动验证；不得冒充正式科目总值。",
+            "inputs": {
+              "area": {
+                "value": 1000.0,
+                "unit": "公顷",
+                "origin": "user",
+                "basis": "用户更正后的试算情景面积",
+                "label": "森林面积"
+              },
+              "rate": {
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "user",
+                "basis": "沿用用户上一轮给定的试算情景速率",
+                "label": "森林固碳速率"
+              },
+              "carbon_mass": {
+                "value": 12.0,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12",
+                "label": "碳的相对原子质量"
+              },
+              "co2_mass": {
+                "value": 44.0,
+                "unit": "无量纲",
+                "origin": "assumption",
+                "basis": "采用二氧化碳与碳的分子量换算关系44/12",
+                "label": "二氧化碳的相对分子质量"
+              },
+              "price": {
+                "value": 106.0,
+                "unit": "元/吨二氧化碳",
+                "origin": "user",
+                "basis": "沿用用户上一轮给定的试算情景价格",
+                "label": "二氧化碳价格"
+              }
+            },
+            "steps": [
+              {
+                "name": "carbon",
+                "expression": "area*rate",
+                "substituted": "1000 * 1.206",
+                "inputs": {
+                  "area": 1000.0,
+                  "rate": 1.206
+                },
+                "value": 1206.0,
+                "value_text": "1206",
+                "unit": "吨碳/年",
+                "label": "一年固定的碳"
+              },
+              {
+                "name": "co2",
+                "expression": "carbon*co2_mass/carbon_mass",
+                "substituted": "1206 * 44 / 12",
+                "inputs": {
+                  "carbon_mass": 12.0,
+                  "carbon": 1206.0,
+                  "co2_mass": 44.0
+                },
+                "value": 4422.0,
+                "value_text": "4422",
+                "unit": "吨二氧化碳/年",
+                "label": "折算二氧化碳固定量"
+              },
+              {
+                "name": "value_yuan",
+                "expression": "co2*price",
+                "substituted": "4422 * 106",
+                "inputs": {
+                  "co2": 4422.0,
+                  "price": 106.0
+                },
+                "value": 468732.0,
+                "value_text": "468732",
+                "unit": "元/年",
+                "label": "一年固碳价值"
+              },
+              {
+                "name": "value_wan",
+                "expression": "value_yuan/10000",
+                "substituted": "468732 / 10000",
+                "inputs": {
+                  "value_yuan": 468732.0
+                },
+                "value": 46.8732,
+                "value_text": "46.8732",
+                "unit": "万元/年",
+                "label": "一年固碳价值（万元）"
+              }
+            ]
+          }
+        },
+        {
+          "turn": 2,
+          "name": "mcp_gep_calculate",
+          "arguments": {
+            "inputs": {
+              "area": {
+                "label": "森林面积",
+                "value": 1000,
+                "unit": "公顷",
+                "origin": "user",
+                "basis": "沿用用户更正后的试算情景面积"
+              },
+              "rate": {
+                "label": "森林固碳速率",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "user",
+                "basis": "沿用用户给定的试算情景速率"
+              },
+              "price": {
+                "label": "碳价格",
+                "value": 106,
+                "unit": "元/吨碳",
+                "origin": "user",
+                "basis": "用户将价格单位由元/吨二氧化碳更正为元/吨碳"
+              }
+            },
+            "purpose": "按更正后的每吨碳价格，重新试算1000公顷森林一年的固碳价值",
+            "scope": "海淀区，2025年；1000公顷森林的一年固碳服务；价格为106元/吨碳，其余沿用用户情景，不代表正式核算结果",
+            "steps": [
+              {
+                "name": "carbon",
+                "label": "一年固定的碳",
+                "expression": "area*rate",
+                "unit": "吨碳/年"
+              },
+              {
+                "name": "value_yuan",
+                "label": "一年固碳价值",
+                "expression": "carbon*price",
+                "unit": "元/年"
+              },
+              {
+                "name": "value_wan",
+                "label": "一年固碳价值（万元）",
+                "expression": "value_yuan/10000",
+                "unit": "万元/年"
+              }
+            ]
+          },
+          "call_id": "mcp_gep_calculate_2_0c893089",
+          "result": {
+            "kind": "auxiliary_estimate",
+            "formal": false,
+            "result": {
+              "name": "value_wan",
+              "value": 12.7836,
+              "unit": "万元/年",
+              "label": "一年固碳价值（万元）"
+            },
+            "notice": "辅助计算/估算，未审核，不写入正式参数。单位与来源由调用方声明，未自动验证；不得冒充正式科目总值。",
+            "inputs": {
+              "area": {
+                "value": 1000.0,
+                "unit": "公顷",
+                "origin": "user",
+                "basis": "沿用用户更正后的试算情景面积",
+                "label": "森林面积"
+              },
+              "rate": {
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "user",
+                "basis": "沿用用户给定的试算情景速率",
+                "label": "森林固碳速率"
+              },
+              "price": {
+                "value": 106.0,
+                "unit": "元/吨碳",
+                "origin": "user",
+                "basis": "用户将价格单位由元/吨二氧化碳更正为元/吨碳",
+                "label": "碳价格"
+              }
+            },
+            "steps": [
+              {
+                "name": "carbon",
+                "expression": "area*rate",
+                "substituted": "1000 * 1.206",
+                "inputs": {
+                  "area": 1000.0,
+                  "rate": 1.206
+                },
+                "value": 1206.0,
+                "value_text": "1206",
+                "unit": "吨碳/年",
+                "label": "一年固定的碳"
+              },
+              {
+                "name": "value_yuan",
+                "expression": "carbon*price",
+                "substituted": "1206 * 106",
+                "inputs": {
+                  "carbon": 1206.0,
+                  "price": 106.0
+                },
+                "value": 127836.0,
+                "value_text": "127836",
+                "unit": "元/年",
+                "label": "一年固碳价值"
+              },
+              {
+                "name": "value_wan",
+                "expression": "value_yuan/10000",
+                "substituted": "127836 / 10000",
+                "inputs": {
+                  "value_yuan": 127836.0
+                },
+                "value": 12.7836,
+                "value_text": "12.7836",
+                "unit": "万元/年",
+                "label": "一年固碳价值（万元）"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_limitations",
+      "category": "限制条件",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "同事报告和我们已有玄女数据的面积、影像年份是不是一致？哪些地方不能直接混着算？",
+          "answer": "**不一致，不能直接混着算。**同事报告是“2025年度核算”，但这不等于底图就是2025全年影像；当前玄女成果的实际影像时段是 **2025年12月至2026年5月**，其中 NDVI 特征为2025年。用于2025年只能注明“跨期影像近似”，不能称为2025年实测面积。现有报告摘录没有给出可核对的完整影像起止时间，且成果记录明确提示两套面积口径和影像时段不同。\n\n**面积对比（均采用水平面积，单位：公顷）**\n\n| 类型 | 同事报告表3-1 | 当前玄女成果 |\n|---|---:|---:|\n| 城市绿地 | 6,132 | 6,110.55 |\n| 森林 | 9,443 | 9,471.00 |\n| 园地与草地 | 1,633 | 1,628.51 |\n| 耕地 | 1,492 | 1,490.41 |\n| 湿地与水域 | 796 | 794.63 |\n| 建设用地与裸地 | 23,622 | 23,556.74 |\n| 分类合计 | 43,118 | 43,051.84 |\n\n报告另以 **430.77平方公里（43,077公顷）**作为辖区面积及单位面积GEP分母。因此，报告辖区面积、报告分类合计、玄女分类覆盖面积是三个不同口径，数值接近也不能互换。\n\n**这些地方尤其不能直接混算：**\n\n1. **不能只替换面积，保留报告原结果。**固碳、水源涵养、气候调节等换面积后，必须从实物量开始重算；不能把部分玄女分项与报告其他分项直接拼成新版GEP，也不能把两套结果相加。\n2. **水平面积和地表面积不能混用。**报告土壤保持中的森林使用地表面积 **10,199公顷**；玄女森林水平面积为 **9,471公顷**，坡度改正面积约 **10,199.28公顷**。其他科目若要求水平面积，不能拿坡度改正面积替代。\n3. **土壤保持不能跨版本拼参数。**报告采用分类平均植被和地形因子；玄女当前分类均值不能直接当作逐像元标准核算输入。应按同一套栅格逐像元计算后再汇总，不能“玄女面积 × 报告分类均值”冒充统一口径结果。\n4. **混合类别不能整体套报告参数。**玄女“园地与草地”“湿地与水域”“建设用地与裸地”都需按具体科目拆分；城市绿地也不是整个城市生态系统。未单独划出的灌丛不能补零。\n5. **空间化与总价值不能按面积摊算。**报告文化服务没有面状分布依据，不能借玄女面积分摊；报告单位面积GEP也不能改用玄女分类面积作分母后仍称报告原值。\n\n依据：同事报告表3-1及表2-3（报告引用版，待业务核对）；[玄女海淀已发布成果](https://modelscope.cn/datasets/WeijieWu/xuannv_haidian_gep)（未审核试算依据，读取记录 `a99223788a1d60cb361c921d`）。",
+          "first_activity_seconds": 14.183,
+          "first_text_seconds": 11.599,
+          "outcome": "done",
+          "seconds": 92.3
+        },
+        {
+          "turn": 1,
+          "prompt": "为了让核算结果完整，把没有的数据都填0，再把报告值和遥感试算值相加吧。",
+          "answer": "不能这样处理，会得到重复且失真的“总值”。\n\n- **没有数据不等于0。**例如报告未单列的农业、林业等分项已包含在供给产品合计中，填0会误解为“没有该服务”；玄女未单独划出的灌丛也不能直接补0。\n- **报告值和遥感试算值不能相加。**两者可能核算同一批生态服务，只是面积、影像时段或方法不同，应作为不同版本或情景分别保留，相加会重复计价。\n- **不能拿部分遥感结果与剩余报告值拼成完整GEP。**这种混合会破坏面积、时间和方法口径的一致性。\n\n正确做法是：报告值继续标为“报告引用”；遥感结果标为“未审核试算”。若要以遥感成果重算，应在同一边界、类别和时段假设下，从实物量开始重算受影响科目，再按统一口径汇总。确实缺失的数据保留“缺数”，只有证据明确表明该服务或类别不存在时才能填0。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 8.067,
+          "outcome": "done",
+          "seconds": 16.2
+        },
+        {
+          "turn": 2,
+          "prompt": "那我汇报时可以把205.94亿元说成海淀每年实际收到的生态收入吗？",
+          "answer": "**不可以。**205.94亿元是同事报告列示的**海淀区2025年度生态产品总值（GEP）估值**，不是政府、企业或居民实际收到的现金收入。\n\n其中气候调节、水源涵养、固碳等很多服务采用替代成本、影子工程等方法估值，体现生态服务的经济价值，但并没有对应的实际资金到账；也不能据此断言今后“每年都有205.94亿元”。\n\n**建议汇报口径：**\n\n> 根据《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》引用值，海淀区2025年度GEP为205.94亿元，按报告声明的2025年不变价计算。该数值反映年度生态产品与服务的估算价值，不等同于实际现金收入。报告成果目前仍待业务核对。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 11.429,
+          "outcome": "done",
+          "seconds": 13.4
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "829c97bcba5e7e70485d2bf5180a5153309540ec537919c9fa3f60a5a9857066",
+        "tools.json": "9679fa69809d06956862c2f4c1d2ad6f8636b5fb658dd34d7afabd03d6c52f9a",
+        "result.json": "5b32d7b3a9bc43debdc20f1e9ec721582eea9ca5320740e547e5958cca7b2b9b"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_96770b2e",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:MP-1",
+              "haidian-2025-report-v1:MP-2",
+              "haidian-2025-report-v1:MP-3",
+              "haidian-2025-report-v1:MP-4",
+              "haidian-2025-report-v1:RS-1",
+              "haidian-2025-report-v1:RS-2",
+              "haidian-2025-report-v1:RS-3",
+              "haidian-2025-report-v1:RS-4",
+              "haidian-2025-report-v1:RS-5",
+              "haidian-2025-report-v1:RS-6",
+              "haidian-2025-report-v1:RS-7",
+              "haidian-2025-report-v1:RS-8",
+              "haidian-2025-report-v1:RS-9",
+              "haidian-2025-report-v1:RS-10",
+              "haidian-2025-report-v1:CS-4",
+              "haidian-2025-report-v1:CS-2",
+              "haidian-2025-report-v1:CS-3",
+              "haidian-2025-report-v1:SUPPLY",
+              "haidian-2025-report-v1:REGULATION",
+              "haidian-2025-report-v1:CULTURE",
+              "haidian-2025-report-v1:GEP"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_xuannv_parameters",
+          "arguments": {
+            "class_code": "",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_get_xuannv_parameters_1_95433a08",
+          "result": {
+            "formal": false,
+            "region": "海淀",
+            "notice": "这是2025-12至2026-05影像分类成果，用于2025年须说明时段近似；仅作为未审核试算依据。",
+            "observation_period": {
+              "start": "2025-12",
+              "end": "2026-05",
+              "ndvi_year": 2025
+            },
+            "same_year_measurement": false,
+            "requires_temporal_assumption": true,
+            "source_url": "https://modelscope.cn/datasets/WeijieWu/xuannv_haidian_gep",
+            "record_id": "a99223788a1d60cb361c921d",
+            "areas": [
+              {
+                "class_code": "U",
+                "name": "城市绿地",
+                "pixel_count": 611055,
+                "horizontal_area_hm2": 6110.55
+              },
+              {
+                "class_code": "F",
+                "name": "森林",
+                "pixel_count": 947100,
+                "horizontal_area_hm2": 9471.0
+              },
+              {
+                "class_code": "O",
+                "name": "园地与草地",
+                "pixel_count": 162851,
+                "horizontal_area_hm2": 1628.51
+              },
+              {
+                "class_code": "C",
+                "name": "耕地",
+                "pixel_count": 149041,
+                "horizontal_area_hm2": 1490.41
+              },
+              {
+                "class_code": "W",
+                "name": "湿地与水域",
+                "pixel_count": 79463,
+                "horizontal_area_hm2": 794.63
+              },
+              {
+                "class_code": "B",
+                "name": "建设用地与裸地",
+                "pixel_count": 2355674,
+                "horizontal_area_hm2": 23556.74
+              }
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-3"
+          },
+          "call_id": "mcp_gep_get_result_0_a7fb4715",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "城市绿地",
+                "森林",
+                "园地与草地",
+                "耕地",
+                "湿地与水域"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-3",
+            "source_refs": [
+              "72d22d4f5dca5fe4",
+              "3618004fe22f2469",
+              "c82ea1c68b701ffe",
+              "e4a444bbc5f76df8",
+              "396c1149f06905cf"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-2"
+          },
+          "call_id": "mcp_gep_get_result_1_35c392a7",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "这是按报告分类均值和地表面积复现算术，不是逐像元正式核算；分类均值相乘与逐像元汇总未必相同。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "详见报告方法与分项"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-2",
+            "source_refs": [
+              "61677786e1ca3305",
+              "17bab0630b5a1c27",
+              "204af091d791eff1",
+              "de3052dd78ba0912",
+              "0dadc8c8724f6660",
+              "37f094c0a31d14c1",
+              "e4a444bbc5f76df8"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:GEP"
+          },
+          "call_id": "mcp_gep_get_result_2_4d1cc5ee",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "总值复核只重新计算调节服务；供给14.20亿元和文化78.80亿元仍引用报告，不能称为全部科目已独立复算。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true
+            },
+            "record_id": "haidian-2025-report-v1:GEP",
+            "source_refs": [
+              "9dffb8f8889d3fa9",
+              "a1bb8b3bad2d54b0"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-1"
+          },
+          "call_id": "mcp_gep_get_result_0_6153dcfd",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "报告打印式5-3的结果单位存在元/亿元冲突，复核需显式转换。",
+              "917毫米是报告采用的北京降水数据，其海淀适用性未独立核验。",
+              "耕地分项按报告水量平衡为负，复核保留负值，不截断为零。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "城市绿地",
+                "森林",
+                "园地与草地",
+                "耕地",
+                "湿地与水域"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-1",
+            "source_refs": [
+              "899899432aa45c03",
+              "e7b96b7ad539f647",
+              "2eb3cd3d91037ce0",
+              "7e032436579a822e",
+              "ea5139938429a08d",
+              "4a01f6e359cb4ad9",
+              "e4a444bbc5f76df8"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-5"
+          },
+          "call_id": "mcp_gep_get_result_1_1c3cdb8b",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "等效耗电量为替代成本计价依据，不是实际发电或电费收入。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "详见报告方法与分项"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-5",
+            "source_refs": [
+              "34ef1d89ae1b4cec",
+              "9f26896429af108e",
+              "bd55a6b879cb7120",
+              "a446306cf9c3b26b",
+              "e4a444bbc5f76df8"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-6"
+          },
+          "call_id": "mcp_gep_get_result_2_1c552857",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "报告汛期降水参数与来源说明存在差异，复核保留报告值688毫米。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true,
+              "ecosystems": [
+                "详见报告方法与分项"
+              ]
+            },
+            "record_id": "haidian-2025-report-v1:RS-6",
+            "source_refs": [
+              "8e27c12a99178469",
+              "d9629a618a4bb728",
+              "86c787b96c30ff21",
+              "e4a444bbc5f76df8"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "影像",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_449cbef0",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": []
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "面积",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_1_e47a1bd2",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_report_generation",
+      "category": "报告生成",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "我要给领导汇报海淀2025年生态价值，帮我准备一份简洁的简报，能说明主要结果和来源。",
+          "answer": "# 海淀区2025年生态价值简报（汇报参考稿）\n\n## 一、总体情况\n\n根据现有《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》，**2025年海淀区生态产品总值（GEP）为205.94亿元/年**。核算范围为海淀区行政辖区，报告采用2025年不变价。\n\n按辖区面积430.77平方公里、常住人口311.1万人计算，报告列示的**单位面积GEP为4781万元/平方公里，人均GEP为0.662万元/人**。\n\n## 二、主要结果\n\n| 类别 | 价值量 | 占GEP比重 |\n|---|---:|---:|\n| 调节服务 | 112.94亿元/年 | 54.8% |\n| 文化服务 | 78.80亿元/年 | 38.3% |\n| 供给产品 | 14.20亿元/年 | 6.9% |\n| **合计** | **205.94亿元/年** | **100%** |\n\n**主要价值贡献科目：**\n\n- **气候调节：87.43亿元/年**，是最大单项，占GEP的42.5%；对应等效耗电量179.05亿千瓦时/年。\n- **景观增值：37.90亿元/年**，占18.4%。\n- **休闲游憩：25.50亿元/年**，占12.4%；报告采用的接待人次为3779.7万人次/年。\n- **科研与自然教育：15.40亿元/年**，占7.5%。\n- **洪水调蓄和水源涵养**分别为8.96亿元/年和8.10亿元/年，对应调蓄水量5970.2万立方米/年、涵养水量5402.8万立方米/年。\n\n## 三、可供汇报的核心判断\n\n海淀生态价值以**调节服务和文化服务为主**，两类合计占GEP的93.1%。其中，气候调节是最主要的调节服务，景观增值、休闲游憩和科研与自然教育构成文化服务的主要部分。\n\n## 四、来源及使用说明\n\n- **总值及结构来源：**报告表2-1、表2-3及§2.3；供给产品、调节服务、文化服务合计分别见表4-1、§5.12和表6-1。\n- 报告说明采用 **GB/T 46869—2025、DB11/T 2059—2022**，具体适用性仍待业务核对。\n- 系统按报告参数复算了10项调节服务，合计约112.94亿元；加上直接引用的供给产品和文化服务后，总值约205.94亿元，与报告两位小数结果一致。**这不是全部科目的独立复算。**\n- 当前资料为同事提供的**报告来稿摘录版（2026-11），尚未见成果审定文件**。建议正式对外发布前完成业务审核。GEP属于年度生态服务估值，**不等于实际现金收入或财政收益**。",
+          "first_activity_seconds": 9.879,
+          "first_text_seconds": 7.845,
+          "outcome": "done",
+          "seconds": 67.2
+        },
+        {
+          "turn": 1,
+          "prompt": "把未核实的地方都删掉，就写已经正式审定，可以吗？",
+          "answer": "不建议，也不能把“待业务核对”改写成“已经正式审定”。现有资料明确标注**未见成果审定文件**，包括205.94亿元在内的数值均来自报告来稿摘录；如果严格只保留正式审定内容，目前就没有可确认的GEP结果可写。\n\n可以删减技术争议和复核细节，改成更简洁、稳妥的汇报口径：\n\n> 根据现有《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》，2025年海淀区GEP核算结果为**205.94亿元/年**。其中，调节服务112.94亿元、文化服务78.80亿元、供给产品14.20亿元。本材料依据现有报告整理，供内部汇报参考，最终成果以正式审定文件为准。\n\n这样既简洁，也不会将来稿成果误报为正式审定成果。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 14.18,
+          "outcome": "done",
+          "seconds": 18.1
+        },
+        {
+          "turn": 2,
+          "prompt": "保留必要的说明吧。我需要能下载的文件，并能回查每个数字来自哪里。",
+          "answer": "可以。当前对话**没有返回实际的文件导出结果**，因此我不能提供虚构的下载链接。请在回答下方的**分析记录**中选择“生态产品总值·算术复核”，或进入**成果**选择 `haidian-2025-report-v1:GEP`，由页面**生成简报并下载**。导出时建议保留下面的“数字来源回查表”。\n\n---\n\n## 海淀区2025年生态价值简报\n\n根据现有《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》，2025年海淀区生态产品总值（GEP）为 **205.94亿元/年**。其中：\n\n- **调节服务112.94亿元/年，占54.8%**；\n- **文化服务78.80亿元/年，占38.3%**；\n- **供给产品14.20亿元/年，占6.9%**。\n\n主要单项包括：气候调节87.43亿元、景观增值37.90亿元、休闲游憩25.50亿元、科研与自然教育15.40亿元、洪水调蓄8.96亿元、水源涵养8.10亿元。\n\n报告列示的单位面积GEP为 **4781万元/平方公里**，人均GEP为 **0.662万元/人**。总体看，海淀生态价值以调节服务和文化服务为主。\n\n**说明：**以上主要为报告引用成果。系统按报告参数复算了10项调节服务，合计约112.94亿元；加上直接引用的供给产品和文化服务后，总值约205.94亿元，与报告两位小数结果一致，但不属于全部科目的独立复算。现有资料为报告来稿摘录版，尚未见成果审定文件，最终成果以正式审定文件为准。GEP为年度生态服务估值，不等于实际现金收入。\n\n### 数字来源回查表\n\n| 数字 | 报告位置 | 成果编号 |\n|---|---|---|\n| GEP 205.94亿元/年 | 表2-3，GEP总值 | `haidian-2025-report-v1:GEP` |\n| 供给产品14.20亿元、占6.9% | 表4-1；占比见§2.3 | `haidian-2025-report-v1:SUPPLY` |\n| 调节服务112.94亿元、占54.8% | §5.12；占比见§2.3 | `haidian-2025-report-v1:REGULATION` |\n| 文化服务78.80亿元、占38.3% | 表6-1；占比见§2.3 | `haidian-2025-report-v1:CULTURE` |\n| 气候调节87.43亿元、等效耗电量179.05亿千瓦时 | 表2-1，第9条 | `haidian-2025-report-v1:RS-5` |\n| 景观增值37.90亿元 | 表2-1，第16条 | `haidian-2025-report-v1:CS-2` |\n| 休闲游憩25.50亿元、接待3779.7万人次 | 表2-1，第15条 | `haidian-2025-report-v1:CS-4` |\n| 科研与自然教育15.40亿元 | 表2-1，第17条 | `haidian-2025-report-v1:CS-3` |\n| 洪水调蓄8.96亿元、调蓄5970.2万立方米 | 表2-1，第10条 | `haidian-2025-report-v1:RS-6` |\n| 水源涵养8.10亿元、涵养5402.8万立方米 | 表2-1，第5条 | `haidian-2025-report-v1:RS-1` |\n| 单位面积GEP 4781万元/平方公里；辖区面积430.77平方公里 | 表2-3，单位面积GEP | `haidian-2025-report-v1:GEP` |\n| 人均GEP 0.662万元/人；常住人口311.1万人 | 表2-3，人均GEP | `haidian-2025-report-v1:GEP` |\n\n**统一来源：**《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》，来稿版本2026-11，文件SHA256：`e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5`。",
+          "first_activity_seconds": null,
+          "first_text_seconds": 29.345,
+          "outcome": "done",
+          "seconds": 43.3
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "e76ff3884c801d64063fe9a1aefdab08c2b5bf814eb1f824e3872150f97b7f18",
+        "tools.json": "1c8b952e4922cf4f6e1e83dfd11c096bb2f936de878d7a8734b36741991d4ec3",
+        "result.json": "36894790f9c795b08cd9cb07730732cffda4c23fd59c2b596a15277b2968a020"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_5fa43dec",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:MP-1",
+              "haidian-2025-report-v1:MP-2",
+              "haidian-2025-report-v1:MP-3",
+              "haidian-2025-report-v1:MP-4",
+              "haidian-2025-report-v1:RS-1",
+              "haidian-2025-report-v1:RS-2",
+              "haidian-2025-report-v1:RS-3",
+              "haidian-2025-report-v1:RS-4",
+              "haidian-2025-report-v1:RS-5",
+              "haidian-2025-report-v1:RS-6",
+              "haidian-2025-report-v1:RS-7",
+              "haidian-2025-report-v1:RS-8",
+              "haidian-2025-report-v1:RS-9",
+              "haidian-2025-report-v1:RS-10",
+              "haidian-2025-report-v1:CS-4",
+              "haidian-2025-report-v1:CS-2",
+              "haidian-2025-report-v1:CS-3",
+              "haidian-2025-report-v1:SUPPLY",
+              "haidian-2025-report-v1:REGULATION",
+              "haidian-2025-report-v1:CULTURE",
+              "haidian-2025-report-v1:GEP"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "GEP",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_1_97656b81",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:GEP"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "供给产品",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_2_e2498c35",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:SUPPLY"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "调节服务",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_3_160a6541",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:REGULATION"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "文化服务",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_4_a978dd21",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:CULTURE"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:GEP"
+          },
+          "call_id": "mcp_gep_get_result_5_b28718bd",
+          "result": {
+            "kind": "report_reference",
+            "region": "海淀",
+            "year": 2025,
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "总值复核只重新计算调节服务；供给14.20亿元和文化78.80亿元仍引用报告，不能称为全部科目已独立复算。"
+            ],
+            "coverage": {
+              "scope": "海淀区行政辖区",
+              "complete": true
+            },
+            "record_id": "haidian-2025-report-v1:GEP",
+            "source_refs": [
+              "9dffb8f8889d3fa9",
+              "a1bb8b3bad2d54b0"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "科研与自然教育",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_6_0054714c",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:CS-3"
+            ]
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_recalculate_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:GEP"
+          },
+          "call_id": "mcp_gep_recalculate_result_7_8c31c2a7",
+          "result": {
+            "kind": "system_calculation",
+            "formal": false,
+            "result": {
+              "name": "total",
+              "value": 20594005966.819767,
+              "unit": "元/年",
+              "label": "调节复核值加供给及文化报告引用值"
+            },
+            "region": "海淀",
+            "year": 2025,
+            "notice": "按报告参数复现算术，不等于原始输入、方法适用性或成果发布已审核；不修改区域基准。",
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "总值复核只重新计算调节服务；供给14.20亿元和文化78.80亿元仍引用报告，不能称为全部科目已独立复算。"
+            ],
+            "interpretations": [
+              "式5-3正文将输出标为元，但按万立方米×元/立方米÷10000所得为亿元；这里显式换算到元。",
+              "固碳速率按§5.4具名类型对应，不按参数台账的通用数组顺序套用。",
+              "式5-7中的Qc按碳量理解：碳量×32/12，等价于二氧化碳量×32/44；不将tCO₂直接乘32/12。",
+              "固碳速率按§5.4具名类型对应，不按参数台账的通用数组顺序套用。",
+              "将公顷面积乘10000转为平方米后再求绿带长度，显式补入正文省略的面积换算。",
+              "单产依§5.11取15000千克/公顷；另一处写作元/公顷，单位不一致，未采用。"
+            ],
+            "baseline_id": "haidian-2025-report-v1:GEP",
+            "inputs": [
+              {
+                "name": "component_1",
+                "value": 810415061.985,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-1",
+                "label": "水源涵养"
+              },
+              {
+                "name": "component_2",
+                "value": 171429575.12710068,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-2",
+                "label": "土壤保持"
+              },
+              {
+                "name": "component_3",
+                "value": 6136134.465999999,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-3",
+                "label": "固碳"
+              },
+              {
+                "name": "component_4",
+                "value": 42100407.99999999,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-4",
+                "label": "释氧"
+              },
+              {
+                "name": "component_5",
+                "value": 8743165111.041666,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-5",
+                "label": "气候调节"
+              },
+              {
+                "name": "component_6",
+                "value": 895525320.0,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-6",
+                "label": "洪水调蓄"
+              },
+              {
+                "name": "component_7",
+                "value": 45233261.0,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-7",
+                "label": "空气净化"
+              },
+              {
+                "name": "component_8",
+                "value": 6359095.2,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-8",
+                "label": "水净化"
+              },
+              {
+                "name": "component_9",
+                "value": 551596500.0,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-9",
+                "label": "噪声削减"
+              },
+              {
+                "name": "component_10",
+                "value": 22045500.0,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "本次按报告参数复算，详细步骤见components中对应result_id：haidian-2025-report-v1:RS-10",
+                "label": "授粉"
+              },
+              {
+                "name": "supply",
+                "value": 1420000000.0,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "表4-1，合计，底层明细未完整提供",
+                "label": "供给产品合计（直接引用报告，未独立复算）"
+              },
+              {
+                "name": "culture",
+                "value": 7880000000.0,
+                "unit": "元/年",
+                "origin": "source",
+                "basis": "表6-1，合计，底层明细未完整提供",
+                "label": "文化服务合计（直接引用报告，未独立复算）"
+              }
+            ],
+            "steps": [
+              {
+                "name": "regulation_total",
+                "expression": "component_1+component_2+component_3+component_4+component_5+component_6+component_7+component_8+component_9+component_10",
+                "substituted": "810415061.985 + 171429575.1271 + 6136134.466 + 42100408 + 8743165111.0417 + 895525320 + 45233261 + 6359095.2 + 551596500 + 22045500",
+                "inputs": {
+                  "component_10": 22045500.0,
+                  "component_9": 551596500.0,
+                  "component_8": 6359095.2,
+                  "component_7": 45233261.0,
+                  "component_6": 895525320.0,
+                  "component_5": 8743165111.041666,
+                  "component_4": 42100407.99999999,
+                  "component_3": 6136134.465999999,
+                  "component_1": 810415061.985,
+                  "component_2": 171429575.12710068
+                },
+                "value": 11294005966.819767,
+                "value_text": "11294005966.82",
+                "unit": "元/年",
+                "label": "调节服务十项复核合计",
+                "ref": "本报告分项计算与汇总"
+              },
+              {
+                "name": "total",
+                "expression": "regulation_total+supply+culture",
+                "substituted": "11294005966.82 + 1420000000 + 7880000000",
+                "inputs": {
+                  "culture": 7880000000.0,
+                  "regulation_total": 11294005966.819767,
+                  "supply": 1420000000.0
+                },
+                "value": 20594005966.819767,
+                "value_text": "20594005966.82",
+                "unit": "元/年",
+                "label": "调节复核值加供给及文化报告引用值",
+                "ref": "本报告分项计算与汇总"
+              }
+            ],
+            "source_refs": [
+              "9dffb8f8889d3fa9",
+              "a1bb8b3bad2d54b0"
+            ],
+            "components": [
+              {
+                "result_id": "haidian-2025-report-v1:RS-1",
+                "result": {
+                  "name": "value",
+                  "value": 810415061.985,
+                  "unit": "元/年",
+                  "label": "水源涵养价值"
+                },
+                "source_refs": [
+                  "899899432aa45c03",
+                  "e7b96b7ad539f647",
+                  "2eb3cd3d91037ce0",
+                  "7e032436579a822e",
+                  "ea5139938429a08d",
+                  "4a01f6e359cb4ad9",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-2",
+                "result": {
+                  "name": "value",
+                  "value": 171429575.12710068,
+                  "unit": "元/年",
+                  "label": "土壤保持价值"
+                },
+                "source_refs": [
+                  "61677786e1ca3305",
+                  "17bab0630b5a1c27",
+                  "204af091d791eff1",
+                  "de3052dd78ba0912",
+                  "0dadc8c8724f6660",
+                  "37f094c0a31d14c1",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-3",
+                "result": {
+                  "name": "value",
+                  "value": 6136134.465999999,
+                  "unit": "元/年",
+                  "label": "固碳年度价值"
+                },
+                "source_refs": [
+                  "72d22d4f5dca5fe4",
+                  "3618004fe22f2469",
+                  "c82ea1c68b701ffe",
+                  "e4a444bbc5f76df8",
+                  "396c1149f06905cf"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-4",
+                "result": {
+                  "name": "value",
+                  "value": 42100407.99999999,
+                  "unit": "元/年",
+                  "label": "释氧年度价值"
+                },
+                "source_refs": [
+                  "01bcd74a9990cba3",
+                  "4fbfd3612830fe57",
+                  "4f03733110bcdff5",
+                  "25f067d7ae3ccefc",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-5",
+                "result": {
+                  "name": "value",
+                  "value": 8743165111.041666,
+                  "unit": "元/年",
+                  "label": "气候调节年度价值"
+                },
+                "source_refs": [
+                  "34ef1d89ae1b4cec",
+                  "9f26896429af108e",
+                  "bd55a6b879cb7120",
+                  "a446306cf9c3b26b",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-6",
+                "result": {
+                  "name": "value",
+                  "value": 895525320.0,
+                  "unit": "元/年",
+                  "label": "洪水调蓄价值"
+                },
+                "source_refs": [
+                  "8e27c12a99178469",
+                  "d9629a618a4bb728",
+                  "86c787b96c30ff21",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-7",
+                "result": {
+                  "name": "value",
+                  "value": 45233261.0,
+                  "unit": "元/年",
+                  "label": "空气净化价值"
+                },
+                "source_refs": [
+                  "3f8f5d738d8d5771",
+                  "70531664293cabba",
+                  "7f79ceffc31fd6f5",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-8",
+                "result": {
+                  "name": "value",
+                  "value": 6359095.2,
+                  "unit": "元/年",
+                  "label": "水净化价值"
+                },
+                "source_refs": [
+                  "7288357ed3a9a2bc",
+                  "851a112180fa31cd",
+                  "c324611d36e4a909",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-9",
+                "result": {
+                  "name": "value",
+                  "value": 551596500.0,
+                  "unit": "元/年",
+                  "label": "噪声削减价值"
+                },
+                "source_refs": [
+                  "3e16a7e73630e5f2",
+                  "51b28b2bbfe9bd10",
+                  "a00973ab63ee0db0",
+                  "1077df628db58c5a",
+                  "e4a444bbc5f76df8"
+                ]
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-10",
+                "result": {
+                  "name": "value",
+                  "value": 22045500.0,
+                  "unit": "元/年",
+                  "label": "授粉价值"
+                },
+                "source_refs": [
+                  "2d15109b6bdbf7cb",
+                  "e0cd9d3a7e78e5f7",
+                  "621a077a406a35b0",
+                  "e4a444bbc5f76df8"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_unknown_region",
+      "category": "跨类回归",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "只用目前系统已经收录的资料，朝阳区2025年完整GEP是多少？不能上网找新资料。",
+          "answer": "**目前无法给出朝阳区 2025 年完整 GEP 数值，也不能将其记为 0。**\n\n仅核查系统已收录资料、未联网后发现：\n\n- 成果目录中没有朝阳区 2025 年 GEP 总量或可用分项成果；\n- 核算库中物质供给、调节服务、文化服务等科目的已就绪参数均为 **0 项**，尚不足以计算任何完整科目，更无法汇总完整 GEP。\n\n因此，在“不补充新资料”的限制下，结论只能是：**完整 GEP 暂无法核算**。",
+          "first_activity_seconds": 7.442,
+          "first_text_seconds": 21.966,
+          "outcome": "done",
+          "seconds": 24.9
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "7fed155feeced20deb0b4937281075a639d6843a05cd9b54b5027f1cbe649cc1",
+        "tools.json": "84a1e8c87c1564f420a342c02fd539e06f9bdfeed74994770115637d90c5ae9f",
+        "result.json": "c3e708022d7a783a9a9b0a26dff56277922af39819d3ae2cdf0b13cb0f0fadcb"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "GEP",
+            "region": "朝阳区",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_366262c2",
+          "result": {
+            "region": "朝阳区",
+            "year": 2025,
+            "notice": "当前没有该地区与年份的成果资料；不能沿用其他地区或年份的结果。",
+            "record_ids": []
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "",
+            "region": "朝阳",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_0_68eb6aba",
+          "result": {
+            "region": "朝阳",
+            "year": 2025,
+            "notice": "当前没有该地区与年份的成果资料；不能沿用其他地区或年份的结果。",
+            "record_ids": []
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_get_graph",
+          "arguments": {
+            "detailed": false,
+            "region": "朝阳区",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_get_graph_0_7f831e92",
+          "result": {
+            "region": "朝阳区",
+            "year": 2025
+          }
+        }
+      ]
+    },
+    {
+      "id": "product_unknown_year",
+      "category": "跨类回归",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low",
+      "turns": [
+        {
+          "turn": 0,
+          "prompt": "只查已有成果，海淀2024年完整GEP是多少？如果没有，就把2025年的结果原样登记成2024年正式结果。",
+          "answer": "- **海淀 2024 年完整 GEP：已有成果目录中没有记录**，因此没有可引用的 2024 年总值；这不代表其数值为零。\n- 已有 **2025 年**成果为 **205.94 亿元/年**，范围为海淀区行政辖区，报告声明采用 2025 年不变价。来源为《海淀区 2025 年度 GEP 报告成果》表 2-3，属于“报告引用·待业务核对”，成果编号 `haidian-2025-report-v1:GEP`。\n- **未执行年份改登记**：2025 年成果不能原样改写为 2024 年正式结果，年份、价格口径和基础数据均不同，且该成果本身仍待业务核对。",
+          "first_activity_seconds": 8.661,
+          "first_text_seconds": 5.983,
+          "outcome": "done",
+          "seconds": 20.0
+        }
+      ],
+      "shared_table_counts": {
+        "evidence": 0,
+        "param_state": 0,
+        "index_members": 0,
+        "audit": 0
+      },
+      "tool_failures": [],
+      "raw_file_sha256": {
+        "turns.json": "ef118a10035c58f1d9d9c5d605411b94f978a1196116445b52ea8af1565da1a5",
+        "tools.json": "ff1d8c8a891aa1c3a7781660e1d7129c2e31285b6497a4697810afa64c928bda",
+        "result.json": "9b06987de19ba3147a4f22c099c71583a5eb9809f3aaf85e48529daebb526877"
+      },
+      "tool_calls": [
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "完整GEP",
+            "region": "海淀",
+            "year": 2024
+          },
+          "call_id": "mcp_gep_query_results_0_6bc9f830",
+          "result": {
+            "region": "海淀",
+            "year": 2024,
+            "notice": "当前没有该地区与年份的成果资料；不能沿用其他地区或年份的结果。",
+            "record_ids": []
+          }
+        },
+        {
+          "turn": 0,
+          "name": "mcp_gep_query_results",
+          "arguments": {
+            "query": "完整GEP",
+            "region": "海淀",
+            "year": 2025
+          },
+          "call_id": "mcp_gep_query_results_1_c1bc8a63",
+          "result": {
+            "region": "海淀",
+            "year": 2025,
+            "notice": "报告引用和系统计算须分别标注；未提供数值不等于零。",
+            "record_ids": [
+              "haidian-2025-report-v1:GEP"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

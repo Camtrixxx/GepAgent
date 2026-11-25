@@ -76,12 +76,16 @@ def test_trial_api_keeps_method_scope_and_calculation_trace(service, monkeypatch
 
 
 def test_refetching_updated_webpage_keeps_previous_snapshot_readable(service, monkeypatch):
+    from gep_core import network
     current = ["2024年海淀森林面积1000公顷，此处为足够长的来源正文。" * 8]
-    def fetch(url, **kwargs):
-        return httpx.Response(200, request=httpx.Request("GET", url),
+    def fetch(request):
+        assert request.url.host == "93.184.216.34"
+        assert request.headers["host"] == "example.org"
+        return httpx.Response(200, request=request,
                               headers={"content-type": "text/html"},
                               text=f"<html><body><article><p>{current[0]}</p></article></body></html>")
-    monkeypatch.setattr(httpx, "get", fetch)
+    monkeypatch.setattr(network, "_resolve", lambda *a: ["93.184.216.34"])
+    monkeypatch.setattr(network, "_client", lambda **kw: httpx.Client(transport=httpx.MockTransport(fetch)))
     first = service.snapshot_url("https://example.org/annual-report")
     original = Path(first["snapshot"]).read_text()
     same = service.snapshot_url("https://example.org/annual-report")
@@ -109,7 +113,9 @@ def test_reupload_same_text_with_new_author_keeps_original_provenance(service):
 ])
 def test_invalid_upload_is_recoverable_and_does_not_save_garbage(service, monkeypatch, filename, data):
     monkeypatch.setattr(web, "svc", service)
+    monkeypatch.setenv("GEP_ADMIN_TOKEN", "upload-test-maintainer")
     client = TestClient(web.app, raise_server_exceptions=False)
+    assert client.post("/api/access/login", json={"token": "upload-test-maintainer"}).status_code == 200
     response = client.post("/api/source/file", files={"file": (filename, data)})
     assert response.status_code < 500
     assert response.json()["error"] == "E_SOURCE"

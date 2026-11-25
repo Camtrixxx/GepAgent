@@ -1,0 +1,20 @@
+{
+  "review_date": "2026-11-25",
+  "production_data_modified": false,
+  "negative_controls": [
+    {
+      "mutation": "temporary copy only: change turn 1 result by +1 in its recorded monetary unit",
+      "rejected": true,
+      "failed_checks": [
+        "unit correction turn 1: actual calculation with correct amount"
+      ]
+    },
+    {
+      "mutation": "temporary copy only: append bytes to actual downloaded Word",
+      "rejected": true,
+      "failed_checks": [
+        "Word 0: downloaded file hash matches server receipt"
+      ]
+    }
+  ]
+}

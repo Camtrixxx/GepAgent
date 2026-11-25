@@ -26,6 +26,7 @@ try {
   );
   await page.screenshot({ path: "logs/ui-home.png" });
   await page.click("#nav-results");
+  await page.click("#open-maintenance");
   await page.waitForSelector(".result-card");
   assert.equal(await page.locator(".result-card").count(), 23);
   await page.screenshot({ path: "logs/ui-results.png" });
@@ -43,9 +44,7 @@ try {
     assert.ok((await page.locator(".source-quote").textContent()).length > 10);
     await page.click('[data-close="source-dialog"]');
   }
-  await page.locator("[data-edit]").first().click();
-  await page.waitForSelector("#edit-dialog[open]");
-  await page.click('[data-close="edit-dialog"]');
+  assert.equal(await page.locator("[data-edit]").count(), 0, "Anonymous visitors cannot edit shared parameters");
   await page.locator(".data-item .technical summary").first().click();
   await page.locator(".trial-editor input").first().fill("2");
   await page.locator("[data-trial]").first().click();
@@ -160,6 +159,7 @@ try {
     false,
   );
   await page.click("#welcome-results");
+  await page.click("#open-maintenance");
   await page.fill("#subject-search", "固碳");
   await page.click('[data-subject="RS-3"]');
   await page.waitForSelector(".trace-step");
@@ -172,7 +172,7 @@ try {
   await page.screenshot({ path: "logs/ui-mobile-trace.png" });
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: desktop/mobile, results, trace, evidence, edit dialog, trial, audit, event stream, safe links, history, cancellation.",
+    "PASS: desktop/mobile, results, trace, evidence, read-only edit boundary, trial, audit, event stream, safe links, history, cancellation.",
   );
 } finally {
   await browser.close();

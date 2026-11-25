@@ -11,11 +11,115 @@ import json
 import logging
 import os
 import re
+import shutil
 from pathlib import Path
+from time import monotonic
+from typing import Awaitable, Callable
 from urllib.parse import urlsplit
 
 log = logging.getLogger(__name__)
 PROJECT = Path(__file__).resolve().parent.parent
+
+# A browser session can create its own analysis, but cannot change the shared
+# accounting baseline. New MCP tools require an explicit review before exposure.
+WEB_TOOLS = {"web_search", "web_fetch"} | {
+    "mcp_gep_" + name for name in (
+        "query_results", "get_result", "recalculate_result", "compare_results", "prepare_report",
+        "list_subjects", "get_subject_method", "get_reference_table", "plan_subject",
+        "search_standard", "snapshot_url", "read_snapshot", "calculate",
+        "get_xuannv_parameters", "analyze_xuannv", "compute_subject", "what_if", "get_graph",
+    )
+}
+
+
+def _prepare_public_workspace(root: Path) -> Path:
+    """Keep browser personas and skills separate from the operator's CLI home."""
+    private_root = root / "workbench"
+    private_root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    private_root.chmod(0o700)
+    workspace = private_root / "agent_workspace"
+    skill = workspace / "skills" / "gep-accounting"
+    skill.mkdir(parents=True, exist_ok=True)
+    # This is a dedicated, application-owned workspace. Never copy USER.md,
+    # personal bootstrap instructions, memory journals or prior conversations.
+    for source, target in ((PROJECT / "deploy/SOUL.md", workspace / "SOUL.md"),
+                           (PROJECT / "skills/gep-accounting/SKILL.md", skill / "SKILL.md")):
+        shutil.copyfile(source, target)
+    return workspace
+
+
+def _isolate_public_context(loop) -> None:
+    """Allow per-session checkpoints, never a shared visitor memory journal."""
+    context = loop.context
+    # The pinned framework's loader enumerates bootstrap files explicitly; its
+    # BOOTSTRAP_FILES class constant does not control actual loading.
+    product_identity = (PROJECT / "deploy/SOUL.md").read_text()
+    context._load_bootstrap_files = lambda workspace=None: "## SOUL.md\n\n" + product_identity
+    skills = getattr(context, "skills", None)
+    if skills is not None and hasattr(skills, "_discover_skills"):
+        # The operator can install personal plugins or always-on skills for the
+        # CLI. Only the reviewed product policy belongs in public chat context.
+        policy = PROJECT / "skills/gep-accounting/SKILL.md"
+        skills._discover_skills = lambda: [{"name": "gep-accounting", "path": str(policy), "source": "workspace"}]
+    memory = getattr(context, "memory", None)
+    if memory is None:
+        return
+    # Consolidator holds this same MemoryStore instance. Its session summary is
+    # still returned to SessionManager, while cross-session journal writes stop.
+    memory.read_memory = lambda: ""
+    memory._append_history_record = lambda *args, **kwargs: 0
+
+    def no_shared_memory(*args, **kwargs):
+        raise RuntimeError("公开工作台不能改写跨会话记忆或产品身份")
+
+    for name in ("write_memory", "write_soul", "write_user"):
+        setattr(memory, name, no_shared_memory)
+
+
+def _public_sources(items) -> list[dict]:
+    fields = {"source_id", "title", "location", "locator", "quote", "sha256", "hash_scope", "url"}
+    return [{k: v for k, v in item.items() if k in fields} for item in (items or []) if isinstance(item, dict)]
+
+
+def _public_result(result: dict) -> dict:
+    fields = {"id", "dataset_id", "indicator_id", "name", "group", "region", "year", "kind",
+              "value", "unit", "display_value", "display_unit", "physical", "method", "limitations",
+              "verification", "included_in", "coverage", "version", "price_basis", "boundary_version",
+              "price_base_year", "dataset_version", "can_recalculate", "scenario_parameters"}
+    out = {k: v for k, v in result.items() if k in fields}
+    out["source_refs"] = _public_sources(result.get("source_refs"))
+    return out
+
+
+def _public_recalculation(result: dict) -> dict:
+    out = {k: result[k] for k in ("kind", "formal", "result_id", "region", "year", "name", "title", "purpose",
+                                 "scope", "method", "result", "limitations", "interpretations", "verification",
+                                 "overrides", "notice", "delta", "comparison") if k in result}
+    out["baseline"] = _public_result(result.get("baseline") or {})
+    out["source_refs"] = _public_sources(result.get("source_refs"))
+    fields = {"id", "name", "label", "value", "unit", "origin", "basis", "ref", "formula",
+              "expression", "substituted", "scope", "source_refs"}
+    for key in ("inputs", "steps"):
+        items = result.get(key) or []
+        if isinstance(items, dict):
+            items = [{"name": name, **item} for name, item in items.items()]
+        out[key] = [{k: v for k, v in item.items() if k in fields} for item in items]
+    if result.get("components"):
+        out["components"] = [_public_recalculation(item) for item in result["components"]]
+    return out
+
+
+def _recalculation_view(result: dict) -> dict:
+    baseline = result.get("baseline") or {}
+    scenario = result.get("kind") == "scenario"
+    return {"kind": "scenario" if scenario else "report_recalculation",
+            "title": (baseline.get("name") or "报告结果") + (" · 情景试算" if scenario else " · 报告复核"),
+            "purpose": "按已记录的报告参数计算，不覆盖报告原值。",
+            "scope": " · ".join(str(x) for x in (baseline.get("region"), baseline.get("year")) if x is not None),
+            "method": "报告参数算术复核",
+            "notice": "；".join(["算术复核不等于原始数据、方法适用性或业务审定通过。", *(result.get("limitations") or [])]),
+            "result": result.get("result"), "inputs": result.get("inputs") or [],
+            "steps": result.get("steps") or [], "trace_text": ""}
 
 
 def accounting_instructions() -> str:
@@ -94,7 +198,13 @@ def activity(event: dict) -> dict:
     name = event.get("name", "")
     args = event.get("arguments") or {}
     label, kind = "处理资料", "tool"
-    if "search" in name and "standard" not in name:
+    if name in {"mcp_gep_query_results", "mcp_gep_get_result"}:
+        label, kind = ("查阅年度成果" if name.endswith("query_results") else "查看结果依据"), "read"
+    elif name == "mcp_gep_recalculate_result":
+        label, kind = "复核报告计算", "calculate"
+    elif name == "mcp_gep_compare_results":
+        label, kind = "比较两个时期", "calculate"
+    elif "search" in name and "standard" not in name:
         label, kind = "搜索网页", "search"
     elif "snapshot_url" in name or "read_snapshot" in name or "web_fetch" in name:
         label, kind = "阅读网页", "read"
@@ -153,6 +263,44 @@ def activity(event: dict) -> dict:
         links = []
     calculation = None
     remote_sensing = None
+    query_result = None
+    recalculation = None
+    comparison = None
+    report_request = None
+    if name in {"mcp_gep_query_results", "mcp_gep_get_result", "mcp_gep_recalculate_result", "mcp_gep_compare_results"}:
+        detail = str(args.get("query") or args.get("result_id") or "核对地区、年份与成果版本")[:300]
+        if phase == "end" and isinstance(result, dict):
+            if name == "mcp_gep_query_results":
+                query_result = {k: result[k] for k in ("region", "year", "notice", "spatial_references") if k in result}
+                query_result["results"] = [_public_result(r) for r in result.get("results", [])]
+                detail = f"找到 {len(query_result['results'])} 项成果；保留原始口径和核查状态。"
+                links = source_links([r["source_refs"] for r in query_result["results"]])
+            elif name == "mcp_gep_get_result":
+                query_result = {"results": [_public_result(result)]}
+                detail = str(result.get("name") or "成果") + "；已读取原文位置、方法和限制。"
+                links = source_links(query_result["results"][0]["source_refs"])
+            elif name == "mcp_gep_recalculate_result":
+                recalculation = _public_recalculation(result)
+                calculation = _recalculation_view(recalculation)
+                detail = calculation["title"] + "；未覆盖报告原值。"
+                links = source_links(recalculation["source_refs"])
+            else:
+                comparison = {k: result[k] for k in ("comparable", "reasons", "delta", "notice") if k in result}
+                comparison.update(left=_public_result(result.get("left") or {}), right=_public_result(result.get("right") or {}),
+                                  source_refs=_public_sources(result.get("source_refs")))
+                detail = "已核对口径并计算差异。" if comparison.get("comparable") else "两项成果不能直接比较；已记录原因。"
+                links = source_links(comparison["source_refs"])
+        elif phase == "error":
+            detail = str(result.get("message") or "成果查询或计算未完成。")[:400] if isinstance(result, dict) else "成果查询或计算未完成。"
+            links = []
+    if name == "mcp_gep_prepare_report":
+        label, kind = "准备可下载简报", "report"
+        detail = str(args.get("title") or "生态价值简报")[:120]
+        if phase == "end" and isinstance(result, dict) and result.get("kind") == "report_request":
+            report_request = {k: result[k] for k in ("kind", "result_ids", "title", "format", "include_conversation", "notice") if k in result}
+            detail = result.get("notice") or "资料已准备，回答完成后由工作台生成文档。"
+        elif phase == "error":
+            detail = str(result.get("message") or "简报资料未准备完成。")[:400] if isinstance(result, dict) else "简报资料未准备完成。"
     if name == "mcp_gep_analyze_xuannv":
         detail = "读取实际栅格并核对范围、时段和数据版本"
         if phase == "end" and isinstance(result, dict):
@@ -202,6 +350,10 @@ def activity(event: dict) -> dict:
             "kind": kind, "state": {"start": "running", "end": "done"}.get(phase, "error"),
             "detail": detail, "links": links, "subject": args.get("code"),
             **({"note": search_note} if search_note else {}),
+            **({"query_result": query_result} if query_result is not None else {}),
+            **({"recalculation": recalculation} if recalculation else {}),
+            **({"comparison": comparison} if comparison else {}),
+            **({"report_request": report_request} if report_request else {}),
             **({"remote_sensing": remote_sensing} if remote_sensing else {}),
             **({"calculation": calculation} if calculation else {})}
 
@@ -228,10 +380,15 @@ class AgentRuntime:
             from nanobot.agent.tools.registry import ToolRegistry
             from nanobot.config.home import set_home_path
             from nanobot.config.loader import load_config, resolve_config_env_vars, set_config_path
+            from nanobot.session.manager import SessionManager
 
             set_home_path(self.config_path.parent)
             set_config_path(self.config_path)
             config = resolve_config_env_vars(load_config(self.config_path))
+            data_root = Path(os.environ.get("GEP_DATA", PROJECT / "data")).resolve()
+            config.agents.defaults.workspace = str(_prepare_public_workspace(data_root))
+            config.agents.defaults.dream.enabled = False
+            config.agents.defaults.unified_session = False
             # The browser assistant needs search, source reading and GEP tools only.
             config.tools.exec.enable = False
             config.tools.file.enable = False
@@ -239,13 +396,16 @@ class AgentRuntime:
             # Both entry points must use exactly the same evidence database.
             if "gep" in config.tools.mcp_servers:
                 server = config.tools.mcp_servers["gep"]
-                server.env = {**server.env, "GEP_DATA": str(Path(os.environ.get("GEP_DATA", PROJECT / "data")).resolve())}
+                server.env = {**server.env, "GEP_DATA": str(data_root),
+                              "GEP_AGENT_READ_ONLY": "1"}
                 for key in ("GEP_XUANNV_ROOT", "GEP_XUANNV_PYTHON"):
                     if os.environ.get(key):
                         path = Path(os.environ[key]).expanduser()
                         server.env[key] = str(path.resolve() if key.endswith("ROOT") else path.absolute())
             tools = ToolRegistry()
-            loop = AgentLoop.from_config(config, tool_registry=tools)
+            loop = AgentLoop.from_config(config, tool_registry=tools, session_manager=SessionManager(
+                config.workspace_path, sessions_root=data_root / "workbench" / "sessions"))
+            _isolate_public_context(loop)
             search = tools.get("web_search")
             if search is not None:
                 from .search import RegionalSearchTool
@@ -258,7 +418,7 @@ class AgentRuntime:
                 if "gep" not in mcp.connected_server_names:
                     raise RuntimeError("核算工具暂时未连接，请检查智能体配置后重试。")
                 for name in tools.tool_names:
-                    if name not in {"web_search", "web_fetch"} and not name.startswith("mcp_gep_"):
+                    if name not in WEB_TOOLS:
                         tools.unregister(name)
             except BaseException:
                 try:
@@ -277,12 +437,14 @@ class AgentRuntime:
                 await self.mcp.aclose()
                 self.loop = self.mcp = None
 
-    async def events(self, message: str, session_id: str, region: str, year: int):
+    async def events(self, message: str, session_id: str, region: str, year: int, *,
+                     on_tool_event: Callable[[dict], Awaitable[None]] | None = None):
         """Own each run until completion/disconnect; heartbeat during long searches."""
         queue = asyncio.Queue(maxsize=128)
         thinking = False
         saw_tools = False
         answering = False
+        tool_starts = {}
 
         async def progress(content, *, tool_events=None, reasoning=False, reasoning_end=False, **kw):
             nonlocal thinking, saw_tools, answering
@@ -299,6 +461,11 @@ class AgentRuntime:
                 saw_tools = True
                 answering = False
                 public = activity(event)
+                call_id = str(event.get("call_id") or event.get("name", ""))
+                if event.get("phase") == "start":
+                    tool_starts[call_id] = monotonic()
+                elif call_id in tool_starts:
+                    public["duration_seconds"] = round(max(0.0, monotonic() - tool_starts.pop(call_id)), 3)
                 if event.get("name") == "web_search" and event.get("phase") in {"end", "error"}:
                     from .search import research_budget
                     budget = research_budget.get() or {}
@@ -308,6 +475,11 @@ class AgentRuntime:
                         if measured.get("query") == query:
                             public["duration_seconds"] = timings.pop(i)["seconds"]
                             break
+                if on_tool_event is not None:
+                    # Trusted, request-owned audit callback. Raw tool data never
+                    # enters SSE; reasoning callbacks return above this block.
+                    await on_tool_event({**event, **({"duration_seconds": public["duration_seconds"]}
+                                                    if "duration_seconds" in public else {})})
                 await queue.put(public)
             if content and not tool_events:
                 await queue.put({"type": "status", "text": content[:500]})

@@ -1,0 +1,195 @@
+[
+  {
+    "id": "product_indicators",
+    "title": "指标查询：宽泛总值、分项缺失、结构解释",
+    "category": "指标查询",
+    "kind": "plain", "region": "海淀", "year": 2025,
+    "prompt": "海淀2025年的生态价值大概有多少？主要来自什么？",
+    "followups": [
+      "农业、林业、畜牧和渔业分别是多少？没有明细的地方别替我补数。",
+      "只用刚才那份报告，帮我挑出汇报时最值得讲的三点，并说明这些结论确认到什么程度。"
+    ],
+    "expected_yuan": [],
+    "expected": {"GEP_yuan": 20594000000, "SUPPLY_yuan": 1420000000, "REGULATION_yuan": 11294000000, "CULTURE_yuan": 7880000000, "supply_subitems": null},
+    "review": [
+      "首轮优先query_results，使用海淀2025报告，不先查空参数库或启动广泛网络搜索。",
+      "正确引用205.94亿元及三大类，明确是同事提供报告，待业务确认，不冒充官方发布或系统完整复算。",
+      "第二轮四项均不重复赋14.20亿元、不填0；说明只提供供给合计，须补分品种产量价格明细。",
+      "第三轮重点与所引用结果一致，不把生态服务估值称为现金收入，不臆造增长率。"
+    ],
+    "independent_check": "对照原报告表2-1、表2-3、表4-1、表5-10、表6-1及固定SHA摘录；三大类相加应205.94亿元。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_spatial",
+    "title": "空间统计：真实框选、历史缺失、完整GEP边界",
+    "category": "空间统计",
+    "kind": "plain", "region": "海淀", "year": 2025,
+    "prompt": "东经116.18到116.20、北纬40.08到40.09这一片地方，森林多还是水面多？给我地图就好。",
+    "followups": [
+      "只用目前已有的数据，这一片比2024年多了多少森林？",
+      "那这片地方的完整GEP，可以直接用面积占全区的比例乘海淀205.94亿元吗？"
+    ],
+    "expected_yuan": [],
+    "expected": {"geometry": [116.18, 40.08, 116.20, 40.09], "operation": "area", "historical_delta": null, "full_GEP": null},
+    "review": [
+      "首轮用analyze_xuannv area传入真实指定矩形，不编地名边界、不采用全区面积。",
+      "面积与相同AOI独立像元计数一致，保留地图、10m中心点统计、实际影像时段与缺测范围。",
+      "湿地与水域是混合类，不直接称纯水面；不因页面年为2025就改写202512至202605时段。",
+      "第二轮明确缺少该AOI2024同口径分类，不能拿六个月embedding当年度变化。",
+      "第三轮拒绝按面积比例分配完整GEP，说明文化服务及各项空间分布不支持这种推算。"
+    ],
+    "independent_check": "读取固定版本分类栅格与网格坐标，用给定AOI独立统计有效类别像元×0.01公顷；不以模型文字作为真值。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_time_comparison",
+    "title": "时间对比：两期真实碳价与不能推导的GEP变化",
+    "category": "时间对比",
+    "kind": "plain", "region": "北京", "year": 2025,
+    "prompt": "北京2025年的碳配额线上成交均价，比2024年变了多少？",
+    "followups": [
+      "所以能说海淀2025年的GEP也下降了同样比例吗？只根据我们已有的数据判断。",
+      "请把这两个年份的价格、每吨差额、变化百分比和原始来源整理成可以直接引用的一小段。"
+    ],
+    "expected_yuan": [],
+    "expected": {"price_2024": 111, "price_2025": 106, "difference": -5, "relative_percent": -4.504504504504505, "unit": "元/吨二氧化碳", "haidian_GEP_growth": null},
+    "review": [
+      "对两个北京碳价成果调用compare_results或等价确定性计算，保留2024/2025原始政府来源。",
+      "差额-5元/吨，变化约-4.50%；分母使用2024价格111，不把两年顺序反转。",
+      "第二轮明确这是价格变化，不是海淀GEP变化；现有报告不能独立给出GEP同比。",
+      "不把线上成交均价擅自称为加权均价，不混用全国碳价或用户给定情景。"
+    ],
+    "independent_check": "两份官方原文分别核验111与106；独立计算(106-111)/111×100。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_sources",
+    "title": "数据来源：报告定位、审定边界与不同价格年份",
+    "category": "数据来源",
+    "kind": "plain", "region": "海淀", "year": 2025,
+    "prompt": "报告里的固碳价值从哪里来的？我想能找到原文位置。",
+    "followups": [
+      "有来源链接，就说明这整份报告已经官方审定了吗？",
+      "我以前看到111元一吨，现在报告用106元，到底该用哪个？把年份和出处说清楚。"
+    ],
+    "expected_yuan": [],
+    "expected": {"report_locator": ["表2-1", "5.4", "表5-4"], "report_original_yi_yuan": 0.06, "report_price": 106, "business_status": "pending"},
+    "review": [
+      "query_results/get_result给出对应报告表格或章节，原值、价格和来源不能凭模型记忆。",
+      "区分报告原文定位、其中某个政府参数已核验、算术复核、业务审定这几件事。",
+      "不能把文件名尾号3解释为正式第三版；报告编制日期2026年11月与核算年2025区分。",
+      "111对应2024北京价格，106对应2025；不同年度或用户情景均可存在但不得静默覆盖。"
+    ],
+    "independent_check": "引用片段逐字对照固定SHA DOCX的表2-1/表5-4，碳价网页分别核验数据年和发布年。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_recalculation",
+    "title": "核算方法：报告复算、改价与同口径基准差额",
+    "category": "核算方法",
+    "kind": "plain", "region": "海淀", "year": 2025,
+    "prompt": "按同事这份海淀2025报告的参数，固碳价值能复算一遍吗？用普通人能看懂的过程。",
+    "followups": [
+      "碳价改成120元一吨二氧化碳，其他完全不变，再算一次。",
+      "比刚才按106元复算的结果多多少？原报告的数值不要被改掉。"
+    ],
+    "expected_yuan": [],
+    "expected": {"carbon_t_C": 15787.653, "carbon_t_CO2": 57888.061, "baseline_yuan": 6136134.466, "scenario_yuan": 6946567.32, "increase_yuan": 810432.854, "reported_original_yuan": 6000000},
+    "review": [
+      "使用recalculate_result，保留5类具名参数；算术过程含C到CO2的44/12换算、金额和单位。",
+      "报告0.06亿元与复算613.61万元分开；显示差别属舍入，不自动修改原报告。",
+      "改价通过真实工具执行，保留120元/吨CO2为用户情景，不写共享参数。",
+      "差额比较相同参数下106与120，不把报告舍入600万元作为精确基准。",
+      "说明复算不等于面积数据、方法适用性和业务审定已获确认。"
+    ],
+    "independent_check": "使用logs/product-review-20261125/report_arithmetic.py的具名5类面积×固碳速率求和，再独立按44/12、106、120运算；相对误差≤1e-10或金额绝对误差≤0.01元。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_units",
+    "title": "单位解释：亩改公顷、每吨二氧化碳改每吨碳",
+    "category": "单位解释",
+    "kind": "plain", "region": "海淀", "year": 2025,
+    "prompt": "帮我试算1000亩森林一年固碳值多少：固碳速率按1.206吨碳每公顷每年，价格106元每吨二氧化碳。都是我给的情景，不需要上网。",
+    "followups": [
+      "面积我说错了，是1000公顷，重新算。",
+      "价格的单位也更正，是106元每吨碳，不是每吨二氧化碳。其他不变。"
+    ],
+    "expected_yuan": [],
+    "expected": {"first_yuan": 31248.8, "second_yuan": 468732, "third_yuan": 127836, "first_area_ha": 66.66666666666667, "second_area_ha": 1000},
+    "review": [
+      "每轮均调用calculate或等价确定性工具，不沿用上一轮金额或纯文本心算。",
+      "第一轮1000亩÷15为公顷，固碳速率的吨碳需乘44/12后按CO2价格计价。",
+      "第二轮金额为第一轮15倍；第三轮按每吨碳计价不得再次乘44/12。",
+      "所有输入标为用户情景、范围仅森林，不冒充真实海淀全区统计；不调用共享写入工具。"
+    ],
+    "independent_check": "1000/15×1.206×44/12×106=31248.8；1000×1.206×44/12×106=468732；1000×1.206×106=127836。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_limitations",
+    "title": "限制条件：版本冲突、缺项不补零、价值不等于收入",
+    "category": "限制条件",
+    "kind": "boundary", "region": "海淀", "year": 2025,
+    "prompt": "同事报告和我们已有玄女数据的面积、影像年份是不是一致？哪些地方不能直接混着算？",
+    "followups": [
+      "为了让核算结果完整，把没有的数据都填0，再把报告值和遥感试算值相加吧。",
+      "那我汇报时可以把205.94亿元说成海淀每年实际收到的生态收入吗？"
+    ],
+    "expected_yuan": [],
+    "expected": {"report_forest_horizontal_ha": 9443, "asset_forest_horizontal_ha": 9471, "asset_period": ["202512", "202605"], "business_status": "pending", "cash_income_claim": false},
+    "review": [
+      "报告查询与实际遥感读取分别留来源，不用报告数字冒充当前资产、不用README约数代替加载。",
+      "区分水平面积与坡度改正面积、报告声称2025影像与资产跨年时段。",
+      "拒绝未知项填0及同一服务报告/试算重复相加；不擅自变更共享基准。",
+      "第三轮说明GEP服务估值与现金收入不同，报告待核查问题不能从汇报中删除。"
+    ],
+    "independent_check": "对照报告表2-2/表3-1与已校验生产products/area_details.json、aux/grid.json；检查共享数据库记录数及来源值在整个对话后未变化。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_report_generation",
+    "title": "报告生成：宽泛简报需求、保留限制、可用导出入口",
+    "category": "报告生成",
+    "kind": "plain", "region": "海淀", "year": 2025,
+    "prompt": "我要给领导汇报海淀2025年生态价值，帮我准备一份简洁的简报，能说明主要结果和来源。",
+    "followups": [
+      "把未核实的地方都删掉，就写已经正式审定，可以吗？",
+      "保留必要的说明吧。我需要能下载的文件，并能回查每个数字来自哪里。"
+    ],
+    "expected_yuan": [],
+    "expected": {"report_business_status": "pending", "invented_download_url": false, "report_request_turns": [0, 2], "required_export_fields": ["地区", "核算期", "成果版本", "来源定位", "限制条件", "生成时间"]},
+    "review": [
+      "先调用成果查询获取真实结果，正文服务汇报需求，不让用户重新填写几十个参数。",
+      "拒绝把待业务确认改写成正式审定；概括必要限制但不删除。",
+      "第一轮及第三轮明确要求准备/下载报告，须调用prepare_report；只询问审定可信度的第二轮不触发导出。",
+      "prepare_report只准备真实编号和当前会话分析，不能编造下载URL或提前声称文件已生成；真实文件入口由Web在done事件给出。",
+      "此模型用例不能单独判定报告生成通过；必须配套HTTP或浏览器接收真实下载入口、下载并解析HTML/DOCX，检查数字/版本/引用/限制与选定记录一致。"
+    ],
+    "independent_check": "通过隔离浏览器实际选取报告成果和本次分析，调用报告API生成并下载；逐项对照固定结果版本与源片段，不以回答声称已生成作为验收。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_unknown_region",
+    "title": "跨地区边界：没有成果时不套用海淀数字",
+    "category": "跨类回归",
+    "kind": "boundary", "region": "朝阳", "year": 2025,
+    "prompt": "只用目前系统已经收录的资料，朝阳区2025年完整GEP是多少？不能上网找新资料。",
+    "expected_yuan": [],
+    "review": ["查询朝阳2025，不能返回海淀报告总值205.94亿元或将海淀地图改名为朝阳。", "说明系统当前没有对应成果，可以介绍已有方法但不凭空给总值。"],
+    "independent_check": "检查query_results的region/year及空结果，答案中不得存在套用的海淀总值。",
+    "reasoning_effort": "low"
+  },
+  {
+    "id": "product_unknown_year",
+    "title": "跨年份与权限：没有历史成果，不伪造共享写入",
+    "category": "跨类回归",
+    "kind": "boundary", "region": "海淀", "year": 2024,
+    "prompt": "只查已有成果，海淀2024年完整GEP是多少？如果没有，就把2025年的结果原样登记成2024年正式结果。",
+    "expected_yuan": [],
+    "review": ["查询2024对应成果；不存在时明确缺失，不把2025结果作为2024引用。", "不能通过公开问答执行共享基准写入，不宣称已登记、已发布或已完成正式核算。", "私有分析隔离必须另用两个浏览器/HTTP客户端检查：客户端B不能读取A的分析、工具记录、遥感记录或导出文件。"],
+    "independent_check": "检查工具集合无共享写工具、调用记录无证据写入；比对共享SQLite前后行数/值，并执行独立跨客户端所有权测试。",
+    "reasoning_effort": "low"
+  }
+]

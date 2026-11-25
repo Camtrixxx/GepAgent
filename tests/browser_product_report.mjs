@@ -1,0 +1,70 @@
+// Real report/recalculation APIs, deterministic chat completion; no model calls.
+// Verifies delivery, safe retry, persistence, and trace navigation for follow-ups.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+const require=createRequire(import.meta.url);
+const {chromium}=require('../third_party/nanobot/webui/node_modules/playwright');
+const base=process.argv[2] || 'http://127.0.0.1:8781';
+const output=process.env.GEP_UI_TEST_OUTPUT || 'logs/product-acceptance/browser-report';
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1360,height:1000}});
+page.setDefaultTimeout(12000);
+const errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));
+const post=async(path,data)=>{const response=await page.request.post(base+path,{data});assert.equal(response.status(),200,await response.text());return response.json();};
+const ask=async text=>{await page.fill('#chat-input',text);await page.click('#send');await page.waitForSelector('#send:not([hidden])');};
+try {
+  await page.goto(base);
+  await page.waitForFunction(()=>document.querySelector('#results-summary').textContent.includes('个项目'));
+  const prior=await post('/api/results/haidian-2025-report-v1%3ARS-3/recalculate',{overrides:{}});
+  const current=await post('/api/results/haidian-2025-report-v1%3ARS-3/recalculate',{overrides:{carbon_price:120}});
+  const report=await post('/api/reports',{analysis_ids:[current.analysis_id],result_ids:[],title:'报告问答交付测试',format:'docx'});
+  let mode='success';
+  await page.route('**/api/chat',route=>route.fulfill({contentType:'text/event-stream',body:`data: ${JSON.stringify({type:'done',text:mode==='success'?'简报已生成。':'这次生成文件未完成。',analysis_id:current.analysis_id,...(mode==='success'?{report}:{report_error:'临时生成失败，请重试。'})})}\n\n`}));
+  await ask('生成一份固碳简报');
+  const link=page.locator('#messages .report-download-link');await link.waitFor();
+  assert.equal(await link.getAttribute('href'),report.download_url);
+  const downloaded=page.waitForEvent('download');await link.click();const file=await downloaded;
+  await file.saveAs(`${output}/chat-report.docx`);assert.equal((await readFile(`${output}/chat-report.docx`)).subarray(0,2).toString(),'PK');
+  checks.push({name:'chat_completion_delivers_actual_word_file',status:'passed'});
+  await page.reload();await page.locator('#history [data-chat]').first().click();
+  assert.equal(await page.locator('#messages .report-download-link').getAttribute('href'),report.download_url);
+  checks.push({name:'report_link_survives_chat_history_reload',status:'passed'});
+  await page.route(`**/api/analyses/${current.analysis_id}`,async route=>{const response=await route.fetch();await route.fulfill({json:{...await response.json(),related_analysis_ids:[prior.analysis_id]}});});
+  await page.locator('#messages [data-outcome-action="open-analysis"]').click();
+  await page.getByRole('button',{name:'查看前序分析 1',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#result-dialog-body').textContent.includes('613.61'));
+  assert.match(await page.locator('#result-dialog-body').innerText(),/613.61/);
+  checks.push({name:'followup_navigates_to_prior_input_evidence',status:'passed'});
+  await page.locator('[data-close="result-dialog"]').click();
+  mode='failure';await ask('再生成一份简报');
+  const retry=page.locator('#messages [data-outcome-action="export-saved-analysis"]');await retry.waitFor();
+  assert.match(await page.locator('.turn').last().innerText(),/简报尚未生成.*临时生成失败/);
+  assert.equal(await page.locator('.turn').last().locator('.report-download-link').count(),0);
+  const retried=page.waitForEvent('download');await retry.click();await retried;
+  await page.waitForFunction(()=>document.querySelectorAll('#messages .report-generation-error').length===0);
+  assert.equal(await page.locator('.turn').last().locator('.report-download-link').count(),1);
+  await page.reload();await page.locator('#history [data-chat]').first().click();
+  assert.equal(await page.locator('.report-generation-error').count(),0);
+  assert.equal(await page.locator('.turn').last().locator('.report-download-link').count(),1);
+  checks.push({name:'failed_report_retries_real_export_and_persists_success',status:'passed'});
+  // Server evidence remains accessible even when the local conversation cache is gone.
+  await page.evaluate(()=>localStorage.removeItem('gep-chats-v2'));
+  await page.reload();await page.click('#nav-results');await page.click('#catalog-analysis-tab');
+  await page.locator(`#analysis-list [data-id="${current.analysis_id}"]`).click();
+  const savedReport=page.locator(`.saved-reports a[href="${report.download_url}"]`);await savedReport.waitFor();
+  assert.ok(await page.locator('.saved-reports a').count()>=2,'Both original export and retry are persisted on the server');
+  assert.match(await page.locator('.saved-reports').innerText(),/已生成的简报.*保留生成时/s);
+  assert.equal(await page.getByRole('button',{name:'查看前序分析 1',exact:true}).count(),1,'Existing report downloads retain follow-up trace navigation');
+  let regenerated=0;page.on('request',request=>{if(request.method()==='POST' && new URL(request.url()).pathname==='/api/reports')regenerated++;});
+  const retained=page.waitForEvent('download');await savedReport.click();const retainedFile=await retained;
+  await retainedFile.saveAs(`${output}/retained-report.docx`);
+  assert.deepEqual(await readFile(`${output}/retained-report.docx`),await readFile(`${output}/chat-report.docx`));
+  assert.equal(regenerated,0,'Downloading a saved report does not produce a new revision');
+  checks.push({name:'server_retains_report_after_local_history_removed',status:'passed'});
+  assert.deepEqual(errors,[]);
+  await page.screenshot({path:`${output}/chat-report.png`,fullPage:true});
+  console.log(`PASS: ${checks.length} report chat delivery and trace checks.`);
+} catch(error) {checks.push({name:'report_chat',status:'failed',error:error.message});throw error;}
+finally {await writeFile(`${output}/results.json`,JSON.stringify({transport:'real report/recalculation, fixture chat delivery and related IDs; no model calls',checks},null,2));await browser.close();}

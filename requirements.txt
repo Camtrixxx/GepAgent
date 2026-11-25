@@ -3,5 +3,6 @@
 sympy>=1.14
 numpy>=1.26,<3     # Xuannv classification-array area recount; no model inference
 fastapi>=0.115   # workbench backend (uvicorn comes with nanobot)
+python-docx>=1.1,<2  # deterministic, traceable Word brief export
 pytest>=9.0
 pymupdf>=1.24      # only for scripts/render_pages.py

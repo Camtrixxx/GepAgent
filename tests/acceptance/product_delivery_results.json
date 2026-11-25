@@ -1,0 +1,401 @@
+{
+  "date": "2026-11-25",
+  "version": "1.0.0",
+  "audience": "业务人员与领导：查询、理解和汇报成果",
+  "deployment": {
+    "listen": "0.0.0.0:8780",
+    "public_read_chat_analysis": true,
+    "shared_writes_require": "maintainer",
+    "topology": "FastAPI工作台 + MCP核算子进程，双层架构",
+    "checks": [
+      {
+        "name": "agent_and_core_ready",
+        "passed": true
+      },
+      {
+        "name": "public_access_without_login",
+        "passed": true
+      },
+      {
+        "name": "original_value_preserved",
+        "passed": true
+      },
+      {
+        "name": "source_original_imported",
+        "passed": true
+      },
+      {
+        "name": "exact_recalculation",
+        "passed": true
+      },
+      {
+        "name": "interpretations_identified_as_system",
+        "passed": true
+      },
+      {
+        "name": "analysis_private",
+        "passed": true
+      },
+      {
+        "name": "document_hash",
+        "passed": true
+      },
+      {
+        "name": "document_calculation_and_sources",
+        "passed": true
+      },
+      {
+        "name": "download_private",
+        "passed": true
+      },
+      {
+        "name": "download_persisted",
+        "passed": true
+      },
+      {
+        "name": "anonymous_shared_write_denied",
+        "passed": true
+      },
+      {
+        "name": "malformed_origin_rejected",
+        "passed": true
+      },
+      {
+        "name": "unknown_region_not_substituted",
+        "passed": true
+      },
+      {
+        "name": "real_price_comparison",
+        "passed": true
+      },
+      {
+        "name": "openapi_available",
+        "passed": true
+      },
+      {
+        "name": "production_model_calls_real_baseline_and_scenario",
+        "passed": true
+      },
+      {
+        "name": "formal_database_unchanged_rows_and_contents",
+        "passed": true
+      }
+    ],
+    "formal_tables_before": {
+      "evidence": {
+        "rows": 20,
+        "sha256": "abe10b8af6a892043a1519efb7711b816b494454804b60dbfb8c828ce1c76c26"
+      },
+      "param_state": {
+        "rows": 16,
+        "sha256": "476d6753b6b6be7bd68844bdad5066991b7404cc4a92ea6d1e773c7b5e5a371a"
+      },
+      "index_members": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audit": {
+        "rows": 127,
+        "sha256": "f2d958b4ce2ea6c0ca664538f000f56078532183e1206f0f3921cb7c50102d77"
+      }
+    },
+    "formal_tables_after": {
+      "evidence": {
+        "rows": 20,
+        "sha256": "abe10b8af6a892043a1519efb7711b816b494454804b60dbfb8c828ce1c76c26"
+      },
+      "param_state": {
+        "rows": 16,
+        "sha256": "476d6753b6b6be7bd68844bdad5066991b7404cc4a92ea6d1e773c7b5e5a371a"
+      },
+      "index_members": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audit": {
+        "rows": 127,
+        "sha256": "f2d958b4ce2ea6c0ca664538f000f56078532183e1206f0f3921cb7c50102d77"
+      }
+    },
+    "formal_values_unchanged": true,
+    "verification": "passed",
+    "staging_stopped": true,
+    "requirements_check": "No broken requirements found."
+  },
+  "tests": {
+    "python_main": {
+      "passed": 515,
+      "seconds": 50.3,
+      "command": "python -m pytest -q tests --ignore=tests/test_xuannv_spatial.py --ignore=tests/test_xuannv_real.py"
+    },
+    "python_spatial": {
+      "passed": 36,
+      "environment": "gep_xuannv_env"
+    },
+    "python_real_assets": {
+      "passed": 7,
+      "environment": "gep_xuannv_env",
+      "GEP_RUN_REAL_XUANNV": "1"
+    },
+    "python_total_distinct": 558,
+    "final_attribution_regression": {
+      "passed": 95,
+      "identity_policy_additional": 4,
+      "included_in_main_count": true
+    },
+    "javascript_logic": {
+      "passed": 16
+    },
+    "browser_suites": {
+      "base": "http://127.0.0.1:8781",
+      "started_at": "2026-11-25T09:24:54.112Z",
+      "mode": "sequential isolated-server browser regression; no model calls",
+      "suites": [
+        {
+          "name": "product",
+          "script": "tests/browser_product.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 8.205,
+          "checks": [
+            {
+              "name": "年度报告开箱可查且不冒充已审定成果",
+              "status": "passed"
+            },
+            {
+              "name": "合计中未拆分项目不显示零或重复合计",
+              "status": "passed"
+            },
+            {
+              "name": "固碳原值单位来源与原文可见",
+              "status": "passed"
+            },
+            {
+              "name": "独立复算记录与真实Word导出",
+              "status": "passed"
+            },
+            {
+              "name": "价格情景单独保存而不覆盖报告基准",
+              "status": "passed"
+            },
+            {
+              "name": "分析列表与浏览器身份隔离",
+              "status": "passed"
+            },
+            {
+              "name": "历史GEP缺失明确说明而不编造同比",
+              "status": "passed"
+            },
+            {
+              "name": "真实北京碳价两期比较且不称为GEP变化",
+              "status": "passed"
+            },
+            {
+              "name": "地区年份切换不沿用海淀数据",
+              "status": "passed"
+            },
+            {
+              "name": "匿名用户可查资料但不能修改共享参数",
+              "status": "passed"
+            },
+            {
+              "name": "维护登录退出且令牌不写浏览器存储",
+              "status": "passed"
+            },
+            {
+              "name": "移动端成果列表和来源详情无横向溢出",
+              "status": "passed"
+            }
+          ],
+          "assertion_groups": 12
+        },
+        {
+          "name": "edges",
+          "script": "tests/browser_product_edges.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 5.906,
+          "checks": [
+            {
+              "name": "source_markup_is_text",
+              "status": "passed"
+            },
+            {
+              "name": "late_result_cannot_replace_new_selection",
+              "status": "passed"
+            },
+            {
+              "name": "source_failure_has_actionable_message",
+              "status": "passed"
+            },
+            {
+              "name": "catalog_refresh_cannot_cross_region",
+              "status": "passed"
+            },
+            {
+              "name": "export_failure_does_not_claim_download",
+              "status": "passed"
+            },
+            {
+              "name": "late_recalculation_does_not_overwrite_new_record",
+              "status": "passed"
+            },
+            {
+              "name": "zero_price_scenario_is_not_missing_data",
+              "status": "passed"
+            }
+          ],
+          "assertion_groups": 7
+        },
+        {
+          "name": "report",
+          "script": "tests/browser_product_report.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 7.313,
+          "checks": [
+            {
+              "name": "chat_completion_delivers_actual_word_file",
+              "status": "passed"
+            },
+            {
+              "name": "report_link_survives_chat_history_reload",
+              "status": "passed"
+            },
+            {
+              "name": "followup_navigates_to_prior_input_evidence",
+              "status": "passed"
+            },
+            {
+              "name": "failed_report_retries_real_export_and_persists_success",
+              "status": "passed"
+            },
+            {
+              "name": "server_retains_report_after_local_history_removed",
+              "status": "passed"
+            }
+          ],
+          "assertion_groups": 5
+        },
+        {
+          "name": "legacy",
+          "script": "tests/browser.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 14.973
+        },
+        {
+          "name": "search",
+          "script": "tests/browser_search_feedback.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 10.062,
+          "checks": [
+            {
+              "name": "read_only_lookup_does_not_claim_saved_data",
+              "status": "passed"
+            },
+            {
+              "name": "search_keeps_query_duration_and_reason",
+              "status": "passed"
+            },
+            {
+              "name": "historical_events_reopen_without_false_saved_link",
+              "status": "passed"
+            },
+            {
+              "name": "formal_results_remain_available_with_explanation",
+              "status": "passed"
+            }
+          ],
+          "assertion_groups": 4
+        },
+        {
+          "name": "calculations",
+          "script": "tests/browser_calculations.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 8.207
+        },
+        {
+          "name": "strict",
+          "script": "tests/browser_strict_user.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 29.832,
+          "checks": [
+            {
+              "name": "data_to_conversation",
+              "status": "passed"
+            },
+            {
+              "name": "previous_chat_cannot_repaint_new_chat",
+              "status": "passed"
+            },
+            {
+              "name": "source_dialog_keeps_selected_evidence",
+              "status": "passed"
+            },
+            {
+              "name": "source_failure_is_visible_in_dialog",
+              "status": "passed"
+            },
+            {
+              "name": "reload_preserves_partial_answer_and_interruption",
+              "status": "passed"
+            },
+            {
+              "name": "completed_answer_survives_reload_and_storage_failure",
+              "status": "passed"
+            },
+            {
+              "name": "closed_edit_cannot_reuse_another_source",
+              "status": "passed"
+            },
+            {
+              "name": "failure_retry_and_context_history_mobile",
+              "status": "passed"
+            }
+          ],
+          "assertion_groups": 8
+        },
+        {
+          "name": "xuannv",
+          "script": "tests/browser_xuannv.mjs",
+          "exit_code": 0,
+          "status": "passed",
+          "seconds": 12.086
+        }
+      ],
+      "finished_at": "2026-11-25T09:26:30.841Z",
+      "status": "passed",
+      "passed_suites": 8,
+      "failed_suites": 0
+    },
+    "real_model": {
+      "v1_cases": 10,
+      "v1_turns": 26,
+      "v1_report_delivery": "failed_then_fixed",
+      "http_v2_turns": 6,
+      "browser_v2_turns": 2,
+      "evidence": "PRODUCT_VERIFICATION.md",
+      "production_final_turns": 1,
+      "total_executed_turns": 35,
+      "production_final_answer_review": "passed: exact baseline/scenario/difference; system interpretation explicitly distinguished from original author statements"
+    }
+  },
+  "source_import": {
+    "source_id": "haidian-report-2025",
+    "checked_locations": 64,
+    "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5",
+    "business_approval": "pending"
+  },
+  "known_limits": [
+    "当前收录海淀2025报告及北京2024/2025碳价；没有海淀完整GEP历史序列。",
+    "供给和文化部分是报告引用，全GEP没有独立复算所有底层明细。",
+    "玄女影像2025-12至2026-05，与来稿面积、时段及口径差异分别保留。",
+    "历史原始影像到embedding的逐元素复现仍缺外部冻结材料；当前使用已核对的规范生产网格。",
+    "访客身份按浏览器Cookie隔离，无跨设备账号；旧资产不自动认领。",
+    "公网端口映射由部署者配置；当前服务为HTTP。"
+  ]
+}

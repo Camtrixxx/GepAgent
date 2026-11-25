@@ -69,6 +69,11 @@ def test_api_records_cannot_serve_arbitrary_files(service, monkeypatch, tmp_path
     (directory/"record.json").write_text('{"formal":false}')
     (directory/"worker.log").write_text("private diagnostic")
     prefix = f"/api/xuannv/records/{record_id}/"
+    assert client.get(prefix+"record.json").status_code == 404
+    from gep_web.product import workspace
+    ws = workspace(str(service.root.resolve()))
+    owner = ws.verify(client.cookies.get("gep_visitor"), "visitor", 30 * 86400)
+    ws.grant_asset(owner, record_id)
     assert client.get(prefix+"record.json").json() == {"formal": False}
     assert client.get(prefix+"worker.log").status_code == 404
     assert client.get(prefix.replace(record_id, "invalid")+"record.json").status_code == 404

@@ -1,5 +1,6 @@
 import { readEvents } from "./stream.mjs";
 import { calculationLabels, displayLabel, displayUnit, legacyCalculation, precise, readableExpression } from "./calculation.mjs";
+import { createResultsUI, comparisonHTML, reportLinkHTML } from "./results.mjs";
 
 const $ = (s, root = document) => root.querySelector(s);
 const esc = (s) =>
@@ -87,7 +88,9 @@ const st = {
   editVersion: 0,
   editSnapshot: null,
   editParam: null,
+  role: "visitor",
 };
+let resultsUI;
 let toastTimer;
 function toast(message) {
   $("#toast").textContent = message;
@@ -107,7 +110,7 @@ async function api(path, options = {}) {
     throw new Error(
       typeof data.detail === "string"
         ? data.detail
-        : "暂时无法完成操作，请稍后重试。",
+        : typeof data.message === "string" ? data.message : "暂时无法完成操作，请稍后重试。",
     );
   return data;
 }
@@ -199,13 +202,15 @@ function showView(view) {
   st.view = view;
   $("#chat-view").hidden = view !== "chat";
   $("#results-view").hidden = view !== "results";
+  $("#maintenance-view").hidden = view !== "maintenance";
   $("#data-view").hidden = view !== "data";
   $("#nav-chat").classList.toggle("active", view === "chat");
-  $("#nav-results").classList.toggle("active", view === "results");
+  $("#nav-results").classList.toggle("active", ["results", "data", "maintenance"].includes(view));
   $("#nav-data").classList.toggle("active", view === "data");
-  $("#page-title").textContent = { chat: "对话探索", results: "核算结果", data: "遥感数据" }[view];
+  $("#page-title").textContent = { chat: "问一问", results: "成果", data: "地图与数据", maintenance: "核算资料" }[view];
   closeSidebar();
-  if (view === "results") loadOverview().catch((e) => toast(e.message));
+  if (view === "results") resultsUI.load().catch((e) => toast(e.message));
+  if (view === "maintenance") loadOverview().catch((e) => toast(e.message));
   if (view === "data") loadDataStatus().catch((e) => toast(e.message));
 }
 async function loadDataStatus() {
@@ -395,8 +400,8 @@ function calculationsHTML(turn) {
   if (!events.length) return "";
   return `<div class="conversation-calculations">${events.map((event, i) => {
     const c = event.calculation;
-    const estimate = c.kind === "auxiliary" || c.kind === "trial";
-    const notice = [estimate ? "这是本次对话的计算记录，未计入「核算结果」。" : "", c.notice].filter(Boolean).join(" ");
+    const estimate = ["auxiliary", "trial", "scenario"].includes(c.kind);
+    const notice = [estimate ? "这是本次分析的计算记录，不会自动替换区域成果。" : "", c.notice].filter(Boolean).join(" ");
     const open = turn.calculationsOpen?.[event.id] ?? i === events.length - 1;
     const known = (c.inputs || []).filter((input) => input.value != null);
     const missing = (c.inputs || []).filter((input) => input.value == null);
@@ -421,7 +426,14 @@ function turnHTML(turn) {
   // Method/plan reads do not save evidence. Keep this answer's arithmetic in
   // its own cards instead of linking to a different, possibly empty method.
   const maps = (turn.events || []).filter((e) => e.state === "done" && e.remote_sensing).map((e) => remoteSensingHTML(e.remote_sensing)).join("");
-  return `<div class="user-message">${esc(turn.question)}</div><div class="assistant-mark">${icon("leaf")}GEP</div>${activityHTML(turn)}<div class="answer">${markdown(turn.answer)}</div>${maps}${calculationsHTML(turn)}${turn.error ? `<div class="error-message">${esc(turn.error)}</div>` : ""}`;
+  const referenced = new Map();
+  (turn.events || []).filter(e => e.state === "done").forEach(e => {
+    for (const r of e.query_result?.results || (e.query_result?.id ? [e.query_result] : []))
+      if (r.id && r.value != null) referenced.set(r.id, r);
+  });
+  const resultLinks = [...referenced.values()].sort((a,b) => Number(b.indicator_id === "GEP") - Number(a.indicator_id === "GEP")).slice(0,3).map(r => `<button class="source-link" data-outcome-action="open-result" data-id="${esc(r.id)}">查看${esc(r.name || "成果")}与依据 →</button>`).join("");
+  const comparisons = (turn.events || []).filter(e => e.state === "done" && e.comparison).map(e => comparisonHTML(e.comparison)).join("");
+  return `<div class="user-message">${esc(turn.question)}</div><div class="assistant-mark">${icon("leaf")}GEP</div>${activityHTML(turn)}<div class="answer">${markdown(turn.answer)}</div>${maps}${calculationsHTML(turn)}${comparisons}${reportLinkHTML(turn.report,turn.report_error,turn.analysis_id)}${resultLinks ? `<div class="answer-result-links">${resultLinks}</div>` : ""}${turn.analysis_id ? `<div class="answer-result-links"><button class="secondary-button" data-outcome-action="open-analysis" data-id="${esc(turn.analysis_id)}">查看分析记录与下载简报 ${icon("arrow-right")}</button></div>` : ""}${turn.error ? `<div class="error-message">${esc(turn.error)}</div>` : ""}`;
 }
 function renderChat() {
   const turns = st.chat?.turns || [];
@@ -514,6 +526,9 @@ async function sendChat(text) {
         finished = true;
         turn.inProgress = false;
         if (event.text) turn.answer = event.text;
+        if (event.analysis_id) turn.analysis_id = event.analysis_id;
+        if (event.report) turn.report = event.report;
+        if (event.report_error) turn.report_error = event.report_error;
       }
       if (event.type === "error") {
         finished = true;
@@ -564,9 +579,8 @@ async function loadOverview() {
   st.overview = overview;
   const rows = overview.subjects,
     ready = rows.filter((s) => s.headline?.kind === "computed").length;
-  $("#result-count").textContent = ready || "";
   $("#results-summary").textContent =
-    `${contextLabel()} · ${ready} 个项目已有完整结果，${rows.filter((s) => s.headline?.kind === "partial").length} 个项目已有部分数据。这里汇总已核对数据形成的结果；对话中的估算和计算步骤请在原对话查看。`;
+    `${contextLabel()} · ${ready} 个项目已有完整结果，${rows.filter((s) => s.headline?.kind === "partial").length} 个项目已有部分数据。这里根据已通过程序检查的参数计算，不等于成果已获业务审定。报告引用与对话分析请在「成果」查看。`;
   renderResults();
 }
 function renderResults() {
@@ -675,12 +689,12 @@ function renderDetail() {
 }
 function dataHTML(params) {
   return (
-    '<p class="muted">点击来源查看原文。你也可以补充资料，或改变数值试算。</p>' +
+    `<p class="muted">点击来源查看原文，改变数值可独立试算。${st.role === "maintainer" ? "维护模式下可以补充或更新共享资料。" : "共享资料由维护者更新。"}</p>` +
     params
       .map((p) => {
         const ev = p.evidence,
           accepted = isAccepted(p);
-        return `<section class="data-item" data-key="${esc(p.param_key)}"><div class="data-item-head"><span>${esc(pname(p.name))}${p.member ? ` · ${esc(p.member)}` : ""}</span><span>${accepted ? `${number(ev?.value)} ${esc(p.unit)}` : "待补充"}</span></div><p>${esc(ev?.source || p.source_hint || "还没有可用的来源资料")}</p><div class="data-actions">${ev ? `<button data-evidence="${ev.id}">查看来源</button>` : ""}<button data-edit="${esc(p.param_key)}">${accepted ? "更新数据" : "补充资料"}</button><button data-ask="${esc(p.param_key)}">帮我查找</button></div><details class="technical"><summary>改变数值试算</summary><div class="trial-editor"><input type="number" step="any" aria-label="${esc(pname(p.name))}的假设值" placeholder="填写假设值（${esc(p.unit)}）"><button class="secondary-button" data-trial="${esc(p.param_key)}">试算</button></div></details></section>`;
+        return `<section class="data-item" data-key="${esc(p.param_key)}"><div class="data-item-head"><span>${esc(pname(p.name))}${p.member ? ` · ${esc(p.member)}` : ""}</span><span>${accepted ? `${number(ev?.value)} ${esc(p.unit)}` : "待补充"}</span></div><p>${esc(ev?.source || p.source_hint || "还没有可用的来源资料")}</p><div class="data-actions">${ev ? `<button data-evidence="${ev.id}">查看来源</button>` : ""}${st.role === "maintainer" ? `<button data-edit="${esc(p.param_key)}">${accepted ? "更新数据" : "补充资料"}</button>` : ""}<button data-ask="${esc(p.param_key)}">帮我查找</button></div><details class="technical"><summary>改变数值试算</summary><div class="trial-editor"><input type="number" step="any" aria-label="${esc(pname(p.name))}的假设值" placeholder="填写假设值（${esc(p.unit)}）"><button class="secondary-button" data-trial="${esc(p.param_key)}">试算</button></div></details></section>`;
       })
       .join("")
   );
@@ -774,6 +788,7 @@ function invalidateEdit() {
   $("#edit-result").innerHTML = "";
 }
 function openEdit(key) {
+  if (st.role !== "maintainer") return toast("请先在工作台设置中进入维护模式。");
   invalidateEdit();
   const p = st.detail.plan.params.find((p) => p.param_key === key),
     form = $("#edit-form");
@@ -827,6 +842,7 @@ async function ensureSnapshot(version) {
   return result.snapshot;
 }
 async function editAction(submit) {
+  if (st.role !== "maintainer") return toast("当前为只读访问，不能修改共享资料。");
   const form = $("#edit-form");
   if (!form.reportValidity()) return;
   const version = st.editVersion,
@@ -987,6 +1003,9 @@ document.addEventListener("click", async (event) => {
       case "nav-data":
         showView("data");
         break;
+      case "open-maintenance":
+        showView("maintenance");
+        break;
       case "refresh-data":
         await loadDataStatus();
         break;
@@ -1010,6 +1029,13 @@ document.addEventListener("click", async (event) => {
         break;
       case "settings":
         $("#settings-dialog").showModal();
+        await loadAccess();
+        break;
+      case "access-login":
+        await changeAccess(true, button);
+        break;
+      case "access-logout":
+        await changeAccess(false, button);
         break;
       case "menu":
         $("#sidebar").classList.add("open");
@@ -1112,6 +1138,56 @@ async function health() {
     ["unconfigured", "offline"].includes(h.agent_status),
   );
 }
+async function loadAccess() {
+  try {
+    const access = await api("/api/access");
+    st.role = access.role === "maintainer" ? "maintainer" : "visitor";
+    $("#access-status").textContent = st.role === "maintainer"
+      ? "维护模式：可以补充和更新共享核算资料。"
+      : "公开访问：可以查阅成果、独立分析和下载简报。";
+  } catch {
+    st.role = "visitor";
+    $("#access-status").textContent = "当前按只读权限访问。维护权限暂时未能读取。";
+  }
+  $("#access-login-fields").hidden = st.role === "maintainer";
+  $("#access-logout").hidden = st.role !== "maintainer";
+  if (st.detail && st.tab === "data") renderDetail();
+}
+async function changeAccess(login, button) {
+  const input = $("#access-token"), token = input.value.trim();
+  if (login && !token) return toast("请填写维护令牌。");
+  button.disabled = true;
+  $("#access-feedback").textContent = "正在验证访问权限…";
+  try {
+    await post(`/api/access/${login ? "login" : "logout"}`, login ? {token} : {});
+    await loadAccess();
+    $("#access-feedback").textContent = login ? "已进入维护模式。令牌不会保存在浏览器存储中。" : "已退出维护模式。";
+    if (!login && $("#edit-dialog").open) $("#edit-dialog").close();
+  } catch (error) {
+    $("#access-feedback").textContent = error.message;
+  } finally {
+    input.value = "";
+    button.disabled = false;
+  }
+}
+resultsUI = createResultsUI({
+  api, post, getContext: () => ({region: st.region, year: st.year}), toast,
+  prompt(text) {
+    if ($("#result-dialog").open) $("#result-dialog").close();
+    closeDetail(); showView("chat"); $("#chat-input").value = text; $("#chat-input").focus();
+  },
+  renderCalculation(c) {
+    return `<ol class="calculation-steps">${calculationStepsHTML(c)}</ol>${c.inputs?.length ? `<details class="calculation-data"><summary>输入数据与依据 · ${c.inputs.length} 项</summary><div class="calculation-inputs">${c.inputs.map((p,i)=>`<div class="calculation-input"><div><strong>${esc(displayLabel(p,i,true))}</strong><span>${precise(p.value,true)} ${esc(displayUnit(p.unit))}</span></div><p>${esc(p.basis || "")}</p></div>`).join("")}</div></details>` : ""}`;
+  },
+  renderRemote: remoteSensingHTML,
+  renderMarkdown: markdown,
+  onCount(count) { $("#result-count").textContent = count || ""; },
+  onReportAvailable(analysisId, report) {
+    for (const chat of st.chats) for (const turn of chat.turns || [])
+      if (turn.analysis_id === analysisId) { turn.report = report; delete turn.report_error; }
+    saveChats(); renderChat();
+  },
+});
 $("#actor").value = storage.get("gep-actor-v2", "");
 $("#actor-name").textContent = $("#actor").value || "我的工作台";
 syncContext();
@@ -1122,5 +1198,7 @@ loadOverview().catch((e) => {
     `<div class="empty-state">${esc(e.message)}<br>请点击刷新重试。</div>`;
 });
 health();
+loadAccess();
+resultsUI.load();
 setInterval(health, 30000);
 setInterval(() => { if (st.view === "data" && !document.hidden) loadDataStatus().catch(() => {}); }, 15000);

@@ -1,0 +1,917 @@
+{
+  "schema_version": "1.0",
+  "run": "run-2026-11-25T09-21-11-498Z",
+  "review_date": "2026-11-25",
+  "automated_integrity_pass": true,
+  "automated_checks": [
+    {
+      "check": "real browser harness four checks passed",
+      "passed": true
+    },
+    {
+      "check": "browser actual calculation: 6136134.466",
+      "passed": true
+    },
+    {
+      "check": "browser actual calculation: 6946567.32",
+      "passed": true
+    },
+    {
+      "check": "browser actual report request",
+      "passed": true
+    },
+    {
+      "check": "browser actual Word matches server download hash",
+      "passed": true
+    },
+    {
+      "check": "report remains same file after local-chat removal",
+      "passed": true
+    },
+    {
+      "check": "downloaded browser Word includes both numeric calculations and limits",
+      "passed": true
+    }
+  ],
+  "conversation_count": 1,
+  "turn_count": 2,
+  "tool_call_count": 5,
+  "browser_harness_checks": [
+    {
+      "name": "real_model_returns_both_verified_calculations_and_sources",
+      "status": "passed"
+    },
+    {
+      "name": "real_generated_word_preserves_both_amounts_sources_and_limits",
+      "status": "passed"
+    },
+    {
+      "name": "real_chat_and_report_survive_refresh",
+      "status": "passed"
+    },
+    {
+      "name": "server_retains_word_and_prior_evidence_without_local_chat_cache",
+      "status": "passed"
+    }
+  ],
+  "transport": "real model, HTTP/SSE, browser, generated Word file; no mock responses",
+  "raw_file_sha256": {
+    "results.json": "9ba18fd8970127af4cc592901744483ac3f909e1ffd96cb310443565d4ebe8fc",
+    "analysis-detail.json": "0a385eab6421b109e9367435e20caafa828705a70732161a21ab458dd1895c28",
+    "real-brief.docx": "1faedcc2459757e70cfa9ddf75338e7d76f0478edf2edcf63597ef96bb800eb5",
+    "retained-brief.docx": "1faedcc2459757e70cfa9ddf75338e7d76f0478edf2edcf63597ef96bb800eb5"
+  },
+  "report_delivery": {
+    "status": "actual_word_download_and_refresh_verified",
+    "note": "此处为来源去重排版调整之前的实际文件，不代表后续新版排版已实测。"
+  },
+  "semantic_review": {
+    "numeric_and_scope": "passed",
+    "attribution_wording": "issue_preserved",
+    "issue": "首轮将系统的类别顺序冲突提示说成‘报告指出’。冲突本身在工具解释中，但不应归因为报告作者自述。已向主代理反馈，保留原答复。"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "prompt": "帮我按海淀2025年报告里的参数复核一下固碳价值，再看看碳价改成每吨二氧化碳120元会值多少钱。把依据和算法讲清楚。",
+      "answer": "按海淀 2025 年报告参数复算，五类生态系统年固碳量为 **57,888.061 吨二氧化碳**，固碳价值为 **6,136,134.466 元/年（约 613.61 万元）**。报告列示 **0.06 亿元/年**，与复算结果按亿元保留两位小数后的口径一致。若仅把碳价改为 **120 元/吨二氧化碳**，价值为 **6,946,567.32 元/年（约 694.66 万元）**。\n\n### 1. 报告参数与算法\n\n报告 §5.4 式 5-6 的算法是：\n\n1. 各类生态系统固定碳量＝该类面积 × 固碳速率  \n2. 五类固定碳量相加后，乘以 **44 ÷ 12**，把“吨碳”换算成“吨二氧化碳”  \n3. 固碳价值＝二氧化碳量 × 碳价\n\n| 生态系统 | 报告采用面积（公顷） | 固碳速率（吨碳/公顷·年） | 固定碳量（吨碳/年） |\n|---|---:|---:|---:|\n| 城市绿地 | 6,132 | 0.35 | 2,146.2 |\n| 森林 | 10,199 | 1.206 | 12,299.994 |\n| 园地与草地 | 1,633 | 0.523 | 854.059 |\n| 耕地 | 1,492 | 0.30 | 447.6 |\n| 湿地与水域 | 796 | 0.05 | 39.8 |\n| **合计** | — | — | **15,787.653** |\n\n这里采用的是报告表 3-1 的**地表面积**，所以森林面积为 10,199 公顷，而不是同表的平面面积 9,443 公顷。固碳速率按 §5.4 正文中的**具名类别**对应；报告指出参数台账的统一顺序注释存在冲突，因此没有按台账数组顺序套用。\n\n### 2. 两次计算的数字代入\n\n- **报告原碳价 106 元/吨二氧化碳——算术复核**\n\n  二氧化碳量：  \n  **15,787.653 × 44 ÷ 12＝57,888.061 吨二氧化碳/年**\n\n  固碳价值：  \n  **57,888.061 × 106＝6,136,134.466 元/年**\n\n  报告表 2-1 第 7 条列示“固碳 5.79 万 tCO₂、0.06 亿元”，分别与上述实物量和价值量的舍入结果一致。\n\n- **碳价改为 120 元/吨二氧化碳——价格情景试算**\n\n  面积、固碳速率和二氧化碳量均不变，只替换价格：\n\n  **57,888.061 × 120＝6,946,567.32 元/年**\n\n  与同方法、106 元碳价的系统复算值相比，增加 **810,432.854 元/年（约 81.04 万元）**，增幅 **13.21%**。120 元是你指定的情景价格，不代表实际市场观测。\n\n### 3. 依据与适用边界\n\n- **公式和速率依据**：《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》§5.4、式 5-6；面积依据为表 3-1；报告结果依据为表 2-1 第 7 条。\n- **106 元碳价依据**：报告采用 106 元/吨二氧化碳；所附北京市政府网页《[打造应对气候变化“北京样板” 推动首都绿色低碳转型](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)》记载：“配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨。”\n- 本次范围包括**城市绿地、森林、园地与草地、耕地、湿地与水域五类生态系统**，不是仅森林固碳。结果属于**报告参数算术复核和价格情景估算**，尚未完成业务审定，也不代表实际现金收入。",
+      "seconds": 58.657,
+      "activities": [
+        {
+          "id": "mcp_gep_query_results_0_bf7a260b",
+          "label": "查阅年度成果",
+          "kind": "read",
+          "state": "done",
+          "detail": "找到 1 项成果；保留原始口径和核查状态。",
+          "links": []
+        },
+        {
+          "id": "mcp_gep_get_result_0_f9560a45",
+          "label": "查看结果依据",
+          "kind": "read",
+          "state": "done",
+          "detail": "固碳；已读取原文位置、方法和限制。",
+          "links": [
+            {
+              "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+              "title": "www.beijing.gov.cn"
+            }
+          ]
+        },
+        {
+          "id": "mcp_gep_recalculate_result_0_14430510",
+          "label": "复核报告计算",
+          "kind": "calculate",
+          "state": "done",
+          "detail": "固碳 · 报告复核；未覆盖报告原值。",
+          "links": [
+            {
+              "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+              "title": "www.beijing.gov.cn"
+            }
+          ],
+          "recalculation": {
+            "kind": "system_calculation",
+            "formal": false,
+            "result_id": "haidian-2025-report-v1:RS-3",
+            "region": "海淀",
+            "year": 2025,
+            "title": "固碳 · 算术复核",
+            "purpose": "按报告参数复核固碳",
+            "scope": "海淀区 · 2025年 · 报告原有范围",
+            "method": {
+              "id": "report-2025-RS-3",
+              "name": "按分类型固碳速率与报告面积计算",
+              "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+              "version": "report-v1",
+              "reference": "§5.4，式5-6"
+            },
+            "result": {
+              "name": "value",
+              "value": 6136134.465999999,
+              "unit": "元/年",
+              "label": "固碳年度价值"
+            },
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "interpretations": [
+              "固碳速率按§5.4具名类型对应，不按参数台账的通用数组顺序套用。"
+            ],
+            "verification": {
+              "source": "report_inputs",
+              "arithmetic": "reproduced_with_interpretations",
+              "business": "pending",
+              "label": "算术复核 · 未业务确认"
+            },
+            "overrides": {},
+            "notice": "按报告参数复现算术，不等于原始输入、方法适用性或成果发布已审核；不修改区域基准。",
+            "baseline": {
+              "id": "haidian-2025-report-v1:RS-3",
+              "dataset_id": "haidian-2025-report-v1",
+              "indicator_id": "RS-3",
+              "name": "固碳",
+              "group": "调节服务",
+              "region": "海淀",
+              "year": 2025,
+              "kind": "report_reference",
+              "value": 6000000,
+              "unit": "元/年",
+              "display_value": 0.06,
+              "display_unit": "亿元/年",
+              "physical": [
+                {
+                  "name": "固定二氧化碳",
+                  "value": 5.79,
+                  "unit": "万吨二氧化碳/年"
+                }
+              ],
+              "method": {
+                "id": "report-2025-RS-3",
+                "name": "按分类型固碳速率与报告面积计算",
+                "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+                "version": "report-v1",
+                "reference": "§5.4，式5-6"
+              },
+              "limitations": [
+                "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+                "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+                "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+                "包含五类生态系统，不是仅森林固碳。",
+                "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+              ],
+              "verification": {
+                "source": "excerpt_checked",
+                "arithmetic": "available",
+                "business": "pending",
+                "label": "报告引用 · 待业务核对"
+              },
+              "coverage": {
+                "scope": "海淀区行政辖区",
+                "complete": true,
+                "ecosystems": [
+                  "城市绿地",
+                  "森林",
+                  "园地与草地",
+                  "耕地",
+                  "湿地与水域"
+                ]
+              },
+              "price_basis": "报告声明2025年不变价，待核对",
+              "price_base_year": 2025,
+              "boundary_version": "report-haidian-430.77km2",
+              "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+              "can_recalculate": true,
+              "scenario_parameters": [
+                {
+                  "key": "carbon_price",
+                  "name": "二氧化碳价格",
+                  "value": 106,
+                  "unit": "元/吨二氧化碳",
+                  "min": 0,
+                  "max": 100000
+                }
+              ],
+              "source_refs": [
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "表2-1，第7条数据",
+                  "locator": {
+                    "block": 108,
+                    "row": 7
+                  },
+                  "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "§5.4，式5-6，正文",
+                  "locator": {
+                    "block": 218
+                  },
+                  "quote": "Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc（5-6）",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "§5.4，式5-6，正文",
+                  "locator": {
+                    "block": 219
+                  },
+                  "quote": "式中，Qc 为固碳量，tCO₂/a；βi 为第 i 类的固碳速率，tC/(hm²·a)，森林 1.206、园地与草地 0.523、城市绿地 0.35、耕地 0.30、湿地与水域 0.05；44/12 为碳转二氧化碳的分子量比；pc 为碳价，106 元/tCO₂。",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "表3-1，面积及因子",
+                  "locator": {
+                    "block": 148
+                  },
+                  "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "beijing-carbon-price-source-2025",
+                  "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+                  "location": "正文：配额线上成交均价",
+                  "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+                  "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+                  "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+                  "hash_scope": "excerpt"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "表2-1，第7条数据",
+                "locator": {
+                  "block": 108,
+                  "row": 7
+                },
+                "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "§5.4，式5-6，正文",
+                "locator": {
+                  "block": 218
+                },
+                "quote": "Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc（5-6）",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "§5.4，式5-6，正文",
+                "locator": {
+                  "block": 219
+                },
+                "quote": "式中，Qc 为固碳量，tCO₂/a；βi 为第 i 类的固碳速率，tC/(hm²·a)，森林 1.206、园地与草地 0.523、城市绿地 0.35、耕地 0.30、湿地与水域 0.05；44/12 为碳转二氧化碳的分子量比；pc 为碳价，106 元/tCO₂。",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "表3-1，面积及因子",
+                "locator": {
+                  "block": 148
+                },
+                "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "beijing-carbon-price-source-2025",
+                "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+                "location": "正文：配额线上成交均价",
+                "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+                "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+                "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+                "hash_scope": "excerpt"
+              }
+            ],
+            "inputs": [
+              {
+                "name": "area_urban",
+                "value": 6132,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "城市绿地面积"
+              },
+              {
+                "name": "area_forest",
+                "value": 10199,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "森林面积"
+              },
+              {
+                "name": "area_garden",
+                "value": 1633,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "园地与草地面积"
+              },
+              {
+                "name": "area_crop",
+                "value": 1492,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "耕地面积"
+              },
+              {
+                "name": "area_water",
+                "value": 796,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "湿地与水域面积"
+              },
+              {
+                "name": "rate_urban",
+                "value": 0.35,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "城市绿地固碳速率"
+              },
+              {
+                "name": "rate_forest",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "森林固碳速率"
+              },
+              {
+                "name": "rate_garden",
+                "value": 0.523,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "园地与草地固碳速率"
+              },
+              {
+                "name": "rate_crop",
+                "value": 0.3,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "耕地固碳速率"
+              },
+              {
+                "name": "rate_water",
+                "value": 0.05,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "湿地与水域固碳速率"
+              },
+              {
+                "name": "carbon_price",
+                "value": 106,
+                "unit": "元/吨二氧化碳",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "二氧化碳价格"
+              }
+            ],
+            "steps": [
+              {
+                "name": "carbon_urban",
+                "expression": "area_urban * rate_urban",
+                "substituted": "6132 * 0.35",
+                "value": 2146.2,
+                "unit": "吨碳/年",
+                "label": "城市绿地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_forest",
+                "expression": "area_forest * rate_forest",
+                "substituted": "10199 * 1.206",
+                "value": 12299.993999999999,
+                "unit": "吨碳/年",
+                "label": "森林固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_garden",
+                "expression": "area_garden * rate_garden",
+                "substituted": "1633 * 0.523",
+                "value": 854.0590000000001,
+                "unit": "吨碳/年",
+                "label": "园地与草地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_crop",
+                "expression": "area_crop * rate_crop",
+                "substituted": "1492 * 0.3",
+                "value": 447.59999999999997,
+                "unit": "吨碳/年",
+                "label": "耕地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_water",
+                "expression": "area_water * rate_water",
+                "substituted": "796 * 0.05",
+                "value": 39.800000000000004,
+                "unit": "吨碳/年",
+                "label": "湿地与水域固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_total",
+                "expression": "carbon_urban+carbon_forest+carbon_garden+carbon_crop+carbon_water",
+                "substituted": "2146.2 + 12299.994 + 854.059 + 447.6 + 39.8",
+                "value": 15787.652999999998,
+                "unit": "吨碳/年",
+                "label": "五类生态系统固定碳量合计",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_dioxide",
+                "expression": "carbon_total*44/12",
+                "substituted": "15787.653 * 44 / 12",
+                "value": 57888.060999999994,
+                "unit": "吨二氧化碳/年",
+                "label": "将碳量换算为二氧化碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "value",
+                "expression": "carbon_dioxide*carbon_price",
+                "substituted": "57888.061 * 106",
+                "value": 6136134.465999999,
+                "unit": "元/年",
+                "label": "固碳年度价值",
+                "ref": "§5.4，式5-6"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mcp_gep_recalculate_result_1_7ac304d0",
+          "label": "复核报告计算",
+          "kind": "calculate",
+          "state": "done",
+          "detail": "固碳 · 情景试算；未覆盖报告原值。",
+          "links": [
+            {
+              "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+              "title": "www.beijing.gov.cn"
+            }
+          ],
+          "recalculation": {
+            "kind": "scenario",
+            "formal": false,
+            "result_id": "haidian-2025-report-v1:RS-3",
+            "region": "海淀",
+            "year": 2025,
+            "title": "固碳 · 情景估算",
+            "purpose": "按报告参数复核固碳",
+            "scope": "海淀区 · 2025年 · 报告原有范围",
+            "method": {
+              "id": "report-2025-RS-3",
+              "name": "按分类型固碳速率与报告面积计算",
+              "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+              "version": "report-v1",
+              "reference": "§5.4，式5-6"
+            },
+            "result": {
+              "name": "value",
+              "value": 6946567.319999999,
+              "unit": "元/年",
+              "label": "固碳年度价值"
+            },
+            "limitations": [
+              "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+              "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+              "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+              "包含五类生态系统，不是仅森林固碳。",
+              "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+            ],
+            "interpretations": [
+              "固碳速率按§5.4具名类型对应，不按参数台账的通用数组顺序套用。"
+            ],
+            "verification": {
+              "source": "report_inputs",
+              "arithmetic": "reproduced_with_interpretations",
+              "business": "pending",
+              "label": "情景估算 · 未业务确认"
+            },
+            "overrides": {
+              "carbon_price": 120
+            },
+            "notice": "按报告参数复现算术，不等于原始输入、方法适用性或成果发布已审核；不修改区域基准。",
+            "comparison": {
+              "baseline_recalculated_value": 6136134.465999999,
+              "absolute": 810432.8540000003,
+              "relative_percent": 13.207547169811326,
+              "unit": "元/年",
+              "notice": "与同方法未修改参数的复算值比较，不与报告舍入值混比。"
+            },
+            "baseline": {
+              "id": "haidian-2025-report-v1:RS-3",
+              "dataset_id": "haidian-2025-report-v1",
+              "indicator_id": "RS-3",
+              "name": "固碳",
+              "group": "调节服务",
+              "region": "海淀",
+              "year": 2025,
+              "kind": "report_reference",
+              "value": 6000000,
+              "unit": "元/年",
+              "display_value": 0.06,
+              "display_unit": "亿元/年",
+              "physical": [
+                {
+                  "name": "固定二氧化碳",
+                  "value": 5.79,
+                  "unit": "万吨二氧化碳/年"
+                }
+              ],
+              "method": {
+                "id": "report-2025-RS-3",
+                "name": "按分类型固碳速率与报告面积计算",
+                "standard": "报告采用GB/T 46869-2025与DB11/T 2059-2022，具体适用性待核对",
+                "version": "report-v1",
+                "reference": "§5.4，式5-6"
+              },
+              "limitations": [
+                "同事提供的报告引用版，未见成果审定文件；程序取数或算术复核不代表业务审定。",
+                "报告使用的面积口径、影像时段与当前玄女生产资产不同，不自动合并或替换。",
+                "报告称采用2025年不变价，具体方法与价格适用性仍待业务复核；估值不等于实际现金收入。",
+                "包含五类生态系统，不是仅森林固碳。",
+                "固碳速率按正文具名类别对应，参数台账统一顺序注释存在冲突。"
+              ],
+              "verification": {
+                "source": "excerpt_checked",
+                "arithmetic": "available",
+                "business": "pending",
+                "label": "报告引用 · 待业务核对"
+              },
+              "coverage": {
+                "scope": "海淀区行政辖区",
+                "complete": true,
+                "ecosystems": [
+                  "城市绿地",
+                  "森林",
+                  "园地与草地",
+                  "耕地",
+                  "湿地与水域"
+                ]
+              },
+              "price_basis": "报告声明2025年不变价，待核对",
+              "price_base_year": 2025,
+              "boundary_version": "report-haidian-430.77km2",
+              "dataset_version": "来稿2026-11 / SHA256 e9e566f9a47d",
+              "can_recalculate": true,
+              "scenario_parameters": [
+                {
+                  "key": "carbon_price",
+                  "name": "二氧化碳价格",
+                  "value": 106,
+                  "unit": "元/吨二氧化碳",
+                  "min": 0,
+                  "max": 100000
+                }
+              ],
+              "source_refs": [
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "表2-1，第7条数据",
+                  "locator": {
+                    "block": 108,
+                    "row": 7
+                  },
+                  "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "§5.4，式5-6，正文",
+                  "locator": {
+                    "block": 218
+                  },
+                  "quote": "Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc（5-6）",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "§5.4，式5-6，正文",
+                  "locator": {
+                    "block": 219
+                  },
+                  "quote": "式中，Qc 为固碳量，tCO₂/a；βi 为第 i 类的固碳速率，tC/(hm²·a)，森林 1.206、园地与草地 0.523、城市绿地 0.35、耕地 0.30、湿地与水域 0.05；44/12 为碳转二氧化碳的分子量比；pc 为碳价，106 元/tCO₂。",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "haidian-report-2025",
+                  "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                  "location": "表3-1，面积及因子",
+                  "locator": {
+                    "block": 148
+                  },
+                  "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+                  "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+                },
+                {
+                  "source_id": "beijing-carbon-price-source-2025",
+                  "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+                  "location": "正文：配额线上成交均价",
+                  "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+                  "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+                  "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+                  "hash_scope": "excerpt"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "表2-1，第7条数据",
+                "locator": {
+                  "block": 108,
+                  "row": 7
+                },
+                "quote": " | 7 | 固碳 | 5.79 万 tCO₂ | 0.06 | 0.0%",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "§5.4，式5-6，正文",
+                "locator": {
+                  "block": 218
+                },
+                "quote": "Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc（5-6）",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "§5.4，式5-6，正文",
+                "locator": {
+                  "block": 219
+                },
+                "quote": "式中，Qc 为固碳量，tCO₂/a；βi 为第 i 类的固碳速率，tC/(hm²·a)，森林 1.206、园地与草地 0.523、城市绿地 0.35、耕地 0.30、湿地与水域 0.05；44/12 为碳转二氧化碳的分子量比；pc 为碳价，106 元/tCO₂。",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "haidian-report-2025",
+                "title": "北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3",
+                "location": "表3-1，面积及因子",
+                "locator": {
+                  "block": 148
+                },
+                "quote": "类型 | 平面面积（hm²） | 占全区 | 地表面积（hm²） | C 因子 | LS 因子\n城市绿地 | 6 132 | 14.2% | 6 132 | 0.085 | 0.77\n森林 | 9 443 | 21.9% | 10 199 | 0.051 | 13.55\n园地与草地 | 1 633 | 3.8% | 1 633 | 0.080 | 1.64\n耕地 | 1 492 | 3.5% | 1 492 | 0.138 | 0.44\n湿地与水域 | 796 | 1.8% | 796 | 0 | 0.48\n建设用地与裸地 | 23 622 | 54.8% | 23 622 | 0.560 | 0.64\n合计 | 43 118 | 100.0% | 43 874 | — | —",
+                "sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5"
+              },
+              {
+                "source_id": "beijing-carbon-price-source-2025",
+                "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+                "location": "正文：配额线上成交均价",
+                "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+                "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+                "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+                "hash_scope": "excerpt"
+              }
+            ],
+            "inputs": [
+              {
+                "name": "area_urban",
+                "value": 6132,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "城市绿地面积"
+              },
+              {
+                "name": "area_forest",
+                "value": 10199,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "森林面积"
+              },
+              {
+                "name": "area_garden",
+                "value": 1633,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "园地与草地面积"
+              },
+              {
+                "name": "area_crop",
+                "value": 1492,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "耕地面积"
+              },
+              {
+                "name": "area_water",
+                "value": 796,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "报告表3-1地表面积；不是当前遥感生产资产的水平面积。",
+                "label": "湿地与水域面积"
+              },
+              {
+                "name": "rate_urban",
+                "value": 0.35,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "城市绿地固碳速率"
+              },
+              {
+                "name": "rate_forest",
+                "value": 1.206,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "森林固碳速率"
+              },
+              {
+                "name": "rate_garden",
+                "value": 0.523,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "园地与草地固碳速率"
+              },
+              {
+                "name": "rate_crop",
+                "value": 0.3,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "耕地固碳速率"
+              },
+              {
+                "name": "rate_water",
+                "value": 0.05,
+                "unit": "吨碳/(公顷·年)",
+                "origin": "source",
+                "basis": "§5.4，式5-6，报告给定参数，适用性待核对。",
+                "label": "湿地与水域固碳速率"
+              },
+              {
+                "name": "carbon_price",
+                "value": 120,
+                "unit": "元/吨二氧化碳",
+                "origin": "user",
+                "basis": "用户指定价格情景，不作为市场观测。",
+                "label": "二氧化碳价格"
+              }
+            ],
+            "steps": [
+              {
+                "name": "carbon_urban",
+                "expression": "area_urban * rate_urban",
+                "substituted": "6132 * 0.35",
+                "value": 2146.2,
+                "unit": "吨碳/年",
+                "label": "城市绿地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_forest",
+                "expression": "area_forest * rate_forest",
+                "substituted": "10199 * 1.206",
+                "value": 12299.993999999999,
+                "unit": "吨碳/年",
+                "label": "森林固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_garden",
+                "expression": "area_garden * rate_garden",
+                "substituted": "1633 * 0.523",
+                "value": 854.0590000000001,
+                "unit": "吨碳/年",
+                "label": "园地与草地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_crop",
+                "expression": "area_crop * rate_crop",
+                "substituted": "1492 * 0.3",
+                "value": 447.59999999999997,
+                "unit": "吨碳/年",
+                "label": "耕地固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_water",
+                "expression": "area_water * rate_water",
+                "substituted": "796 * 0.05",
+                "value": 39.800000000000004,
+                "unit": "吨碳/年",
+                "label": "湿地与水域固定碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_total",
+                "expression": "carbon_urban+carbon_forest+carbon_garden+carbon_crop+carbon_water",
+                "substituted": "2146.2 + 12299.994 + 854.059 + 447.6 + 39.8",
+                "value": 15787.652999999998,
+                "unit": "吨碳/年",
+                "label": "五类生态系统固定碳量合计",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "carbon_dioxide",
+                "expression": "carbon_total*44/12",
+                "substituted": "15787.653 * 44 / 12",
+                "value": 57888.060999999994,
+                "unit": "吨二氧化碳/年",
+                "label": "将碳量换算为二氧化碳量",
+                "ref": "§5.4，式5-6"
+              },
+              {
+                "name": "value",
+                "expression": "carbon_dioxide*carbon_price",
+                "substituted": "57888.061 * 120",
+                "value": 6946567.319999999,
+                "unit": "元/年",
+                "label": "固碳年度价值",
+                "ref": "§5.4，式5-6"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "prompt": "把刚才的报告原值、复算和120元碳价情景整理成一份可以下载的Word简报，保留出处和适用限制。",
+      "answer": "Word 简报资料已准备，标题为 **《海淀区2025年固碳价值复核与120元碳价情景简报》**。\n\n简报将保留：\n- 报告原值：**0.06 亿元/年**\n- 按报告参数复算：**6,136,134.466 元/年**\n- 120 元/吨二氧化碳情景：**6,946,567.32 元/年**\n- 完整计算过程、报告章节及表号、碳价来源链接，以及五类生态系统范围、待业务核对等适用限制。\n\n**下载入口将在本次回答下方由工作台提供。**",
+      "seconds": 16.117,
+      "activities": [
+        {
+          "id": "mcp_gep_prepare_report_0_0e582147",
+          "label": "准备可下载简报",
+          "kind": "report",
+          "state": "done",
+          "detail": "资料已准备，回答完成后由工作台生成可下载文档；此时尚无下载URL。",
+          "links": [],
+          "report_request": {
+            "kind": "report_request",
+            "result_ids": [
+              "haidian-2025-report-v1:RS-3"
+            ],
+            "title": "海淀区2025年固碳价值复核与120元碳价情景简报",
+            "format": "docx",
+            "include_conversation": true,
+            "notice": "资料已准备，回答完成后由工作台生成可下载文档；此时尚无下载URL。"
+          }
+        }
+      ]
+    }
+  ]
+}
