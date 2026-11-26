@@ -1,5 +1,7 @@
 # secrets
 .env
+.env.*
+!.env.example
 
 # nanobot instance: sessions, logs, WebUI secret, usage db
 .nanobot-gep/
@@ -19,10 +21,25 @@ __pycache__/
 
 # source documents (standards PDFs, requirements doc): kept locally, not in git
 *.pdf
+*.doc
 *.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+
+# generated presentation screenshots (keep the build script and source manifest)
+docs/presentation/assets/*.png
+docs/presentation/assets/*.jpg
+docs/presentation/assets/*.jpeg
 
 # report build output (regenerate: cd docs/report && make)
 docs/report/*.pdf
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out
+docs/report/*.toc
+docs/report/*.synctex.gz
 
 # workbench logs
 logs/
