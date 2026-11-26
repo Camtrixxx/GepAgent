@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import hashlib
 import json
 import logging
 import re
@@ -20,7 +21,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -33,6 +34,27 @@ from gep_web.agent import AgentRuntime  # noqa: E402
 from gep_web.product import install_product_routes, chat_response, capture_assets  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
+
+
+def asset_version(directory: Path) -> str:
+    """Version the complete module graph, including HTML and CSS, as one release."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in directory.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(directory).as_posix().encode() + b"\0")
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+ASSET_VERSION = asset_version(STATIC)
+
+
+class WorkbenchStaticFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
+
+
 agent = AgentRuntime()
 log = logging.getLogger(__name__)
 
@@ -328,7 +350,12 @@ async def health():
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    # Relative ES module imports inherit this directory, so cached modules from
+    # an older UI cannot be combined with a new page after a deployment.
+    content = (STATIC / "index.html").read_text().replace("/static/", f"/static/{ASSET_VERSION}/")
+    return HTMLResponse(content, headers={"Cache-Control": "no-store", "X-GEP-UI-Version": ASSET_VERSION})
 
 
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+# Keep the unversioned path for existing links, but require revalidation there too.
+app.mount(f"/static/{ASSET_VERSION}", WorkbenchStaticFiles(directory=STATIC), name="release_static")
+app.mount("/static", WorkbenchStaticFiles(directory=STATIC), name="static")

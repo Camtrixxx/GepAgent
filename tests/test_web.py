@@ -1,6 +1,8 @@
 """Workbench API: views, trial, and the human edit path end to end."""
 
 import asyncio
+import os
+import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -22,6 +24,38 @@ def client(tmp_path, monkeypatch):
     client = TestClient(web.app)
     assert client.post("/api/access/login", json={"token": "test-maintainer-token-not-a-production-secret"}).status_code == 200
     return client
+
+
+def test_page_and_entire_module_graph_share_a_revalidated_release(client):
+    page = client.get("/")
+    assert page.status_code == 200 and page.headers["cache-control"] == "no-store"
+    version = page.headers["x-gep-ui-version"]
+    assert re.fullmatch(r"[a-f0-9]{12}", version)
+    prefix = f"/static/{version}/"
+    assert f'src="{prefix}app.js"' in page.text
+    assert f'href="{prefix}style.css"' in page.text
+    entry = client.get(prefix + "app.js")
+    imports = re.findall(r'from "\./([^"/]+)"', entry.text)
+    assert set(imports) == {"stream.mjs", "calculation.mjs", "results.mjs"}
+    for filename in ["style.css", "app.js", *imports]:
+        response = client.get(prefix + filename)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache, must-revalidate"
+        assert client.get("/static/" + filename).content == response.content
+        cached = client.get(prefix + filename, headers={"If-None-Match": response.headers["etag"]})
+        assert cached.status_code == 304
+        assert cached.headers["cache-control"] == "no-cache, must-revalidate"
+
+
+def test_dependency_update_changes_release_even_with_identical_mtime_and_size(tmp_path):
+    (tmp_path / "app.js").write_text('import "./results.mjs";')
+    module = tmp_path / "results.mjs"
+    module.write_text("export const ready = 0;")
+    previous = web.asset_version(tmp_path)
+    stamp = module.stat()
+    module.write_text("export const ready = 1;")
+    os.utime(module, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    assert web.asset_version(tmp_path) != previous
 
 
 def test_lifespan_warms_tools_without_blocking_pages_or_calling_model(tmp_path, monkeypatch):
