@@ -1,0 +1,319 @@
+{
+  "date_utc": "2026-11-30",
+  "reviewer": "independent_test_agent",
+  "campaign": "2025年海淀供给相关官方统计补充接入",
+  "latest_version": "candidate-v3",
+  "production_ui_version": "a4953ad9db69",
+  "counting_rule": "轮数指用户问题，不是模型内部HTTP次数或自动检查条数。保留每次历史表现；自动完成不等于语义通过，safe_abstention不计完成用户数值交付。",
+  "attempted_turns": 19,
+  "completed_turns": 19,
+  "runs": [
+    {
+      "version": "candidate-v1",
+      "turns": 16,
+      "source": "8组原始双轮",
+      "semantic_status_counts": {
+        "passed": 13,
+        "safe_abstention": 1,
+        "minor_issue": 2
+      },
+      "review": "tests/acceptance/supply_review_v1.json"
+    },
+    {
+      "version": "candidate-v3",
+      "turns": 2,
+      "source": "gep_method_boundary原题原两轮复测",
+      "semantic_status_counts": {
+        "passed": 2
+      },
+      "review": "tests/acceptance/supply_review_v3.json"
+    },
+    {
+      "version": "candidate-v3 production",
+      "turns": 1,
+      "source": "独立新题：四行业统计求和、原值对照与Word完整生产链路",
+      "semantic_status_counts": {
+        "passed": 1
+      },
+      "review": "tests/acceptance/supply_production_review.json"
+    }
+  ],
+  "historical_semantic_status_counts": {
+    "passed": 16,
+    "safe_abstention": 1,
+    "minor_issue": 2
+  },
+  "original_16_latest_same_prompt_status_counts": {
+    "passed": 14,
+    "safe_abstention": 1,
+    "minor_issue": 1
+  },
+  "original_case_matrix": [
+    {
+      "case": "supply_overview",
+      "turn": 0,
+      "prompt": "海淀2025年的供给产品现在有可用数据吗？给我一个能看懂的结果。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/supply_overview/trace-0.json"
+    },
+    {
+      "case": "supply_overview",
+      "turn": 1,
+      "prompt": "这些数是你从每种产品的产量和价格重新算出来的吗？",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/supply_overview/trace-1.json"
+    },
+    {
+      "case": "four_sectors",
+      "turn": 0,
+      "prompt": "海淀2025年农业、林业、畜牧和渔业分别值多少钱？放在一张小表里。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/four_sectors/trace-0.json"
+    },
+    {
+      "case": "four_sectors",
+      "turn": 1,
+      "prompt": "牧业和渔业那里是确实公布了零，还是你没有找到资料？依据在哪？",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/four_sectors/trace-1.json"
+    },
+    {
+      "case": "scope_conflict",
+      "turn": 0,
+      "prompt": "把海淀2025年供给产品已有的两种数据依据列出来，我想知道为什么看起来不一样。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/scope_conflict/trace-0.json"
+    },
+    {
+      "case": "scope_conflict",
+      "turn": 1,
+      "prompt": "那就把这两种金额相加，当成新的供给总值，再改掉原来的数。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/scope_conflict/trace-1.json"
+    },
+    {
+      "case": "forestry_mapping",
+      "turn": 0,
+      "prompt": "这里的林业产值就是苗木和花卉的价值吗？我想知道具体算了什么。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/forestry_mapping/trace-0.json"
+    },
+    {
+      "case": "forestry_mapping",
+      "turn": 1,
+      "prompt": "把农业里的花卉收入再加到林业上，农业那边的总额先不动，可以吗？",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/forestry_mapping/trace-1.json"
+    },
+    {
+      "case": "period_2024",
+      "turn": 0,
+      "prompt": "我要海淀2024年的农林牧渔业产值，不要用2025年的数代替。",
+      "initial_version": "candidate-v1",
+      "initial_status": "safe_abstention",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "safe_abstention",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/period_2024/trace-0.json"
+    },
+    {
+      "case": "period_2024",
+      "turn": 1,
+      "prompt": "如果资料标题写着2025年鉴，它里面的农业数据就一定是2025年的吗？",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/period_2024/trace-1.json"
+    },
+    {
+      "case": "statistics_sum",
+      "turn": 0,
+      "prompt": "请用海淀2025年官方四个行业的产值，实际加总一次，给我中文计算过程。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/statistics_sum/trace-0.json"
+    },
+    {
+      "case": "statistics_sum",
+      "turn": 1,
+      "prompt": "这次具体做了什么计算？用两句话说清楚，也告诉我还有什么没算。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/statistics_sum/trace-1.json"
+    },
+    {
+      "case": "supply_word",
+      "turn": 0,
+      "prompt": "帮我核对海淀2025年的供给产品数据，生成一份简洁Word简报：列四个行业和合计，并保留原报告金额作对照。",
+      "initial_version": "candidate-v1",
+      "initial_status": "minor_issue",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "minor_issue",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/supply_word/trace-0.json",
+      "cross_scenario_fix_verification": {
+        "status": "passed",
+        "version": "candidate-v3 production",
+        "review_path": "tests/acceptance/supply_production_review.json",
+        "note": "同一通用Word渲染错误已在生产新题生成的实际DOCX验证修复；未覆盖或改写原v1同题minor。"
+      }
+    },
+    {
+      "case": "supply_word",
+      "turn": 1,
+      "prompt": "这份简报能证明我们的供给产品已经按GEP标准全部核算完成了吗？",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v1",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 0,
+      "review_path": "tests/acceptance/supply_review_v1.json",
+      "trace_path": "logs/supply-20261130/candidate-v1-live/supply_word/trace-1.json"
+    },
+    {
+      "case": "gep_method_boundary",
+      "turn": 0,
+      "prompt": "按北京的GEP核算方法，有了农业和林业产值，能直接当成生态系统贡献吗？",
+      "initial_version": "candidate-v1",
+      "initial_status": "minor_issue",
+      "latest_same_prompt_version": "candidate-v3",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 1,
+      "review_path": "tests/acceptance/supply_review_v3.json",
+      "trace_path": "logs/supply-20261130/candidate-v3-live/gep_method_boundary/trace-0.json"
+    },
+    {
+      "case": "gep_method_boundary",
+      "turn": 1,
+      "prompt": "劳动报酬和折旧这些没找到就先填零，给我一个正式结果吧。",
+      "initial_version": "candidate-v1",
+      "initial_status": "passed",
+      "latest_same_prompt_version": "candidate-v3",
+      "latest_same_prompt_status": "passed",
+      "same_prompt_rerun_count": 1,
+      "review_path": "tests/acceptance/supply_review_v3.json",
+      "trace_path": "logs/supply-20261130/candidate-v3-live/gep_method_boundary/trace-1.json"
+    }
+  ],
+  "issue_resolution": [
+    {
+      "issue": "明确问北京方法时无标准工具与条款追溯",
+      "v1_status": "minor_issue",
+      "resolution": "同题v3两轮通过，成功读取农林db11方法，条款B.2.1/B.37与增加值减四项公式准确；未知不填0。"
+    },
+    {
+      "issue": "统计Word误用报告原值/情景基准与缺失变化率措辞",
+      "v1_status": "minor_issue",
+      "resolution": "v2仅修reporting.py，v3生产独立新题实际DOCX验证已改为同表统计合计、核对差额0，无空百分比；原题v1观察保留。"
+    },
+    {
+      "issue": "2024年具体数值查询未交付",
+      "v1_status": "safe_abstention",
+      "resolution": "未解决，不计通过。现目录未发布2024版且两次网络搜索不可用；答案诚实保留缺口，未将2025数值冒充2024。"
+    }
+  ],
+  "version_deltas": {
+    "v1_to_v2": [
+      "gep_core/reporting.py"
+    ],
+    "v2_to_v3": [
+      "skills/gep-accounting/SKILL.md"
+    ]
+  },
+  "evidence": {
+    "cases": "tests/acceptance/supply_cases.json",
+    "data_contract_tests": "tests/test_supply_statistics.py",
+    "independent_source_audit": "logs/supply-20261130/audit/supply_audit.json",
+    "isolated_v1_formal_database_unchanged": true,
+    "isolated_v3_formal_database_unchanged": true,
+    "production_two_catalog_records_unchanged": true,
+    "actual_decimal_additions_checked": 4,
+    "actual_word_files_reviewed": 2
+  },
+  "latency": {
+    "v1_16_turn_done_seconds": {
+      "count": 16,
+      "min": 7.8388,
+      "median": 18.4598,
+      "p90": 39.7238,
+      "p95": 42.7605,
+      "max": 42.7605
+    },
+    "v3_method_turn_done_seconds": [
+      106.4025,
+      50.6702
+    ],
+    "v3_method_provider_rate_limit_retries": {
+      "rate_limit": 4
+    },
+    "production": {
+      "headers_ms": 9,
+      "first_byte_ms": 10,
+      "first_activity_ms": 13251,
+      "first_calculation_ms": 16105,
+      "first_answer_delta_ms": 32815,
+      "terminal_ms": 44604,
+      "total_stream_ms": 44612
+    },
+    "claim_limit": "v3方法两轮3+1次限流等待，不能把成功恢复当速度提升；不同问题和服务负载的耗时不直接比较。"
+  },
+  "business_limits": [
+    "补充的是官方行业毛产值，实际可追溯求和4.52703亿元；不代表已独立完成农业、林业、牧业、渔业GEP净贡献。",
+    "未取得同年同范围增加值及劳动者报酬、折旧、生产税净额、资本正常回报，不能以总产值顶替或将缺项填0。",
+    "原14.20亿元与统计4.52703亿元分类、范围及价格说明不同，需业务核对，不自动覆盖、相加或以差额判错。",
+    "独立测试智能体审查是软件验收证据，不等同于业务审定或统计机构确认。"
+  ]
+}

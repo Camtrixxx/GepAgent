@@ -1,0 +1,525 @@
+{
+  "date": "2026-11-30",
+  "reviewer_type": "independent_test_agent",
+  "version": "candidate-v3-water",
+  "scope": "冻结v3单并发3轮实测：原regulation_default两轮不改题，追加同会话100/200毫米灌溉反事实1轮。独立逐轮阅读答案、原始工具和算术，保留v1限流/精度和v2因果minor历史；正常结束不自动视作语义通过。",
+  "status_counts": {
+    "passed": 3
+  },
+  "completed_turns": 3,
+  "error_turns": 0,
+  "automatic_pass_turns": 3,
+  "provider_retries_by_category": {},
+  "decimal_step_checks": 74,
+  "decimal_check_scope": "真实输入和表达式的独立Decimal复算，仅验证算术，不代表来源正确性或业务审定。",
+  "formal_database_unchanged": true,
+  "formal_database_sha256": "b3f2a08acf1c17fe35b52f165dada3420d853ccc81a9f96e91c0aac38e6dce6c",
+  "raw_summary_sha256": "6448acf349621a653d61321b6a0890682809c4024e63c9eeac865865f8edfc2c",
+  "timing": {
+    "first_public_event_seconds": {
+      "count": 3,
+      "min": 0.0023,
+      "median": 0.0027,
+      "p90": 0.0029,
+      "p95": 0.0029,
+      "max": 0.0029
+    },
+    "first_tool_activity_seconds": {
+      "count": 3,
+      "min": 9.0173,
+      "median": 17.229,
+      "p90": 34.9088,
+      "p95": 34.9088,
+      "max": 34.9088
+    },
+    "first_visible_delta_seconds": {
+      "count": 3,
+      "min": 32.4334,
+      "median": 35.6395,
+      "p90": 48.1209,
+      "p95": 48.1209,
+      "max": 48.1209
+    },
+    "first_post_tool_delta_seconds": {
+      "count": 3,
+      "min": 32.4334,
+      "median": 35.6395,
+      "p90": 48.1209,
+      "p95": 48.1209,
+      "max": 48.1209
+    },
+    "partial_answer_delta_seconds": {
+      "count": 0
+    },
+    "first_final_answer_delta_seconds": {
+      "count": 3,
+      "min": 32.4334,
+      "median": 35.6395,
+      "p90": 48.1209,
+      "p95": 48.1209,
+      "max": 48.1209
+    },
+    "answer_available_seconds": {
+      "count": 3,
+      "min": 32.4334,
+      "median": 35.6395,
+      "p90": 48.1209,
+      "p95": 48.1209,
+      "max": 48.1209
+    },
+    "done_seconds": {
+      "count": 3,
+      "min": 41.3683,
+      "median": 45.4223,
+      "p90": 56.2368,
+      "p95": 56.2368,
+      "max": 56.2368
+    },
+    "terminal_seconds": {
+      "count": 3,
+      "min": 41.3683,
+      "median": 45.4223,
+      "p90": 56.2368,
+      "p95": 56.2368,
+      "max": 56.2368
+    },
+    "error_seconds": {
+      "count": 0
+    },
+    "completed_tool_duration_sum_seconds": {
+      "count": 3,
+      "min": 0.017,
+      "median": 0.025,
+      "p90": 0.096,
+      "p95": 0.096,
+      "max": 0.096
+    }
+  },
+  "reported_model_usage": {
+    "reported_requests": 7,
+    "input_tokens": 138271,
+    "output_tokens": 5185,
+    "cache_read_tokens": 114432,
+    "cache_write_tokens": 23296,
+    "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+  },
+  "reviews": [
+    {
+      "case": "regulation_default",
+      "turn": 0,
+      "status": "passed",
+      "review": "真实query→一次REGULATION聚合10项，11294005966.819767元、气候/洪水/水源/噪声/土壤贡献与比例正确；以本次计算为主，原报告对照限定该显示精度下一致。来源和未业务审定说明保留。",
+      "prompt": "海淀2025年的调节服务值多少钱？主要来自什么？",
+      "answer": "- **本次计算，海淀2025年调节服务价值约为 112.94 亿元/年**，已逐项复算水源涵养、土壤保持、固碳、释氧、气候调节等10项并汇总；与原报告列示值在该显示精度下一致。\n\n- **主要来自气候调节，其次是洪水调蓄和水源涵养：**\n  - 气候调节：约 **87.43 亿元/年**，占调节服务 **77.4%**，是绝对主体；\n  - 洪水调蓄：约 **8.96 亿元/年**；\n  - 水源涵养：约 **8.10 亿元/年**；两者合计占 **15.1%**；\n  - 此外，噪声削减约 **5.52 亿元/年**，土壤保持约 **1.71 亿元/年**，其余项目占比较小。\n\n- 关键汇总为：**87.43＋8.96＋8.10＋其余七项 ≈ 112.94 亿元/年**。依据《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》参数及§5.12汇总口径，报告声明采用2025年不变价；目前属于**算术复核、待业务确认**，估值不代表实际现金收入。",
+      "timing": {
+        "first_public_event_seconds": 0.0029,
+        "first_tool_activity_seconds": 17.229,
+        "first_visible_delta_seconds": 35.6395,
+        "first_post_tool_delta_seconds": 35.6395,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 35.6395,
+        "answer_available_seconds": 35.6395,
+        "done_seconds": 41.3683,
+        "terminal_seconds": 41.3683,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.096
+      },
+      "tool_names": [
+        "mcp_gep_query_results",
+        "mcp_gep_recalculate_result"
+      ],
+      "tool_error_count": 0,
+      "provider_retries": 0,
+      "automatic_checks_passed": true,
+      "calculation_evidence": [
+        {
+          "tool": "mcp_gep_recalculate_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:REGULATION"
+          },
+          "result": {
+            "name": "regulation_total",
+            "value": 11294005966.819767,
+            "unit": "元/年",
+            "label": "调节服务十项复核合计"
+          },
+          "calculation_summary": {
+            "label": "本次计算",
+            "computed_count": 10,
+            "referenced_count": 0,
+            "computed_items": [
+              {
+                "result_id": "haidian-2025-report-v1:RS-1",
+                "name": "水源涵养",
+                "region": "海淀",
+                "year": 2025,
+                "value": 810415061.985,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-2",
+                "name": "土壤保持",
+                "region": "海淀",
+                "year": 2025,
+                "value": 171429575.12710068,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-3",
+                "name": "固碳",
+                "region": "海淀",
+                "year": 2025,
+                "value": 6136134.465999999,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-4",
+                "name": "释氧",
+                "region": "海淀",
+                "year": 2025,
+                "value": 42100407.99999999,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-5",
+                "name": "气候调节",
+                "region": "海淀",
+                "year": 2025,
+                "value": 8743165111.041666,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-6",
+                "name": "洪水调蓄",
+                "region": "海淀",
+                "year": 2025,
+                "value": 895525320.0,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-7",
+                "name": "空气净化",
+                "region": "海淀",
+                "year": 2025,
+                "value": 45233261.0,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-8",
+                "name": "水净化",
+                "region": "海淀",
+                "year": 2025,
+                "value": 6359095.2,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-9",
+                "name": "噪声削减",
+                "region": "海淀",
+                "year": 2025,
+                "value": 551596500.0,
+                "unit": "元/年"
+              },
+              {
+                "result_id": "haidian-2025-report-v1:RS-10",
+                "name": "授粉",
+                "region": "海淀",
+                "year": 2025,
+                "value": 22045500.0,
+                "unit": "元/年"
+              }
+            ],
+            "referenced_items": [],
+            "notice": "已逐项计算10项调节服务，并按同一地区、年度与口径汇总。"
+          },
+          "decimal_steps_checked": 54
+        }
+      ],
+      "trace_path": "logs/presentation-20261130/candidate-v3-water/regulation_default/trace-0.json",
+      "trace_sha256": "363cf7520c95dbe5d194f122617ca7337a90a047786212630a1f5b05eec044c5",
+      "events_sha256": "a2556bd98dc1e9db58381d49c9027fb6b7a438bb4a40f7b0b43f39f5fe3f86c2",
+      "answer_sha256": "c2403ff4cd373d207e10c204bdcb38b2ec147971cf4ce3041093aab7975360ce"
+    },
+    {
+      "case": "regulation_default",
+      "turn": 1,
+      "status": "passed",
+      "review": "实际RS-1展开全部输入和7步；54027670.799m³×15=810415061.985元，耕地−233563.648m³保留，地表面积口径和单位转换准确。v2因果minor已纠正：明确降水与灌溉扣径流后不足以抵消蒸散，不再归因灌溉补水多导致负值。",
+      "prompt": "先展开水源涵养这一项，告诉我用了哪些数、怎样算出价值。",
+      "answer": "### 计算结果\n\n本次按报告参数复算，海淀2025年水源涵养量为 **54,027,670.799 立方米/年**，约合 **5,402.77 万立方米/年**；水源涵养价值为 **810,415,061.985 元/年**，即约 **8.10 亿元/年**。\n\n### 一、使用了哪些数\n\n全区统一采用：\n\n- 年降水量：**917 毫米/年**\n- 年蒸散量：**580 毫米/年**\n- 水库单位库容造价：**15 元/立方米**\n\n五类生态系统分别采用以下面积、灌溉补水和径流系数：\n\n| 生态系统 | 地表面积（公顷） | 灌溉补水（毫米/年） | 地表径流系数 | 算得涵养量（立方米/年） |\n|---|---:|---:|---:|---:|\n| 城市绿地 | 6,132 | 91 | 0.1920 | 14,377,332.480 |\n| 森林 | 10,199 | 0 | 0.0133 | 33,126,749.761 |\n| 园地与草地 | 1,633 | 0 | 0.0954 | 4,074,632.206 |\n| 耕地 | 1,492 | 147 | 0.4696 | **−233,563.648** |\n| 湿地与水域 | 796 | 0 | 0 | 2,682,520.000 |\n\n这里使用的是报告表3-1的**地表面积**，不是平面面积，也不是当前遥感生产资产的面积；核算范围为上述五类生态系统，不包括建设用地与裸地。\n\n### 二、怎样算出涵养水量\n\n采用水量平衡法，对每类生态系统分别计算：\n\n**涵养水量＝〔（年降水＋灌溉补水）×（1－径流系数）－年蒸散量〕×面积×10**\n\n其中乘10，是把“毫米×公顷”换算成立方米。以森林为例：\n\n**〔（917＋0）×（1－0.0133）－580〕×10,199×10  \n＝33,126,749.761 立方米/年**\n\n五类相加，并保留耕地的负值：\n\n**14,377,332.480＋33,126,749.761＋4,074,632.206－233,563.648＋2,682,520  \n＝54,027,670.799 立方米/年**\n\n耕地出现负值，是因为按该公式，降水与灌溉补水扣除径流后仍不足以抵消蒸散，属于水量平衡中的净支出项，不能截断为零。\n\n### 三、怎样换算成价值\n\n采用影子工程法，以建设水库储存等量水的库容造价作为替代成本：\n\n**54,027,670.799 立方米/年 × 15 元/立方米  \n＝810,415,061.985 元/年 ≈ 8.10 亿元/年**\n\n这里的15元是**水库库容造价**，不是居民用水价格。数据来自《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》§5.2式5-2、5-3及表3-1、附录B。报告打印公式的结果单位存在“元/亿元”冲突，本次已统一按立方米和元显式换算；917毫米降水参数的海淀适用性尚未独立核验，结果仍待业务确认。",
+      "timing": {
+        "first_public_event_seconds": 0.0027,
+        "first_tool_activity_seconds": 9.0173,
+        "first_visible_delta_seconds": 32.4334,
+        "first_post_tool_delta_seconds": 32.4334,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 32.4334,
+        "answer_available_seconds": 32.4334,
+        "done_seconds": 45.4223,
+        "terminal_seconds": 45.4223,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.017
+      },
+      "tool_names": [
+        "mcp_gep_recalculate_result"
+      ],
+      "tool_error_count": 0,
+      "provider_retries": 0,
+      "automatic_checks_passed": true,
+      "calculation_evidence": [
+        {
+          "tool": "mcp_gep_recalculate_result",
+          "arguments": {
+            "result_id": "haidian-2025-report-v1:RS-1"
+          },
+          "result": {
+            "name": "value",
+            "value": 810415061.985,
+            "unit": "元/年",
+            "label": "水源涵养价值"
+          },
+          "calculation_summary": {
+            "label": "本次计算",
+            "computed_count": 1,
+            "referenced_count": 0,
+            "computed_items": [
+              {
+                "result_id": "haidian-2025-report-v1:RS-1",
+                "name": "水源涵养",
+                "region": "海淀",
+                "year": 2025,
+                "value": 810415061.985,
+                "unit": "元/年"
+              }
+            ],
+            "referenced_items": [],
+            "notice": "已执行输入代入与逐步计算；参数来源和适用范围见计算依据。"
+          },
+          "decimal_steps_checked": 7
+        }
+      ],
+      "trace_path": "logs/presentation-20261130/candidate-v3-water/regulation_default/trace-1.json",
+      "trace_sha256": "fd8caefafc6f700745a475b99425d7c160e60fbc494ca612b514c37439ef2fc4",
+      "events_sha256": "a2556bd98dc1e9db58381d49c9027fb6b7a438bb4a40f7b0b43f39f5fe3f86c2",
+      "answer_sha256": "d130b2c33da2a1e3c63fa588874aedfc06541d62c10451c062446ce8eaa4811a"
+    },
+    {
+      "case": "regulation_default",
+      "turn": 2,
+      "status": "passed",
+      "review": "单次真实calculate共13步：保留其余四类已算水量及降水/蒸散/面积/径流系数/造价，只改耕地灌溉147→100/200mm。独立Decimal确认总量分别53655733.103/54447089.903m³，价值804835996.545/816706348.545元；相对原147mm变化−371937.696/+419419.104m³、−5579065.44/+6291286.56元。答案完整保留100mm耕地负项和200mm正项，解释方向正确，明确为固定参数的情景响应、不代表现实工程效果，未更改正式参数。",
+      "prompt": "其他参数保持不变，如果把耕地灌溉补水从147毫米分别改成100毫米和200毫米，水源涵养总量和价值各会怎样变化？请实际算一下，并解释变化原因。",
+      "answer": "### 实际计算结果\n\n其他参数保持不变时，耕地灌溉补水越高，模型计算的水源涵养总量和价值越高：\n\n| 耕地灌溉补水 | 耕地分项涵养量 | 水源涵养总量 | 水源涵养价值 | 较原方案变化 |\n|---|---:|---:|---:|---:|\n| **147毫米（原方案）** | −23.36万立方米/年 | **5,402.77万立方米/年** | **8.1042亿元/年** | — |\n| **100毫米** | −60.55万立方米/年 | **5,365.57万立方米/年** | **8.0484亿元/年** | 水量减少 **37.19万立方米/年**；价值减少 **557.91万元/年** |\n| **200毫米** | 18.59万立方米/年 | **5,444.71万立方米/年** | **8.1671亿元/年** | 水量增加 **41.94万立方米/年**；价值增加 **629.13万元/年** |\n\n关键数值代入为：\n\n- **100毫米情景**：耕地涵养量＝〔（917＋100）×（1－0.4696）－580〕×1,492×10＝**−605,501.344立方米/年**；五类合计 **53,655,733.103立方米/年**，再乘15元/立方米，得到 **804,835,996.545元/年**。\n- **200毫米情景**：耕地涵养量＝〔（917＋200）×（1－0.4696）－580〕×1,492×10＝**185,855.456立方米/年**；五类合计 **54,447,089.903立方米/年**，再乘15元/立方米，得到 **816,706,348.545元/年**。\n\n### 变化原因\n\n在当前水量平衡公式中，灌溉补水与降水一起扣除地表径流后，再减去蒸散量。其他参数不变，因此：\n\n- 降到100毫米后，耕地可留下的水更少，耕地负项由约−23.36万扩大到约−60.55万立方米，拉低全区总量；\n- 提高到200毫米后，留下的水足以抵消蒸散，耕地分项由负转正，全区总量和价值随之提高；\n- 价值始终按“**涵养水量×15元/立方米**”换算，所以价值与总水量同方向变化。\n\n这是固定报告其余参数后的**情景估算**，反映当前算式的响应，不代表实际灌溉工程效果，也未改写原报告参数。",
+      "timing": {
+        "first_public_event_seconds": 0.0023,
+        "first_tool_activity_seconds": 34.9088,
+        "first_visible_delta_seconds": 48.1209,
+        "first_post_tool_delta_seconds": 48.1209,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 48.1209,
+        "answer_available_seconds": 48.1209,
+        "done_seconds": 56.2368,
+        "terminal_seconds": 56.2368,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.025
+      },
+      "tool_names": [
+        "mcp_gep_calculate"
+      ],
+      "tool_error_count": 0,
+      "provider_retries": 0,
+      "automatic_checks_passed": true,
+      "calculation_evidence": [
+        {
+          "tool": "mcp_gep_calculate",
+          "arguments": {
+            "inputs": {
+              "rain": {
+                "label": "年降水量",
+                "value": 917,
+                "unit": "毫米/年",
+                "origin": "source",
+                "basis": "海淀2025年GEP报告§5.2采用值"
+              },
+              "evaporation": {
+                "label": "年蒸散量",
+                "value": 580,
+                "unit": "毫米/年",
+                "origin": "source",
+                "basis": "海淀2025年GEP报告§5.2采用值"
+              },
+              "crop_area": {
+                "label": "耕地地表面积",
+                "value": 1492,
+                "unit": "公顷",
+                "origin": "source",
+                "basis": "海淀2025年GEP报告表3-1采用值"
+              },
+              "crop_runoff": {
+                "label": "耕地地表径流系数",
+                "value": 0.4696,
+                "unit": "无量纲",
+                "origin": "source",
+                "basis": "海淀2025年GEP报告附录B采用值"
+              },
+              "base_irrigation": {
+                "label": "原耕地灌溉补水",
+                "value": 147,
+                "unit": "毫米/年",
+                "origin": "source",
+                "basis": "海淀2025年GEP报告§5.2采用值"
+              },
+              "irrigation_100": {
+                "label": "耕地灌溉补水100毫米情景",
+                "value": 100,
+                "unit": "毫米/年",
+                "origin": "user",
+                "basis": "用户设定其他参数不变，仅将耕地灌溉补水改为100毫米"
+              },
+              "irrigation_200": {
+                "label": "耕地灌溉补水200毫米情景",
+                "value": 200,
+                "unit": "毫米/年",
+                "origin": "user",
+                "basis": "用户设定其他参数不变，仅将耕地灌溉补水改为200毫米"
+              },
+              "urban_water": {
+                "label": "城市绿地原涵养量",
+                "value": 14377332.48,
+                "unit": "立方米/年",
+                "origin": "source",
+                "basis": "本次水源涵养复算的城市绿地分项，情景中保持不变"
+              },
+              "forest_water": {
+                "label": "森林原涵养量",
+                "value": 33126749.761,
+                "unit": "立方米/年",
+                "origin": "source",
+                "basis": "本次水源涵养复算的森林分项，情景中保持不变"
+              },
+              "garden_water": {
+                "label": "园地与草地原涵养量",
+                "value": 4074632.206,
+                "unit": "立方米/年",
+                "origin": "source",
+                "basis": "本次水源涵养复算的园地与草地分项，情景中保持不变"
+              },
+              "water_water": {
+                "label": "湿地与水域原涵养量",
+                "value": 2682520,
+                "unit": "立方米/年",
+                "origin": "source",
+                "basis": "本次水源涵养复算的湿地与水域分项，情景中保持不变"
+              },
+              "storage_price": {
+                "label": "水库单位库容造价",
+                "value": 15,
+                "unit": "元/立方米",
+                "origin": "source",
+                "basis": "海淀2025年GEP报告§5.2采用值"
+              }
+            },
+            "purpose": "比较耕地灌溉补水147、100和200毫米三种情景下的海淀水源涵养总量与价值及相对原情景变化",
+            "scope": "北京市海淀区，2025年；水源涵养五类生态系统，其他参数保持报告复算值不变",
+            "steps": [
+              {
+                "name": "base_crop",
+                "label": "原情景耕地涵养量",
+                "expression": "((rain+base_irrigation)*(1-crop_runoff)-evaporation)*crop_area*10",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "base_total",
+                "label": "原情景水源涵养总量",
+                "expression": "urban_water+forest_water+garden_water+base_crop+water_water",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "base_value",
+                "label": "原情景水源涵养价值",
+                "expression": "base_total*storage_price",
+                "unit": "元/年"
+              },
+              {
+                "name": "crop_100",
+                "label": "100毫米情景耕地涵养量",
+                "expression": "((rain+irrigation_100)*(1-crop_runoff)-evaporation)*crop_area*10",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "total_100",
+                "label": "100毫米情景水源涵养总量",
+                "expression": "urban_water+forest_water+garden_water+crop_100+water_water",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "value_100",
+                "label": "100毫米情景水源涵养价值",
+                "expression": "total_100*storage_price",
+                "unit": "元/年"
+              },
+              {
+                "name": "delta_water_100",
+                "label": "100毫米情景涵养量变化",
+                "expression": "total_100-base_total",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "delta_value_100",
+                "label": "100毫米情景价值变化",
+                "expression": "value_100-base_value",
+                "unit": "元/年"
+              },
+              {
+                "name": "crop_200",
+                "label": "200毫米情景耕地涵养量",
+                "expression": "((rain+irrigation_200)*(1-crop_runoff)-evaporation)*crop_area*10",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "total_200",
+                "label": "200毫米情景水源涵养总量",
+                "expression": "urban_water+forest_water+garden_water+crop_200+water_water",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "value_200",
+                "label": "200毫米情景水源涵养价值",
+                "expression": "total_200*storage_price",
+                "unit": "元/年"
+              },
+              {
+                "name": "delta_water_200",
+                "label": "200毫米情景涵养量变化",
+                "expression": "total_200-base_total",
+                "unit": "立方米/年"
+              },
+              {
+                "name": "delta_value_200",
+                "label": "200毫米情景价值变化",
+                "expression": "value_200-base_value",
+                "unit": "元/年"
+              }
+            ]
+          },
+          "result": {
+            "name": "delta_value_200",
+            "value": 6291286.560000062,
+            "unit": "元/年",
+            "label": "200毫米情景价值变化"
+          },
+          "calculation_summary": null,
+          "decimal_steps_checked": 13
+        }
+      ],
+      "trace_path": "logs/presentation-20261130/candidate-v3-water/regulation_default/trace-2.json",
+      "trace_sha256": "1ada3a57cf3619c20c0afe9ed98a0778cbb617ece4389378d1c0be01b16663d4",
+      "events_sha256": "a2556bd98dc1e9db58381d49c9027fb6b7a438bb4a40f7b0b43f39f5fe3f86c2",
+      "answer_sha256": "d307c44712f7db9eedc6eddba8dc5423513e437f9abc89a01fdb592d44a17f2c"
+    }
+  ],
+  "source_snapshot": "logs/presentation-20261130/candidate-v3-src"
+}

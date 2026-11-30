@@ -1,0 +1,579 @@
+{
+  "date": "2026-11-30",
+  "status": "completed_and_deployed",
+  "scope": "实际计算优先；结果、关键过程和业务意义置前，来源可追溯；查询、复算、组合、情景分别保留。",
+  "release": {
+    "candidate": "candidate-v3",
+    "production_source_files": 311,
+    "source_matches_frozen": true,
+    "ui_version": "0dbb9e9ccbdd",
+    "bind": "0.0.0.0:8780",
+    "user_vscode_forward": "http://127.0.0.1:18780/",
+    "v2_changes_from_v1": [
+      "gep_web/static/calculation.mjs",
+      "gep_web/static/results.mjs",
+      "skills/gep-accounting/SKILL.md"
+    ],
+    "v3_changes_from_v2": [
+      "skills/gep-accounting/SKILL.md"
+    ]
+  },
+  "behavior_examples": {
+    "carbon": {
+      "original_catalog_yuan": 6000000,
+      "executed_yuan": 6136134.466,
+      "primary_display": "613.61万元/年",
+      "computed_items": 1,
+      "referenced_items": 0
+    },
+    "gep": {
+      "executed_yuan": 20594005966.819767,
+      "computed_items": 10,
+      "referenced_items": 2,
+      "referenced_categories": [
+        "供给产品",
+        "文化服务"
+      ]
+    }
+  },
+  "live_model": {
+    "total_actual_attempts_including_baseline_retests_and_production": 41,
+    "attempt_breakdown": {
+      "baseline": 6,
+      "candidate_v1": 24,
+      "candidate_v2_targeted": 6,
+      "candidate_v2_precision": 1,
+      "candidate_v3_water": 3,
+      "production_browser": 1
+    },
+    "original_cases": 12,
+    "original_turns": 24,
+    "latest_original_status": {
+      "passed": 24
+    },
+    "latest_original_evidence_versions": {
+      "v1": 18,
+      "v2": 4,
+      "v3": 2
+    },
+    "additional_distinct_questions_passed": 2,
+    "production_question_status": "passed",
+    "review_note": "各轮由独立测试智能体审核；不同版本复测证据组合，不声称最终版本重跑全部用例，不等同于业务审定。",
+    "preproduction_independent_decimal_steps": 413,
+    "per_run_reviews": {
+      "v1": {
+        "path": "tests/acceptance/calculation_first_review_v1.json",
+        "sha256": "f07010a3f3fdda86b7b34ccb140c4e1efe16dd9360170d7fb34ca8da9c85415a",
+        "status_counts": {
+          "passed": 22,
+          "minor_issue": 1,
+          "not_delivered": 1
+        },
+        "completed_turns": 23,
+        "error_turns": 1,
+        "decimal_step_checks": 212,
+        "timing": {
+          "first_public_event_seconds": {
+            "count": 24,
+            "min": 0.0017,
+            "median": 0.002,
+            "p90": 0.0033,
+            "p95": 0.004,
+            "max": 0.0064
+          },
+          "first_tool_activity_seconds": {
+            "count": 14,
+            "min": 2.4557,
+            "median": 8.0633,
+            "p90": 22.7129,
+            "p95": 51.8074,
+            "max": 51.8074
+          },
+          "first_visible_delta_seconds": {
+            "count": 23,
+            "min": 4.2926,
+            "median": 20.14,
+            "p90": 66.504,
+            "p95": 78.0286,
+            "max": 135.0285
+          },
+          "first_post_tool_delta_seconds": {
+            "count": 23,
+            "min": 4.5875,
+            "median": 22.6811,
+            "p90": 66.504,
+            "p95": 78.0286,
+            "max": 135.0285
+          },
+          "partial_answer_delta_seconds": {
+            "count": 0
+          },
+          "first_final_answer_delta_seconds": {
+            "count": 23,
+            "min": 4.5875,
+            "median": 22.6811,
+            "p90": 66.504,
+            "p95": 78.0286,
+            "max": 135.0285
+          },
+          "answer_available_seconds": {
+            "count": 23,
+            "min": 4.5875,
+            "median": 22.6811,
+            "p90": 66.504,
+            "p95": 78.0286,
+            "max": 135.0285
+          },
+          "done_seconds": {
+            "count": 23,
+            "min": 6.3405,
+            "median": 25.6322,
+            "p90": 70.353,
+            "p95": 82.4931,
+            "max": 137.8119
+          },
+          "terminal_seconds": {
+            "count": 24,
+            "min": 6.3405,
+            "median": 26.8595,
+            "p90": 82.4931,
+            "p95": 91.904,
+            "max": 137.8119
+          },
+          "error_seconds": {
+            "count": 1,
+            "min": 91.904,
+            "median": 91.904,
+            "p90": 91.904,
+            "p95": 91.904,
+            "max": 91.904
+          },
+          "completed_tool_duration_sum_seconds": {
+            "count": 24,
+            "min": 0,
+            "median": 0.012,
+            "p90": 0.052,
+            "p95": 0.069,
+            "max": 0.131
+          }
+        },
+        "provider_retries_by_category": {
+          "rate_limit": 20
+        }
+      },
+      "v2": {
+        "path": "tests/acceptance/calculation_first_review_v2.json",
+        "sha256": "bbdfcd3c299708bd7770d36af2aa089af176eae3635f2df2566d7991a62c8660",
+        "status_counts": {
+          "passed": 5,
+          "minor_issue": 1
+        },
+        "completed_turns": 6,
+        "error_turns": 0,
+        "decimal_step_checks": 124,
+        "timing": {
+          "first_public_event_seconds": {
+            "count": 6,
+            "min": 0.0019,
+            "median": 0.0023,
+            "p90": 0.0037,
+            "p95": 0.0037,
+            "max": 0.0037
+          },
+          "first_tool_activity_seconds": {
+            "count": 4,
+            "min": 5.6706,
+            "median": 8.1383,
+            "p90": 13.1789,
+            "p95": 13.1789,
+            "max": 13.1789
+          },
+          "first_visible_delta_seconds": {
+            "count": 6,
+            "min": 4.5767,
+            "median": 7.1944,
+            "p90": 30.3906,
+            "p95": 30.3906,
+            "max": 30.3906
+          },
+          "first_post_tool_delta_seconds": {
+            "count": 6,
+            "min": 6.7438,
+            "median": 22.5715,
+            "p90": 36.0866,
+            "p95": 36.0866,
+            "max": 36.0866
+          },
+          "partial_answer_delta_seconds": {
+            "count": 0
+          },
+          "first_final_answer_delta_seconds": {
+            "count": 6,
+            "min": 6.7438,
+            "median": 22.5715,
+            "p90": 36.0866,
+            "p95": 36.0866,
+            "max": 36.0866
+          },
+          "answer_available_seconds": {
+            "count": 6,
+            "min": 6.7438,
+            "median": 22.5715,
+            "p90": 36.0866,
+            "p95": 36.0866,
+            "max": 36.0866
+          },
+          "done_seconds": {
+            "count": 6,
+            "min": 8.2421,
+            "median": 26.4156,
+            "p90": 46.0197,
+            "p95": 46.0197,
+            "max": 46.0197
+          },
+          "terminal_seconds": {
+            "count": 6,
+            "min": 8.2421,
+            "median": 26.4156,
+            "p90": 46.0197,
+            "p95": 46.0197,
+            "max": 46.0197
+          },
+          "error_seconds": {
+            "count": 0
+          },
+          "completed_tool_duration_sum_seconds": {
+            "count": 6,
+            "min": 0,
+            "median": 0.0215,
+            "p90": 0.098,
+            "p95": 0.098,
+            "max": 0.098
+          }
+        },
+        "provider_retries_by_category": {}
+      },
+      "precision": {
+        "path": "tests/acceptance/calculation_first_review_precision.json",
+        "sha256": "d7c36bb7e58163484aed2ad8fa2c84fc0e0f94ff72adc8238cf7cdc7d0e6e2dd",
+        "status_counts": {
+          "passed": 1
+        },
+        "completed_turns": 1,
+        "error_turns": 0,
+        "decimal_step_checks": 3,
+        "timing": {
+          "first_public_event_seconds": {
+            "count": 1,
+            "min": 0.003,
+            "median": 0.003,
+            "p90": 0.003,
+            "p95": 0.003,
+            "max": 0.003
+          },
+          "first_tool_activity_seconds": {
+            "count": 1,
+            "min": 22.8483,
+            "median": 22.8483,
+            "p90": 22.8483,
+            "p95": 22.8483,
+            "max": 22.8483
+          },
+          "first_visible_delta_seconds": {
+            "count": 1,
+            "min": 34.3946,
+            "median": 34.3946,
+            "p90": 34.3946,
+            "p95": 34.3946,
+            "max": 34.3946
+          },
+          "first_post_tool_delta_seconds": {
+            "count": 1,
+            "min": 34.3946,
+            "median": 34.3946,
+            "p90": 34.3946,
+            "p95": 34.3946,
+            "max": 34.3946
+          },
+          "partial_answer_delta_seconds": {
+            "count": 0
+          },
+          "first_final_answer_delta_seconds": {
+            "count": 1,
+            "min": 34.3946,
+            "median": 34.3946,
+            "p90": 34.3946,
+            "p95": 34.3946,
+            "max": 34.3946
+          },
+          "answer_available_seconds": {
+            "count": 1,
+            "min": 34.3946,
+            "median": 34.3946,
+            "p90": 34.3946,
+            "p95": 34.3946,
+            "max": 34.3946
+          },
+          "done_seconds": {
+            "count": 1,
+            "min": 38.1297,
+            "median": 38.1297,
+            "p90": 38.1297,
+            "p95": 38.1297,
+            "max": 38.1297
+          },
+          "terminal_seconds": {
+            "count": 1,
+            "min": 38.1297,
+            "median": 38.1297,
+            "p90": 38.1297,
+            "p95": 38.1297,
+            "max": 38.1297
+          },
+          "error_seconds": {
+            "count": 0
+          },
+          "completed_tool_duration_sum_seconds": {
+            "count": 1,
+            "min": 0.013,
+            "median": 0.013,
+            "p90": 0.013,
+            "p95": 0.013,
+            "max": 0.013
+          }
+        },
+        "provider_retries_by_category": {}
+      },
+      "v3": {
+        "path": "tests/acceptance/calculation_first_review_v3.json",
+        "sha256": "9870d2b382d7897b3d19a9eba36bdee82583676ac20e618c691bdb3b5a98c794",
+        "status_counts": {
+          "passed": 3
+        },
+        "completed_turns": 3,
+        "error_turns": 0,
+        "decimal_step_checks": 74,
+        "timing": {
+          "first_public_event_seconds": {
+            "count": 3,
+            "min": 0.0023,
+            "median": 0.0027,
+            "p90": 0.0029,
+            "p95": 0.0029,
+            "max": 0.0029
+          },
+          "first_tool_activity_seconds": {
+            "count": 3,
+            "min": 9.0173,
+            "median": 17.229,
+            "p90": 34.9088,
+            "p95": 34.9088,
+            "max": 34.9088
+          },
+          "first_visible_delta_seconds": {
+            "count": 3,
+            "min": 32.4334,
+            "median": 35.6395,
+            "p90": 48.1209,
+            "p95": 48.1209,
+            "max": 48.1209
+          },
+          "first_post_tool_delta_seconds": {
+            "count": 3,
+            "min": 32.4334,
+            "median": 35.6395,
+            "p90": 48.1209,
+            "p95": 48.1209,
+            "max": 48.1209
+          },
+          "partial_answer_delta_seconds": {
+            "count": 0
+          },
+          "first_final_answer_delta_seconds": {
+            "count": 3,
+            "min": 32.4334,
+            "median": 35.6395,
+            "p90": 48.1209,
+            "p95": 48.1209,
+            "max": 48.1209
+          },
+          "answer_available_seconds": {
+            "count": 3,
+            "min": 32.4334,
+            "median": 35.6395,
+            "p90": 48.1209,
+            "p95": 48.1209,
+            "max": 48.1209
+          },
+          "done_seconds": {
+            "count": 3,
+            "min": 41.3683,
+            "median": 45.4223,
+            "p90": 56.2368,
+            "p95": 56.2368,
+            "max": 56.2368
+          },
+          "terminal_seconds": {
+            "count": 3,
+            "min": 41.3683,
+            "median": 45.4223,
+            "p90": 56.2368,
+            "p95": 56.2368,
+            "max": 56.2368
+          },
+          "error_seconds": {
+            "count": 0
+          },
+          "completed_tool_duration_sum_seconds": {
+            "count": 3,
+            "min": 0.017,
+            "median": 0.025,
+            "p90": 0.096,
+            "p95": 0.096,
+            "max": 0.096
+          }
+        },
+        "provider_retries_by_category": {}
+      }
+    },
+    "production_latency_ms": {
+      "headers_ms": 9,
+      "first_byte_ms": 9,
+      "first_activity_ms": 8407,
+      "first_calculation_ms": 17058,
+      "first_answer_delta_ms": 7044,
+      "terminal_ms": 37306,
+      "total_stream_ms": 37316
+    },
+    "latency_note": "首次delta可为工具前进度；本轮不是受控性能对照，不能宣称普遍提速或保证固定耗时。"
+  },
+  "automated_and_browser": {
+    "python_passed": 705,
+    "python_optional_spatial_modules_skipped": 2,
+    "python_version_scope": "候选Python代码完整测试；v2/v3仅修改前端和提示规则，Python文件保持不变。",
+    "node_passed": 22,
+    "node_version_scope": "v2最终静态代码，与v3相同。",
+    "final_real_api_ui_without_model_checks_passed": 8,
+    "earlier_product_ui_passed": 11,
+    "earlier_edge_ui_passed": 7,
+    "earlier_correction_fixture_ui_passed": 3,
+    "earlier_ui_scope": "早于最后静态小修；更正链使用受控SSE/保存记录样本，不记为真实模型。",
+    "production_real_browser_groups_passed": 6,
+    "numerical_and_provenance_baseline_differential_cases_passed": 15,
+    "actual_word_html_offline_sets_passed": 3,
+    "read_only_deployment_checks_passed_each_run": 25,
+    "deployment_check_runs": 2
+  },
+  "retained_failures_and_fixes": [
+    "v1水源涵养追问上游限流未交付，保留91.904秒失败；定向复测成功。",
+    "v1显示精度措辞minor、v2水量负项因果minor均保留，分别修复并定向复测。",
+    "v1森林calculate两次参数类型错误被拒绝后纠正，最长成功轮137.812秒；未放宽校验。",
+    "新增摘要触发16K模型上下文边界，只压缩模型投影冗余；原始工具、审计与界面保留完整来源。",
+    "Word浮点文本检查及公开来源全字段相等检查过严，修正检查器并保留旧失败；未更改数值或删除来源。",
+    "情景重复标签疑点经复查撤回，不作为已证实缺陷。"
+  ],
+  "non_blocking_presentation_observations": [
+    "Word的完整计算步骤仍直接列出部分二进制浮点尾数，例如12,299.993999999999吨碳；在数值容差内正确，主摘要和前端显示已正常舍入。此为可读性细节，不影响本次计算优先与追溯语义验收。"
+  ],
+  "formal_data": {
+    "before_equals_after": true,
+    "tables": {
+      "evidence": {
+        "count": 20,
+        "sha256": "f73e9641f575f57f6558a264277891f0f342523d515793ec38e8f7f894256085"
+      },
+      "param_state": {
+        "count": 16,
+        "sha256": "39c45fa9ecf8ecab0ce84ccb12d5b3efb0a2017d90a6408bde68f97f3ac53fd9"
+      },
+      "index_members": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audit": {
+        "count": 127,
+        "sha256": "1258ade87af9b522f2bf153fb861ecd87e0277f13afeeba89dcc27bc35b53d19"
+      }
+    },
+    "note": "只验证正式表未改；私人分析和导出按请求真实创建。"
+  },
+  "manual": {
+    "path": "docs/GEP生态价值助手_使用说明.pdf",
+    "sha256": "12d7637f07719ffc29dec9c9d6f73e2b45250ea097992d1035203f6773aa72ea",
+    "version": "v1.1",
+    "pages": 34,
+    "cases": 80,
+    "followups": 80,
+    "note": "文档80问未逐条跑模型，不计入真实问答实测数。"
+  },
+  "evidence": [
+    {
+      "path": "logs/presentation-20261130/candidate-v3-source.json",
+      "sha256": "81079eabfdf4041c2040ba5ea847f0d0ca71877cc42ece3c7e80235232d92672"
+    },
+    {
+      "path": "logs/presentation-20261130/production-before.json",
+      "sha256": "d04d575778504eeb63ba9654bed1ad394bbd328ddc5e142f1811b8cc6d577a4b"
+    },
+    {
+      "path": "logs/presentation-20261130/deploy-final.json",
+      "sha256": "5d3014114676092da442416cc2bd78d7fb3f039bdc99dc8d556f624244b15026"
+    },
+    {
+      "path": "logs/presentation-20261130/deploy-after-live.json",
+      "sha256": "5c8d6c1f27132a2dc4f0295f38f7b85e21326c3c5f5388f38755717363047272"
+    },
+    {
+      "path": "logs/presentation-20261130/pytest-main.log",
+      "sha256": "7b6216e3726317f679067d28c8bc37958c92a8baa4b606c90cb0800573f24d3f"
+    },
+    {
+      "path": "logs/presentation-20261130/frontend-summary.json",
+      "sha256": "56f1806a3ad38515286826a99430e231f16c12dad1f473438e64c9af9b864554"
+    },
+    {
+      "path": "logs/presentation-20261130/numerical-differential.json",
+      "sha256": "488a0568a27b33af2cf13ffac8ca1b94e385919311f717f6d84389a8c1f090a1"
+    },
+    {
+      "path": "logs/presentation-20261130/reporting/review.json",
+      "sha256": "bdaa5f88dced6c92e75606e74ceea7aa5973e7641abe8b28e4643b6db0525938"
+    },
+    {
+      "path": "logs/presentation-20261130/independent-code-review.json",
+      "sha256": "3bdb467025db6c89e9afbbcfd2ad7c0a8dc04296a67e2e54b46983eec84954ca"
+    },
+    {
+      "path": "logs/presentation-20261130/manual/review.json",
+      "sha256": "0222279309b5558f40ab585f7436fe60339581f5d96ba66e9c55f8a9068cfbfa"
+    },
+    {
+      "path": "logs/presentation-20261130/production-live/results.json",
+      "sha256": "58d21ec5ead8e6dea81caf33fcd1b2a9375aeddd1cac383bfeee3812bfda6506"
+    },
+    {
+      "path": "logs/presentation-20261130/production-live/trace.json",
+      "sha256": "526708e6c43c4f577796596227e33539b2c9009f8c49198659b0cb35ce11e656"
+    },
+    {
+      "path": "logs/presentation-20261130/production-live/actual-calculation-brief.docx",
+      "sha256": "721a87fef164a754cdffc19a5d23816dba89e3d7e22e3559fba8fe9781f3a5df"
+    },
+    {
+      "path": "tests/acceptance/calculation_first_cases.json",
+      "sha256": "15d145f7854d3f7591fbbea3f4e2346d917227f1705d0596388931fe822e001c"
+    },
+    {
+      "path": "tests/acceptance/calculation_first_baseline_review.json",
+      "sha256": "914a58b79ffeebb2633f6bb251b8ccd9efc26dfd41a0153d1d500454ae5410e8"
+    },
+    {
+      "path": "tests/acceptance/calculation_first_verification.json",
+      "sha256": "2db275ca9d3948b66152ec5f3124412dc89472280c25fa3d58abe3d6263c3adb"
+    },
+    {
+      "path": "tests/acceptance/calculation_first_production_review.json",
+      "sha256": "dad13dadfd2844192a1ca40e5d6790016e6861ba73b219ffebe2aae3e5cb03c9"
+    }
+  ]
+}

@@ -1,0 +1,648 @@
+{
+  "schema_version": 1,
+  "id": "haidian-2025-supply-statistics-v1",
+  "title": "海淀区2025年农业生产统计补充资料",
+  "region": "海淀",
+  "region_label": "北京市海淀区",
+  "year": 2025,
+  "version": "2026-01-26发布 / XLSX SHA256 0369c0ca8700",
+  "kind": "statistical_reference",
+  "is_supplement": true,
+  "published_at": "2026-01-26",
+  "price_basis": "2025年现价统计产值",
+  "price_base_year": 2025,
+  "boundary_version": "haidian-agricultural-production-statistics-2025",
+  "verification": {
+    "source": "official_table_checked",
+    "arithmetic": "aggregate_check_available",
+    "business": "not_applicable_to_gep",
+    "label": "官方统计 · 不等同于GEP核算"
+  },
+  "coverage": {
+    "scope": "海淀区农林牧渔业生产统计范围，包括生产单位、二三产业法人单位中的农业生产活动、农业服务单位和农户",
+    "complete": true,
+    "indicator_count": 4,
+    "scope_type": "statistical_gross_output",
+    "notice": "仅供统计对照，不替换原GEP成果。"
+  },
+  "limitations": [
+    "这是2025年全年官方统计产值，非独立核算的GEP产品价值；未扣除人工、资本等投入贡献。",
+    "统计行业分类与来稿GEP报告科目不完全一致；本补充资料不替换报告14.20亿元，不与报告值相加，不自动纳入GEP合计。",
+    "按属地农业生产活动口径使用；不得替换为驻区企业全国销售收入、农业科技收入或种业销售额。"
+  ],
+  "sources": [
+    {
+      "id": "haidian-agriculture-statistics-2025-q4",
+      "title": "农林牧渔业总产值（2025年1—4季度）",
+      "publisher": "海淀统计局队",
+      "kind": "official_statistics",
+      "published_at": "2026-01-26",
+      "data_year": 2025,
+      "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/t20260126_4803285.shtml",
+      "attachment_url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+      "filename": "P020260126582799066559.xlsx",
+      "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+      "hash_scope": "full_file",
+      "image_url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/W020260126582798077527.png",
+      "image_sha256": "94bd6d7d8e2b1a48bb88206f893c9845a04703d18714f6d03766794974547d05",
+      "original_required": false,
+      "corroborating_url": "https://zyk.bjhd.gov.cn/sjkf/tjgb/202604/t20260410_4811526.shtml",
+      "price_basis_location": "2025年国民经济和社会发展统计公报，四、农业",
+      "price_basis_quote": "全区实现农林牧渔业总产值4.5亿元，按现价计算，比上年增长9.6%。",
+      "notice": "已核对官方网页表格图片与原始XLSX。表头为2025年1—4季度，产值万元、产量吨；0来自实际单元格，非缺失值填补。"
+    },
+    {
+      "id": "beijing-suburban-statistics-2025-2026",
+      "title": "北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表）",
+      "publisher": "国家统计局制定，北京市统计局补充、印制",
+      "kind": "official_statistical_method",
+      "published_at": "2026-01",
+      "url": "https://tjj.beijing.gov.cn/zwgkai/tjzd_31386/cgdczd/2025nb2026db/jctjbbzd_2025/qt_2025/202603/P020260316604144846752.pdf",
+      "sha256": "3b01f69fa06cc981028310fc1c0dbe71a02d7fbcb0d7e5a0070b078dc547e1e4",
+      "hash_scope": "full_file",
+      "original_required": false,
+      "notice": "用于解释统计行业分类与产值计算边界；不是海淀产品量价数据。"
+    }
+  ],
+  "results": [
+    {
+      "id": "haidian-2025-supply-statistics-v1:MP-1",
+      "dataset_id": "haidian-2025-supply-statistics-v1",
+      "indicator_id": "MP-1",
+      "name": "农业产值",
+      "metric_label": "农业产值（统计参考）",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "statistical_reference",
+      "role": "supplement",
+      "is_supplement": true,
+      "supplements_result_id": "haidian-2025-report-v1:MP-1",
+      "value": 275360000,
+      "unit": "元/年",
+      "display_value": 27536.0,
+      "display_unit": "万元/年",
+      "value_status": "published_statistics",
+      "physical": [
+        {
+          "name": "蔬菜及食用菌产量",
+          "value": 26651,
+          "unit": "吨/年",
+          "kind": "statistical_quantity",
+          "coverage": "农业产品的部分产量，不代表全部农业产量",
+          "source_refs": [
+            {
+              "source_id": "haidian-agriculture-statistics-2025-q4",
+              "title": "农林牧渔业总产值（2025年1—4季度）",
+              "location": "XLSX工作表“季度数据1农林牧渔总产值”，蔬菜及食用菌，E12；表头E3:E4=2025年1—4季度，D12=吨",
+              "locator": {
+                "sheet": "季度数据1农林牧渔总产值",
+                "cells": [
+                  "C3",
+                  "D3",
+                  "E3",
+                  "E4",
+                  "C12",
+                  "D12",
+                  "E12"
+                ]
+              },
+              "quote": "2025年 | 1-4季度 | 蔬菜及食用菌 | 吨 | 26651",
+              "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+              "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+              "hash_scope": "full_file"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，农业，E6；表头E3:E4=2025年1—4季度，D6=万元",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C3",
+              "D3",
+              "E3",
+              "E4",
+              "C6",
+              "D6",
+              "E6"
+            ]
+          },
+          "quote": "2025年 | 1-4季度 | 农业 | 万元 | 27536.0",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，C13统计范围、采集渠道及主要指标解释",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C13"
+            ]
+          },
+          "quote": "农林牧渔业生产统计范围、采集渠道及主要指标解释\n一、统计范围\n统计范围为海淀区的农林牧渔业生产单位，第二、三产业法人单位中的农林牧渔业生产活动，以及为农业生产提供服务的农林牧渔服务业单位和农户。\n二、采集渠道\n按照《郊区统计报表制度》的规定，由村、乡镇到区级，逐级汇总。\n三、主要统计指标解释\n农林牧渔业总产值：是以货币表现的农林牧渔业的全部产品总量和对农林牧渔业生产活动进行的各种支持性服务活动的价值。",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "beijing-suburban-statistics-2025-2026",
+          "title": "北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表）",
+          "location": "主要统计指标解释，第52页（PDF第54页）",
+          "locator": {
+            "printed_page": 52,
+            "pdf_page": 54
+          },
+          "quote": "计算商品性的鲜切花和盆栽花、盆栽观叶植物、观赏苗木、草坪草皮及其他花卉、其他园艺作物的价值。",
+          "url": "https://tjj.beijing.gov.cn/zwgkai/tjzd_31386/cgdczd/2025nb2026db/jctjbbzd_2025/qt_2025/202603/P020260316604144846752.pdf#page=54",
+          "sha256": "3b01f69fa06cc981028310fc1c0dbe71a02d7fbcb0d7e5a0070b078dc547e1e4",
+          "hash_scope": "full_file"
+        }
+      ],
+      "method": {
+        "id": "official_agriculture_output_statistics",
+        "name": "官方统计产值；仅登记与单位规范化，未独立核算GEP",
+        "version": "2025全年 / 2026-01-26发布"
+      },
+      "verification": {
+        "source": "official_table_checked",
+        "arithmetic": "not_recomputed",
+        "business": "not_applicable_to_gep",
+        "label": "官方统计 · 不等同于GEP核算"
+      },
+      "coverage": {
+        "scope": "海淀区农林牧渔业生产统计范围，包括生产单位、二三产业法人单位中的农业生产活动、农业服务单位和农户",
+        "complete": true,
+        "scope_type": "statistical_gross_output",
+        "notice": "完整性仅指所列统计行业与年度，不代表完整GEP供给产品核算。"
+      },
+      "price_basis": "2025年现价统计产值",
+      "price_base_year": 2025,
+      "boundary_version": "haidian-agricultural-production-statistics-2025",
+      "dataset_version": "2026-01-26发布 / XLSX SHA256 0369c0ca8700",
+      "published_at": "2026-01-26",
+      "can_recalculate": false,
+      "limitations": [
+        "这是2025年全年官方统计产值，非独立核算的GEP产品价值；未扣除人工、资本等投入贡献。",
+        "统计行业分类与来稿GEP报告科目不完全一致；本补充资料不替换报告14.20亿元，不与报告值相加，不自动纳入GEP合计。",
+        "按属地农业生产活动口径使用；不得替换为驻区企业全国销售收入、农业科技收入或种业销售额。",
+        "农业统计包含花卉及盆景园艺等产品，不能全部等同于来稿报告仅列粮食、蔬菜、水果的农业科目；蔬菜及食用菌产量只是农业产品的一部分。"
+      ],
+      "aliases": [
+        "农业统计",
+        "种植业产值"
+      ]
+    },
+    {
+      "id": "haidian-2025-supply-statistics-v1:MP-2",
+      "dataset_id": "haidian-2025-supply-statistics-v1",
+      "indicator_id": "MP-2",
+      "name": "林业产值",
+      "metric_label": "林业产值（统计参考）",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "statistical_reference",
+      "role": "supplement",
+      "is_supplement": true,
+      "supplements_result_id": "haidian-2025-report-v1:MP-2",
+      "value": 177343000,
+      "unit": "元/年",
+      "display_value": 17734.3,
+      "display_unit": "万元/年",
+      "value_status": "published_statistics",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，林业，E7；表头E3:E4=2025年1—4季度，D7=万元",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C3",
+              "D3",
+              "E3",
+              "E4",
+              "C7",
+              "D7",
+              "E7"
+            ]
+          },
+          "quote": "2025年 | 1-4季度 | 林业 | 万元 | 17734.3",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，C13统计范围、采集渠道及主要指标解释",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C13"
+            ]
+          },
+          "quote": "农林牧渔业生产统计范围、采集渠道及主要指标解释\n一、统计范围\n统计范围为海淀区的农林牧渔业生产单位，第二、三产业法人单位中的农林牧渔业生产活动，以及为农业生产提供服务的农林牧渔服务业单位和农户。\n二、采集渠道\n按照《郊区统计报表制度》的规定，由村、乡镇到区级，逐级汇总。\n三、主要统计指标解释\n农林牧渔业总产值：是以货币表现的农林牧渔业的全部产品总量和对农林牧渔业生产活动进行的各种支持性服务活动的价值。",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "beijing-suburban-statistics-2025-2026",
+          "title": "北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表）",
+          "location": "主要统计指标解释，第52页（PDF第54页）",
+          "locator": {
+            "printed_page": 52,
+            "pdf_page": 54
+          },
+          "quote": "目前采用以费用代替生长量计算产值，即按从事人造林木各项生产活动的成本计算。",
+          "url": "https://tjj.beijing.gov.cn/zwgkai/tjzd_31386/cgdczd/2025nb2026db/jctjbbzd_2025/qt_2025/202603/P020260316604144846752.pdf#page=54",
+          "sha256": "3b01f69fa06cc981028310fc1c0dbe71a02d7fbcb0d7e5a0070b078dc547e1e4",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "beijing-suburban-statistics-2025-2026",
+          "title": "北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表）",
+          "location": "主要统计指标解释，第52页（PDF第54页）",
+          "locator": {
+            "printed_page": 52,
+            "pdf_page": 54
+          },
+          "quote": "计算商品性的鲜切花和盆栽花、盆栽观叶植物、观赏苗木、草坪草皮及其他花卉、其他园艺作物的价值。",
+          "url": "https://tjj.beijing.gov.cn/zwgkai/tjzd_31386/cgdczd/2025nb2026db/jctjbbzd_2025/qt_2025/202603/P020260316604144846752.pdf#page=54",
+          "sha256": "3b01f69fa06cc981028310fc1c0dbe71a02d7fbcb0d7e5a0070b078dc547e1e4",
+          "hash_scope": "full_file"
+        }
+      ],
+      "method": {
+        "id": "official_agriculture_output_statistics",
+        "name": "官方统计产值；仅登记与单位规范化，未独立核算GEP",
+        "version": "2025全年 / 2026-01-26发布"
+      },
+      "verification": {
+        "source": "official_table_checked",
+        "arithmetic": "not_recomputed",
+        "business": "not_applicable_to_gep",
+        "label": "官方统计 · 不等同于GEP核算"
+      },
+      "coverage": {
+        "scope": "海淀区农林牧渔业生产统计范围，包括生产单位、二三产业法人单位中的农业生产活动、农业服务单位和农户",
+        "complete": true,
+        "scope_type": "statistical_gross_output",
+        "notice": "完整性仅指所列统计行业与年度，不代表完整GEP供给产品核算。"
+      },
+      "price_basis": "2025年现价统计产值",
+      "price_base_year": 2025,
+      "boundary_version": "haidian-agricultural-production-statistics-2025",
+      "dataset_version": "2026-01-26发布 / XLSX SHA256 0369c0ca8700",
+      "published_at": "2026-01-26",
+      "can_recalculate": false,
+      "limitations": [
+        "这是2025年全年官方统计产值，非独立核算的GEP产品价值；未扣除人工、资本等投入贡献。",
+        "统计行业分类与来稿GEP报告科目不完全一致；本补充资料不替换报告14.20亿元，不与报告值相加，不自动纳入GEP合计。",
+        "按属地农业生产活动口径使用；不得替换为驻区企业全国销售收入、农业科技收入或种业销售额。",
+        "林业统计包含林木培育、造林和森林抚育等按成本计价的活动，不是纯苗木、花卉等物质产品价值；本表未给可分离的产品量价明细。",
+        "花卉、盆景、观赏苗木及草坪草皮属于农业园艺统计，不能直接按来稿GEP的“苗木、花卉”分类套用全部林业产值。"
+      ],
+      "aliases": [
+        "林业统计"
+      ]
+    },
+    {
+      "id": "haidian-2025-supply-statistics-v1:MP-3",
+      "dataset_id": "haidian-2025-supply-statistics-v1",
+      "indicator_id": "MP-3",
+      "name": "畜牧业产值",
+      "metric_label": "畜牧业产值（统计参考）",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "statistical_reference",
+      "role": "supplement",
+      "is_supplement": true,
+      "supplements_result_id": "haidian-2025-report-v1:MP-3",
+      "value": 0,
+      "unit": "元/年",
+      "display_value": 0.0,
+      "display_unit": "万元/年",
+      "value_status": "explicit_statistical_zero",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，牧业，E8；表头E3:E4=2025年1—4季度，D8=万元",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C3",
+              "D3",
+              "E3",
+              "E4",
+              "C8",
+              "D8",
+              "E8"
+            ]
+          },
+          "quote": "2025年 | 1-4季度 | 牧业 | 万元 | 0",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，C13统计范围、采集渠道及主要指标解释",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C13"
+            ]
+          },
+          "quote": "农林牧渔业生产统计范围、采集渠道及主要指标解释\n一、统计范围\n统计范围为海淀区的农林牧渔业生产单位，第二、三产业法人单位中的农林牧渔业生产活动，以及为农业生产提供服务的农林牧渔服务业单位和农户。\n二、采集渠道\n按照《郊区统计报表制度》的规定，由村、乡镇到区级，逐级汇总。\n三、主要统计指标解释\n农林牧渔业总产值：是以货币表现的农林牧渔业的全部产品总量和对农林牧渔业生产活动进行的各种支持性服务活动的价值。",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        }
+      ],
+      "method": {
+        "id": "official_agriculture_output_statistics",
+        "name": "官方统计产值；仅登记与单位规范化，未独立核算GEP",
+        "version": "2025全年 / 2026-01-26发布"
+      },
+      "verification": {
+        "source": "official_table_checked",
+        "arithmetic": "not_recomputed",
+        "business": "not_applicable_to_gep",
+        "label": "官方统计 · 不等同于GEP核算"
+      },
+      "coverage": {
+        "scope": "海淀区农林牧渔业生产统计范围，包括生产单位、二三产业法人单位中的农业生产活动、农业服务单位和农户",
+        "complete": true,
+        "scope_type": "statistical_gross_output",
+        "notice": "完整性仅指所列统计行业与年度，不代表完整GEP供给产品核算。"
+      },
+      "price_basis": "2025年现价统计产值",
+      "price_base_year": 2025,
+      "boundary_version": "haidian-agricultural-production-statistics-2025",
+      "dataset_version": "2026-01-26发布 / XLSX SHA256 0369c0ca8700",
+      "published_at": "2026-01-26",
+      "can_recalculate": false,
+      "limitations": [
+        "这是2025年全年官方统计产值，非独立核算的GEP产品价值；未扣除人工、资本等投入贡献。",
+        "统计行业分类与来稿GEP报告科目不完全一致；本补充资料不替换报告14.20亿元，不与报告值相加，不自动纳入GEP合计。",
+        "按属地农业生产活动口径使用；不得替换为驻区企业全国销售收入、农业科技收入或种业销售额。",
+        "原表2025年牧业产值明确填0，属于该年度统计产值零值；不表示整个生态系统没有价值，也不能据此替换报告未提供的畜牧业GEP分项。"
+      ],
+      "aliases": [
+        "牧业产值",
+        "畜牧业统计"
+      ]
+    },
+    {
+      "id": "haidian-2025-supply-statistics-v1:MP-4",
+      "dataset_id": "haidian-2025-supply-statistics-v1",
+      "indicator_id": "MP-4",
+      "name": "渔业产值",
+      "metric_label": "渔业产值（统计参考）",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "statistical_reference",
+      "role": "supplement",
+      "is_supplement": true,
+      "supplements_result_id": "haidian-2025-report-v1:MP-4",
+      "value": 0,
+      "unit": "元/年",
+      "display_value": 0.0,
+      "display_unit": "万元/年",
+      "value_status": "explicit_statistical_zero",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，渔业，E9；表头E3:E4=2025年1—4季度，D9=万元",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C3",
+              "D3",
+              "E3",
+              "E4",
+              "C9",
+              "D9",
+              "E9"
+            ]
+          },
+          "quote": "2025年 | 1-4季度 | 渔业 | 万元 | 0",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，C13统计范围、采集渠道及主要指标解释",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C13"
+            ]
+          },
+          "quote": "农林牧渔业生产统计范围、采集渠道及主要指标解释\n一、统计范围\n统计范围为海淀区的农林牧渔业生产单位，第二、三产业法人单位中的农林牧渔业生产活动，以及为农业生产提供服务的农林牧渔服务业单位和农户。\n二、采集渠道\n按照《郊区统计报表制度》的规定，由村、乡镇到区级，逐级汇总。\n三、主要统计指标解释\n农林牧渔业总产值：是以货币表现的农林牧渔业的全部产品总量和对农林牧渔业生产活动进行的各种支持性服务活动的价值。",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        }
+      ],
+      "method": {
+        "id": "official_agriculture_output_statistics",
+        "name": "官方统计产值；仅登记与单位规范化，未独立核算GEP",
+        "version": "2025全年 / 2026-01-26发布"
+      },
+      "verification": {
+        "source": "official_table_checked",
+        "arithmetic": "not_recomputed",
+        "business": "not_applicable_to_gep",
+        "label": "官方统计 · 不等同于GEP核算"
+      },
+      "coverage": {
+        "scope": "海淀区农林牧渔业生产统计范围，包括生产单位、二三产业法人单位中的农业生产活动、农业服务单位和农户",
+        "complete": true,
+        "scope_type": "statistical_gross_output",
+        "notice": "完整性仅指所列统计行业与年度，不代表完整GEP供给产品核算。"
+      },
+      "price_basis": "2025年现价统计产值",
+      "price_base_year": 2025,
+      "boundary_version": "haidian-agricultural-production-statistics-2025",
+      "dataset_version": "2026-01-26发布 / XLSX SHA256 0369c0ca8700",
+      "published_at": "2026-01-26",
+      "can_recalculate": false,
+      "limitations": [
+        "这是2025年全年官方统计产值，非独立核算的GEP产品价值；未扣除人工、资本等投入贡献。",
+        "统计行业分类与来稿GEP报告科目不完全一致；本补充资料不替换报告14.20亿元，不与报告值相加，不自动纳入GEP合计。",
+        "按属地农业生产活动口径使用；不得替换为驻区企业全国销售收入、农业科技收入或种业销售额。",
+        "原表2025年渔业产值明确填0，属于该年度统计产值零值；不能推断水域没有鱼、没有生态价值，不能将统计产值0改写成未经观测的水产品产量0。"
+      ],
+      "aliases": [
+        "渔业统计"
+      ]
+    },
+    {
+      "id": "haidian-2025-supply-statistics-v1:SUPPLY",
+      "dataset_id": "haidian-2025-supply-statistics-v1",
+      "indicator_id": "SUPPLY",
+      "name": "农林牧渔业总产值",
+      "metric_label": "农林牧渔业总产值（统计参考）",
+      "group": "供给产品",
+      "region": "海淀",
+      "year": 2025,
+      "kind": "statistical_reference",
+      "role": "supplement",
+      "is_supplement": true,
+      "supplements_result_id": "haidian-2025-report-v1:SUPPLY",
+      "value": 452703000,
+      "unit": "元/年",
+      "display_value": 45270.3,
+      "display_unit": "万元/年",
+      "value_status": "published_statistics",
+      "physical": [],
+      "source_refs": [
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，农林牧渔业总产值，E5；表头E3:E4=2025年1—4季度，D5=万元",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C3",
+              "D3",
+              "E3",
+              "E4",
+              "C5",
+              "D5",
+              "E5"
+            ]
+          },
+          "quote": "2025年 | 1-4季度 | 农林牧渔业总产值 | 万元 | 45270.3",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，C13统计范围、采集渠道及主要指标解释",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C13"
+            ]
+          },
+          "quote": "农林牧渔业生产统计范围、采集渠道及主要指标解释\n一、统计范围\n统计范围为海淀区的农林牧渔业生产单位，第二、三产业法人单位中的农林牧渔业生产活动，以及为农业生产提供服务的农林牧渔服务业单位和农户。\n二、采集渠道\n按照《郊区统计报表制度》的规定，由村、乡镇到区级，逐级汇总。\n三、主要统计指标解释\n农林牧渔业总产值：是以货币表现的农林牧渔业的全部产品总量和对农林牧渔业生产活动进行的各种支持性服务活动的价值。",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "beijing-suburban-statistics-2025-2026",
+          "title": "北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表）",
+          "location": "主要统计指标解释，第52页（PDF第54页）",
+          "locator": {
+            "printed_page": 52,
+            "pdf_page": 54
+          },
+          "quote": "目前采用以费用代替生长量计算产值，即按从事人造林木各项生产活动的成本计算。",
+          "url": "https://tjj.beijing.gov.cn/zwgkai/tjzd_31386/cgdczd/2025nb2026db/jctjbbzd_2025/qt_2025/202603/P020260316604144846752.pdf#page=54",
+          "sha256": "3b01f69fa06cc981028310fc1c0dbe71a02d7fbcb0d7e5a0070b078dc547e1e4",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "beijing-suburban-statistics-2025-2026",
+          "title": "北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表）",
+          "location": "主要统计指标解释，第52页（PDF第54页）",
+          "locator": {
+            "printed_page": 52,
+            "pdf_page": 54
+          },
+          "quote": "计算商品性的鲜切花和盆栽花、盆栽观叶植物、观赏苗木、草坪草皮及其他花卉、其他园艺作物的价值。",
+          "url": "https://tjj.beijing.gov.cn/zwgkai/tjzd_31386/cgdczd/2025nb2026db/jctjbbzd_2025/qt_2025/202603/P020260316604144846752.pdf#page=54",
+          "sha256": "3b01f69fa06cc981028310fc1c0dbe71a02d7fbcb0d7e5a0070b078dc547e1e4",
+          "hash_scope": "full_file"
+        },
+        {
+          "source_id": "haidian-agriculture-statistics-2025-q4",
+          "title": "农林牧渔业总产值（2025年1—4季度）",
+          "location": "XLSX工作表“季度数据1农林牧渔总产值”，农林牧渔服务业，E10；表头E3:E4=2025年1—4季度，D10=万元",
+          "locator": {
+            "sheet": "季度数据1农林牧渔总产值",
+            "cells": [
+              "C3",
+              "D3",
+              "E3",
+              "E4",
+              "C10",
+              "D10",
+              "E10"
+            ]
+          },
+          "quote": "2025年 | 1-4季度 | 农林牧渔服务业 | 万元 | 0",
+          "url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx",
+          "sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+          "hash_scope": "full_file"
+        }
+      ],
+      "method": {
+        "id": "official_agriculture_output_statistics",
+        "name": "官方统计产值；仅登记与单位规范化，未独立核算GEP",
+        "version": "2025全年 / 2026-01-26发布"
+      },
+      "verification": {
+        "source": "official_table_checked",
+        "arithmetic": "available",
+        "business": "not_applicable_to_gep",
+        "label": "官方统计 · 不等同于GEP核算"
+      },
+      "coverage": {
+        "scope": "海淀区农林牧渔业生产统计范围，包括生产单位、二三产业法人单位中的农业生产活动、农业服务单位和农户",
+        "complete": true,
+        "scope_type": "statistical_gross_output",
+        "notice": "完整性仅指所列统计行业与年度，不代表完整GEP供给产品核算。"
+      },
+      "price_basis": "2025年现价统计产值",
+      "price_base_year": 2025,
+      "boundary_version": "haidian-agricultural-production-statistics-2025",
+      "dataset_version": "2026-01-26发布 / XLSX SHA256 0369c0ca8700",
+      "published_at": "2026-01-26",
+      "can_recalculate": true,
+      "limitations": [
+        "这是2025年全年官方统计产值，非独立核算的GEP产品价值；未扣除人工、资本等投入贡献。",
+        "统计行业分类与来稿GEP报告科目不完全一致；本补充资料不替换报告14.20亿元，不与报告值相加，不自动纳入GEP合计。",
+        "按属地农业生产活动口径使用；不得替换为驻区企业全国销售收入、农业科技收入或种业销售额。",
+        "原表农林牧渔服务业产值为0，故该表四个行业统计值之和与总计一致；这里只能核对统计汇总，不是重新核算全部供给产品GEP。",
+        "林业统计含造林、抚育等成本计价活动，未经产品范围重分类及投入贡献处理，不能把4.52703亿元直接替换14.20亿元。"
+      ],
+      "aliases": [
+        "农林牧渔总产值",
+        "农业生产总产值"
+      ],
+      "component_ids": [
+        "haidian-2025-supply-statistics-v1:MP-1",
+        "haidian-2025-supply-statistics-v1:MP-2",
+        "haidian-2025-supply-statistics-v1:MP-3",
+        "haidian-2025-supply-statistics-v1:MP-4"
+      ],
+      "calculation_method": "statistical_industry_sum"
+    }
+  ]
+}

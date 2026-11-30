@@ -1,0 +1,31 @@
+// Run from the repository root: node docs/user_guide/capture.mjs [workbench-url]
+// Only GET/HEAD requests are allowed; no model calls or calculations.
+import { chromium } from '../../third_party/nanobot/webui/node_modules/playwright/index.mjs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const out=path.resolve('docs/user_guide/assets');
+await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:1360,height:1000},deviceScaleFactor:1.5});
+const page=await context.newPage();
+const errors=[];const blocked=[];const methods=[];
+page.on('pageerror',e=>errors.push(e.message));
+await page.route('**/*',async route=>{const req=route.request();methods.push({method:req.method(),path:new URL(req.url()).pathname});if(!['GET','HEAD'].includes(req.method())){blocked.push(req.method()+' '+req.url());await route.abort();}else await route.continue();});
+const base=process.argv[2] || 'http://127.0.0.1:8780';
+await page.goto(base,{waitUntil:'networkidle'});await page.locator('#agent-status').filter({hasText:'就绪'}).waitFor({timeout:15000}).catch(()=>{});
+await page.screenshot({path:path.join(out,'home.png'),fullPage:false});
+await page.locator('#nav-results').click();await page.locator('#catalog-content').getByText('205.94',{exact:false}).first().waitFor();await page.waitForTimeout(400);
+await page.screenshot({path:path.join(out,'results.png'),fullPage:false});
+await page.locator('[data-outcome-action="open-result"][data-id="haidian-2025-report-v1:RS-3"]').click();await page.locator('#result-dialog-body [data-outcome-action="recalculate"]').waitFor();
+await page.setViewportSize({width:1360,height:1300});await page.waitForTimeout(300);
+await page.screenshot({path:path.join(out,'result-detail.png'),fullPage:false});
+const resultText=await page.locator('#result-dialog').innerText();
+await page.setViewportSize({width:1360,height:1000});
+await page.locator('#result-dialog-body summary').filter({hasText:'改变碳价做情景分析'}).click();
+await page.locator('#outcome-carbon-price').fill('120');
+await page.locator('#outcome-scenario-form').scrollIntoViewIfNeeded();
+await page.waitForTimeout(250);
+await page.screenshot({path:path.join(out,'result-method.png'),fullPage:false});
+const sourceButtons=await page.locator('#result-dialog-body').locator('button').evaluateAll(bs=>bs.map(b=>({text:b.innerText,attrs:[...b.attributes].map(a=>[a.name,a.value])})));
+await fs.writeFile(path.join(out,'capture.json'),JSON.stringify({date:'2026-11-30',captured_at:new Date().toISOString(),base,source:'actual deployed UI, fresh browser identity, GET-only; no model calls or recalculation',screenshots:[{file:'home.png',purpose:'问一问首页与地区年份入口',viewport:'1360x1000',deviceScaleFactor:1.5},{file:'results.png',purpose:'成果、区域成果与分析记录入口',viewport:'1360x1000',deviceScaleFactor:1.5},{file:'result-detail.png',purpose:'固碳成果详情、来源、复算按钮和情景入口；未执行复算',viewport:'1360x1300',deviceScaleFactor:1.5},{file:'result-method.png',purpose:'固碳详情向下滚动，展开情景面板并填120，仅展示输入，未点击计算',viewport:'1360x1000',deviceScaleFactor:1.5}],errors,blocked,methods,resultText,sourceButtons},null,2));
+await browser.close();console.log(JSON.stringify({errors,blocked,files:await fs.readdir(out),sourceButtons}));

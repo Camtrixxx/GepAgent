@@ -1,0 +1,35 @@
+{
+  "reviewer_type": "independent_test_agent",
+  "run": "final-source-scope-v7",
+  "scope": "新增聚焦问题，不替换原web_autonomy完整上下文第三轮的minor记录",
+  "source_version": "v7: only provenance instruction added after v6",
+  "reviews": [
+    {
+      "case": "source_fingerprint_scope",
+      "turn": 0,
+      "status": "passed",
+      "prompt": "北京2025年碳配额均价106元/吨的已有来源记录里，SHA256校验的是整个网页还是保存的摘录？请查已有资料解释区别，这次不要联网。",
+      "answer": "查了已有成果记录（**本次未联网**）：SHA256 校验的是**保存的来源摘录，不是整个网页**。\n\n- 记录明确标注 `hash_scope = excerpt`，即“摘录指纹”。保存的摘录为：“配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨”。对应 SHA256 为：`c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6`。\n- 该指纹可用于核对**这段已保存摘录是否发生变化**，不代表对原网页全部 HTML、其他正文、图片或附件做了完整性校验，也不能证明网站当前内容仍未变化。\n- 记录状态为“官方公开价格 · 来源已核对”，但同时标明 `original_available = false`，目前保存的是**已核对摘录和原始链接**。该价格为北京市地方碳市场2025年碳配额线上成交均价，单位是**元/吨二氧化碳**。",
+      "review": "实际读取已登记来源，hash_scope=excerpt；独立用UTF-8原摘录计算SHA256与记录、正文一致。本轮仅两次目录查询和一次get_result，无网络工具；明确不校验整网页、不证明当前网站未变。业务数值106、数据年2025、北京地方市场口径正确。",
+      "trace_sha256": "c708b9f612665e18aba52b6dde8dff630a40ad0c38425ebf79aa37401b228ab0",
+      "answer_sha256": "e25d01b4f15d8119a09599e7d1f8dc651cf39b54a23ea399a7077e8a7011d065",
+      "excerpt_sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+      "timing": {
+        "first_public_event_seconds": 0.0052,
+        "first_tool_activity_seconds": 6.9773,
+        "first_visible_delta_seconds": 129.2956,
+        "first_post_tool_delta_seconds": 129.2956,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 129.2956,
+        "answer_available_seconds": 129.2956,
+        "done_seconds": 132.8327,
+        "terminal_seconds": 132.8327,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.095
+      },
+      "recorded_provider_retries": 4
+    }
+  ],
+  "latency_limit": "132.8327秒中实际工具总耗时0.095秒，记录到4次provider过载重试；不把这个新问题当作旧来源追问的相同上下文复测。"
+}

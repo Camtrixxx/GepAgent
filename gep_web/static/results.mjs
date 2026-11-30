@@ -1,5 +1,6 @@
 // The outcome view keeps report quotations, reproducible calculations and
 // private analyses distinct. All dynamic text is escaped before rendering.
+import {calculationCoverage} from "./calculation.mjs";
 export const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const esc = escapeHTML;
 const number = (value) => typeof value === "number" && Number.isFinite(value)
@@ -12,7 +13,9 @@ export function resultValue(record) {
   if (/^元(?:\/年|\/a)?$/.test(unit)) {
     const suffix = unit.includes("/") ? "/年" : "";
     const scale = Math.abs(record.value) >= 1e8 ? 1e8 : Math.abs(record.value) >= 1e4 ? 1e4 : 1;
-    return `${number(record.value / scale)} ${scale === 1e8 ? "亿元" : scale === 1e4 ? "万元" : "元"}${suffix}`;
+    const display = ["statistical_reference","statistical_aggregation"].includes(record.kind)
+      ? (record.value / scale).toLocaleString("zh-CN", {maximumFractionDigits:5}) : number(record.value / scale);
+    return `${display} ${scale === 1e8 ? "亿元" : scale === 1e4 ? "万元" : "元"}${suffix}`;
   }
   return `${number(record.value)} ${unit}`.trim();
 }
@@ -30,9 +33,23 @@ export function reportLinkHTML(report, error, analysisId) {
 }
 
 export function verificationText(record) {
+  if (["report_reference", "report_quotation"].includes(record?.kind)
+      && (!record.verification?.label || record.verification.label === "报告引用 · 待业务核对"))
+    return "已有成果 · 待业务核对";
   if (record?.verification?.label) return record.verification.label;
   const kind = record?.kind;
-  return ({report_reference:"报告引用 · 待业务核对",report_quotation:"报告引用 · 待业务核对",system_calculation:"系统复算 · 待业务核对",report_recalculation:"报告复算 · 待业务核对",scenario:"情景估算 · 不替代基准",remote_sensing:"遥感统计 · 请核对适用范围",chat:"问答分析记录"})[kind] || "待业务核对";
+  return ({report_reference:"报告引用 · 待业务核对",report_quotation:"报告引用 · 待业务核对",statistical_reference:"官方行业产值参考 · 非GEP净贡献",statistical_aggregation:"统计汇总 · 非GEP净贡献",system_calculation:"系统复算 · 待业务核对",report_recalculation:"报告复算 · 待业务核对",scenario:"情景估算 · 不替代基准",remote_sensing:"遥感统计 · 请核对适用范围",chat:"问答分析记录"})[kind] || "待业务核对";
+}
+
+export function calculationSummaryHTML(calculation) {
+  const summary=calculationCoverage(calculation);
+  if(!summary)return "";
+  return `<div class="calculation-coverage" role="note"><strong>${esc(summary.label)} · ${esc(summary.detail)}</strong>${summary.notice?`<p class="calculation-meta">${esc(summary.notice)}</p>`:""}</div>`;
+}
+
+export function sourceDetailsHTML(sources, title="数据来源与原文") {
+  const refs=Array.isArray(sources)?sources:[];
+  return `<details class="technical calculation-source-details"><summary>${esc(title)} · ${refs.length} 项</summary><div class="technical-content">${refs.length?refs.map(sourceHTML).join(""):'<p class="muted">尚未提供可定位的来源。</p>'}</div></details>`;
 }
 
 export function sourceHTML(source) {
@@ -52,6 +69,29 @@ const textOf = (value) => typeof value === "string" ? value : value?.message || 
 const listHTML = (items) => `<ul class="catalog-notes">${array(items).map(v=>`<li>${esc(textOf(v))}</li>`).join("")}</ul>`;
 const dateText = (value) => { const d = new Date(typeof value === "number" ? value * 1000 : value); return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("zh-CN"); };
 
+// Supplemental statistics remain separate records. Never fill a report's empty
+// value with a different year, region, or unlinked item (including a real zero).
+export function supplementaryResults(record) {
+  const seen=new Set();
+  return array(record?.supplementary_results).filter(s=>s?.kind==="statistical_reference"
+    && s.id && !seen.has(s.id) && s.supplements_result_id===record.id
+    && s.region===record.region && s.year===record.year
+    && typeof s.value==="number" && Number.isFinite(s.value) && (seen.add(s.id),true));
+}
+export function preferredDataset(datasets, previousId) {
+  const items=array(datasets);
+  return items.find(d=>d.id===previousId) || items.find(d=>!d.is_supplement && d.summary?.total_id)
+    || items.find(d=>!d.is_supplement) || items[0];
+}
+export function resultExportIds(records) {
+  return [...new Set(array(records).flatMap(r=>[r.id,...supplementaryResults(r).map(s=>s.id)]).filter(Boolean))];
+}
+export function supplementaryHTML(record) {
+  const rows=supplementaryResults(record);
+  if(!rows.length)return "";
+  return `<section class="outcome-supplements"><h3>${esc(record.year)} 年行业产值参考</h3><p class="muted">官方统计产值，非GEP净贡献；与原报告口径不同，分别查看，不相加。</p>${rows.map(s=>`<button class="catalog-supplement-link" data-outcome-action="open-result" data-id="${esc(s.id)}"><span>${esc(s.metric_label || s.name)}</span><strong>${esc(resultValue(s))}</strong><small>${esc(s.region)} · ${esc(s.year)} 年 · ${esc(s.coverage?.scope || "行业统计范围")} · 查看数据与来源 →</small></button>`).join("")}</section>`;
+}
+
 export function savedReportsHTML(reports) {
   const available=array(reports).filter(report=>allowedDownload(report?.download_url));
   if(!available.length)return "";
@@ -61,7 +101,9 @@ export function savedReportsHTML(reports) {
 export function comparisonHTML(out) {
   const comparable=out.comparable === true;
   const delta=out.delta;
-  return `<section class="outcome-comparison"><h3>${comparable?"两个时期的比较":"暂不能直接比较"}</h3>${out.message?`<p>${esc(out.message)}</p>`:""}${listHTML(out.reasons || out.limitations)}${comparable?`<p>${esc(out.left?.year)} 年：${esc(resultValue(out.left))}<br>${esc(out.right?.year)} 年：${esc(resultValue(out.right))}</p>${delta?`<p>变化量：${esc(resultValue({value:delta.absolute,unit:delta.unit}))}${delta.relative_percent != null ? `；变化率：${esc(number(delta.relative_percent))}%` : "；基期为零，不计算变化率"}</p>`:""}`:""}<p class="muted">${esc(out.notice || out.interpretation || "数值变化不直接代表生态改善，请同时考虑价格和口径变化。")}</p></section>`;
+  const from=out.left?.year != null ? `${out.left.year} 年` : "基准记录";
+  const to=out.right?.year != null ? `${out.right.year} 年` : "比较记录";
+  return `<section class="outcome-comparison"><h3>${comparable?"两个时期的比较":"暂不能直接比较"}</h3>${out.message?`<p>${esc(out.message)}</p>`:""}${listHTML(out.reasons || out.limitations)}${comparable?`<p class="comparison-direction">比较方向：从 ${esc(from)}（基期）到 ${esc(to)}（比较期）。变化量为比较期减去基期，变化率以基期为分母。</p><p>${esc(out.left?.year)} 年：${esc(resultValue(out.left))}<br>${esc(out.right?.year)} 年：${esc(resultValue(out.right))}</p>${delta?`<p>变化量：${esc(resultValue({value:delta.absolute,unit:delta.unit}))}${delta.relative_percent != null ? `；变化率：${esc(number(delta.relative_percent))}%` : "；基期为零，不计算变化率"}</p>`:""}`:""}<p class="muted">${esc(out.notice || out.interpretation || "数值变化不直接代表生态改善，请同时考虑价格和口径变化。")}</p></section>`;
 }
 
 export function createResultsUI({api, post, getContext, toast, prompt, renderCalculation, renderRemote, renderMarkdown, onCount, onReportAvailable}) {
@@ -87,7 +129,7 @@ export function createResultsUI({api, post, getContext, toast, prompt, renderCal
       if (data.error) throw new Error(data.message || "读取成果失败");
       state.payload = data;
       const datasets = array(data.datasets);
-      const selected = datasets.find(d => d.id === state.dataset?.id) || datasets[0];
+      const selected = preferredDataset(datasets,state.dataset?.id);
       if (selected) {
         const full = array(selected.results).length ? selected : await api(`/api/datasets/${encodeURIComponent(selected.id)}`);
         if (version !== state.load) return;
@@ -95,7 +137,7 @@ export function createResultsUI({api, post, getContext, toast, prompt, renderCal
       } else state.dataset = null;
       renderRegion();
       renderAnalyses();
-      onCount?.(array(data.results).filter(r=>r.role === "indicator").length);
+      onCount?.(new Set(array(data.results).filter(r=>r.role === "indicator").map(r=>r.indicator_id || r.id)).size);
     } catch (e) {
       if (version !== state.load) return;
       state.payload = null; state.dataset = null;
@@ -115,25 +157,29 @@ export function createResultsUI({api, post, getContext, toast, prompt, renderCal
     const indicators = rows.filter(r=>!['GEP','SUPPLY','REGULATION','CULTURE'].includes(codeOf(r)));
     const datasets = array(state.payload?.datasets);
     $("#catalog-content").innerHTML = `
-      ${datasets.length > 1 ? `<label class="catalog-dataset-picker">成果版本<select id="catalog-dataset">${datasets.map(x=>`<option value="${esc(x.id)}" ${x.id===d.id?'selected':''}>${esc(x.title || x.id)}</option>`).join("")}</select></label>` : ""}
+      ${datasets.length > 1 ? `<label class="catalog-dataset-picker">成果与参考资料<select id="catalog-dataset">${datasets.map(x=>`<option value="${esc(x.id)}" ${x.id===d.id?'selected':''}>${esc(x.title || x.id)}</option>`).join("")}</select></label>` : ""}
       <section class="catalog-summary" aria-label="年度成果概览">
         <div class="catalog-summary-top"><div><span class="eyebrow">${esc(total?.name || d.title)}</span>${total ? `<div class="catalog-total">${esc(resultValue(total))}</div>` : `<h2>${esc(d.title)}</h2>`}</div>
         <div class="catalog-export"><button class="secondary-button" data-outcome-action="export-dataset" data-format="docx">下载 Word 简报</button><button class="source-link" data-outcome-action="export-dataset" data-format="html">网页版</button></div></div>
         <p class="catalog-provenance">${esc(verificationText(total || d))} · ${esc(d.title || "")} · ${esc(String(d.version || "").replace(/\s*\/\s*SHA256.*$/i, ""))}</p>
         ${array(d.limitations).length ? `<p class="catalog-caution">${esc(textOf(d.limitations[0]))}</p>` : ""}
-        ${categories.length ? `<div class="catalog-categories">${categories.map(r=>`<button data-outcome-action="open-result" data-id="${esc(r.id)}"><span>${esc(r.name)}</span><strong>${esc(resultValue(r))}</strong><small>查看依据 ↗</small></button>`).join("")}</div>` : ""}
+        ${categories.length ? `<div class="catalog-categories">${categories.map(r=>`<div class="catalog-category"><button class="catalog-category-main" data-outcome-action="open-result" data-id="${esc(r.id)}"><span>${esc(r.name)}${supplementaryResults(r).length?' · 原报告':''}</span><strong>${esc(resultValue(r))}</strong><small>查看依据 ↗</small></button>${supplementaryResults(r).map(s=>`<button class="catalog-supplement-link" data-outcome-action="open-result" data-id="${esc(s.id)}"><span>${esc(s.year)} 行业产值参考</span><strong>${esc(resultValue(s))}</strong><small>官方统计 · 非GEP净贡献 ↗</small></button>`).join("")}</div>`).join("")}</div>` : ""}
         ${total ? `<button class="source-link" data-outcome-action="open-result" data-id="${esc(total.id)}">查看总值的来源与包含范围 →</button>` : ""}
       </section>
       <div class="catalog-list-heading"><h2>指标明细</h2><label class="search-box"><span class="sr-only">搜索成果指标</span><input id="catalog-search" placeholder="查找指标" aria-label="查找成果指标"></label></div>
       <div id="catalog-indicators">${indicatorHTML(indicators)}</div>
       <details class="catalog-document technical"><summary>成果版本、数据范围与待核对事项</summary><div class="technical-content"><p>${esc(d.coverage?.scope || "")}</p>${listHTML(d.limitations)}${array(d.sources).map(sourceHTML).join("")}</div></details>
-      <p class="results-footnote">报告引用、系统复算和情景估算分别留存。同一指标的不同版本不重复相加；没有提供的数据不按零处理。</p>`;
+      <p class="results-footnote">这里展示已有资料中的成果。本次计算与情景单独保存在“分析记录”，同一指标的不同版本不重复相加；没有提供的数据不按零处理。</p>`;
   }
   function indicatorHTML(rows) {
     if (!rows.length) return '<p class="empty-state">没有匹配的指标。</p>';
     const groups = new Map();
     rows.forEach(r=>{const g=r.group || "观测指标";if(!groups.has(g))groups.set(g,[]);groups.get(g).push(r);});
-    return [...groups].map(([group, items]) => `<section class="catalog-group"><h3>${esc(group)}</h3>${items.map(r=>`<button class="catalog-result-row" data-outcome-action="open-result" data-id="${esc(r.id)}"><span class="catalog-result-name"><strong>${esc(r.name)}</strong><small>${array(r.physical).map(p=>`${esc(p.name || "")} ${esc(resultValue(p))}`).join("；") || esc(r.coverage?.scope || "")}</small></span><span class="catalog-result-number ${r.value == null?'is-missing':''}">${esc(resultValue(r))}</span><span class="catalog-row-arrow" aria-hidden="true">→</span></button>`).join("")}</section>`).join("");
+    return [...groups].map(([group, items]) => `<section class="catalog-group"><h3>${esc(group)}</h3>${items.map(r=>{
+      const supplements=supplementaryResults(r);
+      const value=supplements.length?supplements.map(s=>`<span class="catalog-supplement-value"><small>${esc(s.year)} 行业产值参考</small><strong>${esc(resultValue(s))}</strong><small>非GEP净贡献 · 原报告${r.value==null?'未拆分':'另列'}</small></span>`).join(""):esc(resultValue(r));
+      return `<button class="catalog-result-row" data-outcome-action="open-result" data-id="${esc(r.id)}"><span class="catalog-result-name"><strong>${esc(r.name)}</strong><small>${array(r.physical).map(p=>`${esc(p.name || "")} ${esc(resultValue(p))}`).join("；") || esc(r.coverage?.scope || "")}</small></span><span class="catalog-result-number ${r.value == null&&!supplements.length?'is-missing':''}">${value}</span><span class="catalog-row-arrow" aria-hidden="true">→</span></button>`;
+    }).join("")}</section>`).join("");
   }
   function renderAnalyses() {
     const rows = array(state.payload?.analyses);
@@ -155,24 +201,28 @@ export function createResultsUI({api, post, getContext, toast, prompt, renderCal
       if(r.error)throw new Error(r.message || "未能读取成果");
       state.record=r; $("#result-dialog-title").textContent=r.name || "结果与依据";
       const canRecalculate=r.verification?.arithmetic === "available" || r.can_recalculate === true;
+      const statistical=r.kind==="statistical_reference", supplements=supplementaryResults(r);
       const carbon=['RS-3','REGULATION','GEP'].includes(codeOf(r));
-      $("#result-dialog-body").innerHTML=`<div class="outcome-detail-heading"><span class="status-pill">${esc(verificationText(r))}</span><div class="catalog-total">${esc(resultValue(r))}</div><p class="muted">${esc(r.region)} · ${esc(r.year)} 年 · ${esc(r.coverage?.scope || "")}</p></div>
+      $("#result-dialog-body").innerHTML=`<div id="outcome-action-result" role="status"></div>${supplementaryHTML(r)}<div class="outcome-detail-heading">${supplements.length?'<h3>原报告对照</h3>':""}<span class="status-pill">${esc(verificationText(r))}</span>${statistical?`<p class="muted">${esc(r.metric_label || "官方行业产值")}</p>`:""}<div class="catalog-total">${esc(resultValue(r))}</div><p class="muted">${esc(r.region)} · ${esc(r.year)} 年 · ${esc(r.coverage?.scope || "")}</p></div>
+      ${statistical?`<p class="catalog-caution">这是行业产值统计参考，非GEP净贡献；与原报告口径不同，不替换原报告，也不与其相加。</p>${r.supplements_result_id?`<button class="source-link" data-outcome-action="open-result" data-id="${esc(r.supplements_result_id)}">查看原报告对照 →</button>`:""}`:""}
       ${r.display_value != null ? `<p class="muted">来源原值：${esc(r.display_value)} ${esc(r.display_unit || r.unit)}</p>` : ""}
       ${array(r.physical).length?`<div class="outcome-physical">${array(r.physical).map(p=>`<p>${esc(p.name || "实物量")}：${esc(resultValue(p))}</p>`).join("")}</div>`:""}
-      <div class="outcome-actions"><button class="secondary-button" data-outcome-action="ask-result">继续追问</button><button class="secondary-button" data-outcome-action="export-result" data-format="docx">下载简报</button><button class="source-link" data-outcome-action="compare-previous">与上一年比较</button></div>
-      <div id="outcome-action-result" role="status"></div>
-      <section class="outcome-section"><h3>来源与原文</h3>${array(r.source_refs).length?array(r.source_refs).map(sourceHTML).join(""):'<p class="muted">尚未提供可定位的来源。</p>'}</section>
-      <section class="outcome-section"><h3>怎么算的</h3><p>${esc(typeof r.method === "string" ? r.method : r.method?.name || "请以来源报告采用的方法为准")}</p>
-      ${canRecalculate?`<p class="muted">${codeOf(r)==="GEP" ? "调节服务按报告参数复核；供给与文化服务仍引用报告原值，不能视为全部独立复算。" : "复算使用报告对应版本的参数。"}结果单独保存，不覆盖报告原值。</p><button class="secondary-button" data-outcome-action="recalculate">${codeOf(r)==="GEP" ? "复核可计算部分与合计" : "按报告参数复算"}</button>${carbon?'<details class="technical"><summary>改变碳价做情景分析</summary><form id="outcome-scenario-form" class="outcome-scenario"><label>碳价（元/吨二氧化碳）<input id="outcome-carbon-price" type="number" min="0" max="100000" step="any" required placeholder="例如 120"></label><button type="submit" class="secondary-button">计算情景</button></form><p class="muted">这是指定价格情景，不代表当前市场价格。</p></details>':''}`:'<p class="catalog-caution">当前资料不足以独立复算。保留报告引用值，不补造缺失参数。</p>'}</section>
+      <div class="outcome-actions"><button class="secondary-button" data-outcome-action="ask-result">继续追问</button><button class="secondary-button" data-outcome-action="export-result" data-format="docx">${supplements.length?'下载结果与参考':statistical?'下载统计参考':'下载已有成果'}</button><button class="source-link" data-outcome-action="compare-previous">与上一年比较</button></div>
+      <section class="outcome-section"><h3>计算方法与操作</h3><p>${esc(typeof r.method === "string" ? r.method : r.method?.name || "请以所选数据版本的方法为准")}</p>
+      ${canRecalculate?`<p class="muted">${statistical ? "将4项官方行业产值相加，核对统计合计；不等于独立核算4项GEP。" : codeOf(r)==="GEP" ? "实际计算10项调节服务，再与已有的供给和文化服务值汇总。" : "使用已整理的参数，执行公式并展示每一步。"}新结果独立保存，上方已有成果保留作对照。</p><button class="secondary-button" data-outcome-action="recalculate">${statistical ? "核对统计合计" : codeOf(r)==="GEP" ? "计算可计算部分并汇总" : "计算这项价值"}</button>${carbon&&!statistical?'<details class="technical"><summary>改变碳价做情景分析</summary><form id="outcome-scenario-form" class="outcome-scenario"><label>碳价（元/吨二氧化碳）<input id="outcome-carbon-price" type="number" min="0" max="100000" step="any" required placeholder="例如 120"></label><button type="submit" class="secondary-button">计算情景</button></form><p class="muted">这是指定价格情景，不代表当前市场价格。</p></details>':''}`:`<p class="catalog-caution">${statistical?'本项为官方行业统计值，可查数值和来源；没有独立GEP核算输入。':'尚缺完整计算输入，目前可查已有成果及其依据。'}</p>`}</section>
+      <section class="outcome-section">${sourceDetailsHTML(r.source_refs)}</section>
       <section class="outcome-section"><h3>适用范围与限制</h3>${listHTML(r.limitations)}<p class="muted">数值可引用或可复算，不等于已完成业务审定；生态服务价值不代表实际现金收入。</p></section>
       <details class="technical"><summary>成果版本</summary><div class="technical-content"><p>成果编号：${esc(r.id)}</p><p>数据版本：${esc(r.dataset_id || "")}</p></div></details>`;
     } catch(e) {if(isCurrent(version))$("#result-dialog-body").innerHTML=`<p class="notice">${esc(e.message)}</p>`;}
   }
   function calculationHTML(c) {
     const comparison=c.comparison;
-    const change=comparison?`<p class="catalog-caution">同方法原参数复算：${esc(resultValue({value:comparison.baseline_recalculated_value,unit:comparison.unit}))}；变化量：${esc(resultValue({value:comparison.absolute,unit:comparison.unit}))}${comparison.relative_percent!=null?`（${esc(number(comparison.relative_percent))}%）`:""}。${esc(comparison.notice || "")}</p>`:"";
-    const components=array(c.components).map(part=>`<details class="technical"><summary>${esc(part.title || part.name || "分项计算")} · ${esc(resultValue(part.result))}</summary><div class="technical-content">${renderCalculation?.({...part,kind:"auxiliary"}) || ""}${listHTML(part.interpretations)}${listHTML(part.limitations)}</div></details>`).join("");
-    return `<section class="outcome-calculation"><h3>${esc(c.title || c.purpose || "计算记录")}</h3><p class="muted">${esc(c.scope || "")}</p>${c.result?`<p class="outcome-calculated-value">${esc(c.result.label || "计算结果")}：${esc(resultValue(c.result))}</p>`:""}${change}${renderCalculation?.({...c,kind:"auxiliary"}) || ""}${components}${listHTML(c.interpretations)}${listHTML(c.limitations)}${array(c.source_refs).map(sourceHTML).join("")}</section>`;
+    const resultLabel=c.kind==="statistical_aggregation"?"本次统计合计":calculationCoverage(c)?"本次结果":c.result?.label || "计算结果";
+    const change=comparison?c.kind==="statistical_aggregation"?`<p class="catalog-caution">同表公布合计：${esc(resultValue({value:comparison.published_statistical_value,unit:comparison.unit,kind:c.kind}))}；求和差额：${esc(resultValue({value:comparison.absolute,unit:comparison.unit}))}。${esc(comparison.notice || "")}</p>`:`<p class="catalog-caution">同方法原参数复算：${esc(resultValue({value:comparison.baseline_recalculated_value,unit:comparison.unit}))}；变化量：${esc(resultValue({value:comparison.absolute,unit:comparison.unit}))}${comparison.relative_percent!=null?`（${esc(number(comparison.relative_percent))}%）`:""}。${esc(comparison.notice || "")}</p>`:"";
+    const components=array(c.components).map(part=>`<details class="technical"><summary>${esc(part.title || part.name || "分项计算")} · ${esc(resultValue(part.result))}</summary><div class="technical-content">${renderCalculation?.(part) || ""}${listHTML(part.interpretations)}${listHTML(part.limitations)}</div></details>`).join("");
+    const baseline=c.baseline;
+    const reference=baseline?`<details class="technical calculation-baseline"><summary>与已有成果对照</summary><div class="technical-content"><p>原资料列示：${esc(resultValue(baseline))}。原值保留，未被本次计算替换。</p><p>${esc(verificationText(baseline))}</p></div></details>`:"";
+    return `<section class="outcome-calculation"><h3>${c.review_status === "superseded" ? "已更正 · " : ""}${esc(c.title || c.purpose || "计算记录")}</h3><p class="muted">${esc(c.scope || "")}</p>${c.result && c.review_status !== "superseded"?`<p class="outcome-calculated-value">${esc(resultLabel)}：${esc(resultValue({...c.result,kind:c.kind}))}</p>`:""}${calculationSummaryHTML(c)}${change}${renderCalculation?.(c) || ""}${components}${listHTML(c.interpretations)}${listHTML(c.limitations)}${reference}${sourceDetailsHTML(c.source_refs)}</section>`;
   }
   async function openAnalysis(id) {
     const version=beginDetail("分析记录"); state.record=null;
@@ -199,7 +249,8 @@ export function createResultsUI({api, post, getContext, toast, prompt, renderCal
       if(out.error)throw new Error(out.message || "计算未完成");
       if(!isCurrent(version))return;
       const id=out.analysis_id || out.analysis?.id;
-      $("#outcome-action-result").innerHTML=`<p class="catalog-caution">已生成独立分析，报告原值保持不变。</p>${calculationHTML(out)}${id?`<button class="secondary-button" data-outcome-action="open-analysis" data-id="${esc(id)}">打开已保存分析</button>`:""}`;
+      $("#outcome-action-result").innerHTML=`${calculationHTML(out)}${id?`<div class="outcome-actions"><button class="secondary-button" data-outcome-action="export-saved-analysis" data-id="${esc(id)}" data-format="docx">${out.kind==="statistical_aggregation"?'下载本次统计简报':'下载本次计算简报'}</button><button class="source-link" data-outcome-action="open-analysis" data-id="${esc(id)}">打开已保存分析</button></div>`:""}`;
+      $("#outcome-action-result").scrollIntoView({block:"start",behavior:"instant"});
       await load();
     } catch(e) {if(isCurrent(version))$("#outcome-action-result").textContent=e.message;}
     finally {button.disabled=false;}
@@ -244,11 +295,11 @@ export function createResultsUI({api, post, getContext, toast, prompt, renderCal
       if(action==="open-result")return await openResult(b.dataset.id);
       if(action==="open-analysis")return await openAnalysis(b.dataset.id);
       if(action==="ask-empty"){const c=getContext();return prompt(`帮我查找${c.region}${c.year}年的生态价值资料，先说明已有成果，再计算资料支持的结果。`);}
-      if(action==="ask-result"){const r=state.record;$("#result-dialog").close();return prompt(`请解释${r.region}${r.year}年${r.name}的成果（结果编号 ${r.id}），说明原始来源、计算方法和使用限制。`);}
+      if(action==="ask-result"){const r=state.record;$("#result-dialog").close();return prompt(`请分析${r.region}${r.year}年${r.name}（结果编号 ${r.id}）。有完整参数时请实际计算，先给结果与关键步骤，再说明依据和必要的使用范围；无法计算的部分请明确说明。`);}
       if(action==="recalculate")return await recalculate({},b);
       if(action==="compare-previous")return await comparePrevious(b);
-      if(action==="export-dataset")return await exportReport({resultIds:rowsOf(state.dataset).map(r=>r.id),title:`${state.dataset.title} · 成果简报`,format:b.dataset.format},b);
-      if(action==="export-result")return await exportReport({resultIds:[state.record.id],title:`${state.record.name} · 成果简报`,format:b.dataset.format},b);
+      if(action==="export-dataset")return await exportReport({resultIds:resultExportIds(rowsOf(state.dataset)),title:`${state.dataset.title} · 成果简报`,format:b.dataset.format},b);
+      if(action==="export-result")return await exportReport({resultIds:resultExportIds([state.record]),title:`${state.record.name} · ${state.record.kind==="statistical_reference"?'统计参考':'成果简报'}`,format:b.dataset.format},b);
       if(action==="export-analysis")return await exportReport({analysisIds:[state.analysis.id],title:state.analysis.title || "生态价值分析简报",format:b.dataset.format},b);
       if(action==="export-saved-analysis"){
         const report=await exportReport({analysisIds:[b.dataset.id],title:"生态价值分析简报",format:b.dataset.format},b);

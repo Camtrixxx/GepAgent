@@ -58,6 +58,19 @@ def test_failed_calculation_is_not_presented_as_a_completed_trace():
     assert out["state"] == "error" and "calculation" not in out
 
 
+def test_calculation_identity_and_explicit_correction_are_public_but_not_inferred_from_arguments():
+    metadata = {"calculation_id": "b" * 32, "supersedes_calculation_id": "a" * 32,
+                "correction_reason": "修正人均单位", "review_status": "unresolved_correction"}
+    event = {"name": "mcp_gep_calculate", "phase": "end", "call_id": "fix",
+             "arguments": {"supersedes_calculation_id": "c" * 32},
+             "result": {"inputs": {}, "result": {"value": 1, "unit": "元/人"}, **metadata}}
+    public = activity(event)
+    assert {key: public["calculation"][key] for key in metadata} == metadata
+    assert "未审核" in public["calculation"]["notice"]
+    event["result"] = {"result": {"value": 2, "unit": "元/人"}}
+    assert "supersedes_calculation_id" not in activity(event)["calculation"]
+
+
 def test_search_results_preserve_titles_and_links():
     links = source_links('Results for: 森林\n\n1. 森林资源公报\n   https://example.org/forest\n   来源摘要\n2. 统计年鉴\n   https://example.org/yearbook')
     assert links == [{'url': 'https://example.org/forest', 'title': '森林资源公报'},
@@ -254,4 +267,34 @@ def test_provider_error_response_is_not_reported_as_success():
         events = [e async for e in runtime_with(ErrorLoop()).events('问题', 'error', '海淀', 2025)]
         assert events[-1]['type'] == 'error'
         assert 'invalid_authentication' not in str(events)
+    asyncio.run(check())
+
+
+def test_internal_cancellation_emits_error_instead_of_heartbeating_forever():
+    class CancelledLoop:
+        async def process_direct(self, **kw):
+            await kw['on_stream']('已有部分文字')
+            raise asyncio.CancelledError()
+
+    async def check():
+        async with asyncio.timeout(1):
+            events = [e async for e in runtime_with(CancelledLoop()).events('问题', 'internal-cancel', '海淀', 2025)]
+        assert events[-1]['type'] == 'error'
+        assert '中断' in events[-1]['message']
+        assert any(e.get('text') == '已有部分文字' for e in events)
+        assert not any(e['type'] in {'done', 'heartbeat'} for e in events)
+
+    asyncio.run(check())
+
+
+def test_blank_provider_response_is_not_saved_as_a_successful_answer():
+    class EmptyLoop:
+        async def process_direct(self, **kw):
+            return type('Reply', (), {'content': '  \n'})()
+
+    async def check():
+        events = [e async for e in runtime_with(EmptyLoop()).events('问题', 'empty', '海淀', 2025)]
+        assert events[-1]['type'] == 'error'
+        assert '没有取得完整回答' in events[-1]['message']
+
     asyncio.run(check())

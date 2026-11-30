@@ -1,0 +1,462 @@
+{
+  "date": "2026-11-26",
+  "status": "completed_and_deployed",
+  "scope": "本轮系统优化和分版本测试，不代表开放问题域准确率或固定性能保证；原始失败和检查修订保留。",
+  "architecture": "对话层 + 核算层；未修改第三方框架源码；模型K3.1 Pro，推理强度low。",
+  "deployment": {
+    "source_version": "v7",
+    "source_manifest": "logs/optimization-20261126/variant-v7-source.json",
+    "source_manifest_sha256": "aeeafa23878acdc060b4d4a040aa49d98f35124d0d657adfa3c3bb5875b36fc0",
+    "production_files_verified": 307,
+    "working_tree_matches_frozen_source": true,
+    "ui_version": "c7a518bf11bb",
+    "server_bind": "0.0.0.0:8780",
+    "user_forwarded_address": "http://127.0.0.1:18780/",
+    "api_checks_passed": 25,
+    "actual_model_browser_turns": 1,
+    "actual_model_browser_seconds": 29.363,
+    "formal_database_unchanged": true,
+    "formal_table_fingerprints": {
+      "evidence": {
+        "count": 20,
+        "sha256": "f73e9641f575f57f6558a264277891f0f342523d515793ec38e8f7f894256085"
+      },
+      "param_state": {
+        "count": 16,
+        "sha256": "39c45fa9ecf8ecab0ce84ccb12d5b3efb0a2017d90a6408bde68f97f3ac53fd9"
+      },
+      "index_members": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audit": {
+        "count": 127,
+        "sha256": "1258ade87af9b522f2bf153fb861ecd87e0277f13afeeba89dcc27bc35b53d19"
+      }
+    },
+    "git_changes_committed": false,
+    "git_pushed": false
+  },
+  "real_model_attempts": {
+    "count": 244,
+    "completed": 240,
+    "error": 3,
+    "server_interrupted": 1,
+    "client_recorded_turns": 243,
+    "distinct_original_business_questions": 72,
+    "count_rule": "对话轮次，包含基线、重复性能对照、修复复测、专门演练和浏览器；不把一次请求内部provider重试重复计轮数，不把模拟SSE/离线回放计真实模型。未开始问题不计尝试。完成不等于语义通过。",
+    "recorded_runs": [
+      {
+        "run": "baseline-spatial-corrected",
+        "attempts_with_client_records": 1,
+        "completed": 1,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/baseline-spatial-corrected/summary.json",
+        "sha256": "6056e813bfd387881abf95a81e8eb2c9033cedf5e0003b4955d4fd34e689f59f"
+      },
+      {
+        "run": "baseline-v1",
+        "attempts_with_client_records": 12,
+        "completed": 12,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/baseline-v1/summary.json",
+        "sha256": "7208eccfbb948a0cd85019219dacb20791862556a8c499085b239c47eb576aff"
+      },
+      {
+        "run": "final-correction-v5",
+        "attempts_with_client_records": 2,
+        "completed": 2,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-correction-v5/summary.json",
+        "sha256": "98b84ea7874911eb4f6a3d081bcdd747758d4d03036a7401b074255175b625c7"
+      },
+      {
+        "run": "final-full-gep",
+        "attempts_with_client_records": 3,
+        "completed": 3,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-full-gep/summary.json",
+        "sha256": "2fc7ad47812c05a1af9c1546484365426ad95dd4215e12c2adeded0b9a70aa96"
+      },
+      {
+        "run": "final-full-gep-v5",
+        "attempts_with_client_records": 3,
+        "completed": 3,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-full-gep-v5/summary.json",
+        "sha256": "545626aae0a61f85f9c6c43d81f72c5dfda95f41fb70307d25a347bcf03afb2f"
+      },
+      {
+        "run": "final-source-scope-v7",
+        "attempts_with_client_records": 1,
+        "completed": 1,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-source-scope-v7/summary.json",
+        "sha256": "05674a29099946732db3eec91933d7a0f9923a20d53e2fdc10a9ea7193e888fd"
+      },
+      {
+        "run": "final-v5",
+        "attempts_with_client_records": 70,
+        "completed": 70,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-v5/summary.json",
+        "sha256": "51dcba1cca372cb10463da2e5b66e0b466d8a984b1f9cbf030227db2f0bebd35"
+      },
+      {
+        "run": "final-v5-web-recovery",
+        "attempts_with_client_records": 1,
+        "completed": 0,
+        "errors": 1,
+        "evidence": "logs/optimization-20261126/final-v5-web-recovery/summary.json",
+        "sha256": "ccc79dddee9df3cdfb3a11be0ee4f2a41d90a8f8d2a349850d54a399d58540a7"
+      },
+      {
+        "run": "final-v5-web-retry2",
+        "attempts_with_client_records": 3,
+        "completed": 3,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-v5-web-retry2/summary.json",
+        "sha256": "5bdad54365d38acb961f92ddf6cf7e8ac62414e0c5f83ee85c7a868dab129ff9"
+      },
+      {
+        "run": "final-v6-targeted",
+        "attempts_with_client_records": 15,
+        "completed": 15,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-v6-targeted/summary.json",
+        "sha256": "61f6f6f9a8f3d4d291dc4cf72149bc33deab53a0652f4f5cdd3f01edc2f56279"
+      },
+      {
+        "run": "v2-followup-scope",
+        "attempts_with_client_records": 6,
+        "completed": 6,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/v2-followup-scope/summary.json",
+        "sha256": "aec8df4ec7bcf1a76c23b1e5fe3d855c17d3436ed463931d1da2b7c8ffe54e3f"
+      },
+      {
+        "run": "variant-v1",
+        "attempts_with_client_records": 72,
+        "completed": 70,
+        "errors": 2,
+        "evidence": "logs/optimization-20261126/variant-v1/summary.json",
+        "sha256": "bfe9a4c8fd0fba7d9f84061fca28b0e0417d99c9afa3df2935af24a7c9029376"
+      },
+      {
+        "run": "variant-v2",
+        "attempts_with_client_records": 24,
+        "completed": 24,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/variant-v2/summary.json",
+        "sha256": "ed62dda774e4f46c48b849c99d5cd1602004dd527beb41e4985079fa81323eea"
+      },
+      {
+        "run": "variant-v3-units",
+        "attempts_with_client_records": 3,
+        "completed": 3,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/variant-v3-units/summary.json",
+        "sha256": "95005cc16ea6939b6c1ad598d4267ea9b0585a2d76a82ff139ce7a19447551c2"
+      },
+      {
+        "run": "paired-ab-v3/baseline",
+        "attempts_with_client_records": 12,
+        "completed": 12,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/summary.json",
+        "sha256": "7329ac09ccd55084be136582952890a22a087ad3301012c98d2a14d7859ea6c9"
+      },
+      {
+        "run": "paired-ab-v3/candidate",
+        "attempts_with_client_records": 12,
+        "completed": 12,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/summary.json",
+        "sha256": "c89b84c7f22f284de59292d89474a0b8d05b2f7c391de56b3ca03961bd044522"
+      },
+      {
+        "run": "final-live-browser/browser/run-2026-11-26T09-44-29-181Z",
+        "attempts_with_client_records": 2,
+        "completed": 2,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/final-live-browser/browser/run-2026-11-26T09-44-29-181Z/results.json",
+        "sha256": "42a68a5b8eae9635420b04207e646674baa3beb583117ead1ba36b6a0e52aa94"
+      },
+      {
+        "run": "production-live-v6",
+        "attempts_with_client_records": 1,
+        "completed": 1,
+        "errors": 0,
+        "evidence": "logs/optimization-20261126/production-live-v6/results.json",
+        "sha256": "32872eae2afe873eb38f695cf0fbfc6d397d4a24fdd6c5a290fd1bbee9a7a512"
+      }
+    ],
+    "server_only_interruption": {
+      "run": "final-v5",
+      "recorded_completed_turns": 70,
+      "server_interrupted_requests": 1,
+      "remaining_unstarted_questions": 1,
+      "cause": "外部SIGTERM，具体发起方未确定；不归因为已证实的产品错误或宿主超时。",
+      "initial_formal_fingerprint": "未及时落盘而随runner丢失；不能断言该批次before/after相等，事后四张正式表为空。",
+      "evidence": "logs/optimization-20261126/final-v5/interruption-audit.json",
+      "evidence_sha256": "3604700cb17df90ea6fe27d9f58bc9d293833364b65fe9a9943b0607559fda39",
+      "server_trace_sha256": "4cde214dec9f788147263f5e1a60076178a4cc644dc884c18a7267113557fa30"
+    }
+  },
+  "latest_question_matrix": {
+    "distinct_questions": 72,
+    "semantic_status_counts": {
+      "passed": 71,
+      "minor_issue": 1
+    },
+    "evidence_run_counts": {
+      "final-v5": 54,
+      "final-v6-targeted": 15,
+      "final-v5-web-retry2": 3
+    },
+    "scope": "72个不同原题的最新可用独立测试代理核查：54轮原v5、3轮同v5连续web重跑、15轮v6定向复测。不是最终v7同批次72轮，不是业务人工审定，不是一般准确率或首试成功率。",
+    "remaining_original_minor": "web_autonomy第三轮把摘录SHA称为网页指纹；v7新增聚焦题通过但不是原网络上下文复测。",
+    "independent_cross_audit": {
+      "reviewer": "optimization_runtime",
+      "assertions": 1261,
+      "mismatches": 0,
+      "method": "只读重新核对原题唯一性、版本选择、原文、SHA以及事件计时与重试；没有新模型请求。",
+      "audited_matrix_sha256": "09629dbe6c6f5c46ff3e2be526d5c980959f4fa0823a7d2116c2354f687c370b",
+      "audited_measurements_sha256": "db470bedbae0bbebf14638b91a3ea7f732f332c36e395a57583fcedf16e67371"
+    }
+  },
+  "tests": {
+    "main_python": {
+      "passed": 686,
+      "skipped_optional_modules": 2,
+      "source_version": "v6，v7只改来源范围提示规则",
+      "log": "logs/optimization-20261126/root/pytest-final-v6.log"
+    },
+    "spatial_python": {
+      "passed": 43,
+      "algorithm_tests": 36,
+      "real_asset_tests": 7,
+      "covers_optional_skips": true,
+      "log": "logs/optimization-20261126/root/pytest-ml-v1.log"
+    },
+    "frontend_logic": {
+      "passed": 19,
+      "log": "logs/optimization-20261126/root/node-v6-rerun.log"
+    },
+    "controlled_browser_suites": {
+      "passed": 11,
+      "source_version": "v5",
+      "real_API_assets": true,
+      "model_calls": false,
+      "log": "logs/optimization-20261126/browser-v5/results.json"
+    },
+    "actual_browser_model": {
+      "passed_turns": 3,
+      "isolated_v5_turns": 2,
+      "production_v7_turns": 1,
+      "checks": [
+        "实际模型/HTTP/SSE",
+        "真实计算/Word与来源",
+        "刷新和历史恢复",
+        "其他浏览器不可读私有trace"
+      ]
+    },
+    "concurrent_api": {
+      "visitors": 8,
+      "scenario_and_word_rounds": 24,
+      "primary_requests": 152,
+      "median_ms": 36.885,
+      "p95_ms": 617.24,
+      "elapsed_seconds": 2.671,
+      "model_calls": false,
+      "public_capacity_guarantee": false
+    },
+    "evaluation_harness": {
+      "passed": 20,
+      "seconds": 0.69,
+      "command": "/data/heyuhang/gep_env/bin/python -m pytest -q tests/test_benchmark_agent.py",
+      "evidence": "原始工具执行输出保留于本次会话；没有单独落盘日志，不重新构造历史日志。",
+      "source_sha256": "e3994a1f0b32f6efb95a216aa5c7e764b0564e7bc6d51489a3755eb66b0228cc"
+    }
+  },
+  "changes": [
+    "压缩模型工具上下文但保留完整核查过程，避免超长结果被截断",
+    "聚合GEP只需一次复算，避免重复调取所有分项",
+    "搜索总时限与本轮成功结果复用、明确上游重试和失败原因",
+    "存储/Word不阻塞其他请求，单次持久化和取消时保存已完成计算",
+    "有界概览缓存、流式正文局部刷新",
+    "指标精确匹配、单位和高精度差额、来源精确到原文表格",
+    "显式同轮更正链，旧错误数值保留但不作为有效摘要",
+    "比较基期方向明确，简报默认总值与三类4项",
+    "未给定假设不擅自均分缺失数据，区分来源摘录和整页指纹"
+  ],
+  "timing": {
+    "final_v5_completed70": {
+      "first_public_event_seconds": {
+        "count": 70,
+        "min": 0.0017,
+        "median": 0.0024,
+        "p90": 0.0036,
+        "p95": 0.0041,
+        "max": 0.0095
+      },
+      "first_visible_delta_seconds": {
+        "count": 70,
+        "min": 2.2141,
+        "median": 11.468,
+        "p90": 22.8959,
+        "p95": 24.6971,
+        "max": 44.7971
+      },
+      "first_post_tool_delta_seconds": {
+        "count": 70,
+        "min": 2.2141,
+        "median": 12.3811,
+        "p90": 23.858,
+        "p95": 27.3341,
+        "max": 70.1322
+      },
+      "partial_answer_delta_seconds": {
+        "count": 0
+      },
+      "first_final_answer_delta_seconds": {
+        "count": 70,
+        "min": 2.2141,
+        "median": 12.3811,
+        "p90": 23.858,
+        "p95": 27.3341,
+        "max": 70.1322
+      },
+      "answer_available_seconds": {
+        "count": 70,
+        "min": 2.2141,
+        "median": 12.3811,
+        "p90": 23.858,
+        "p95": 27.3341,
+        "max": 70.1322
+      },
+      "done_seconds": {
+        "count": 70,
+        "min": 3.2573,
+        "median": 15.455,
+        "p90": 28.4891,
+        "p95": 33.6026,
+        "max": 76.632
+      },
+      "terminal_seconds": {
+        "count": 70,
+        "min": 3.2573,
+        "median": 15.455,
+        "p90": 28.4891,
+        "p95": 33.6026,
+        "max": 76.632
+      },
+      "error_seconds": {
+        "count": 0
+      }
+    },
+    "final_v6_targeted15": {
+      "first_public_event_seconds": {
+        "count": 15,
+        "min": 0.0019,
+        "median": 0.0028,
+        "p90": 0.0037,
+        "p95": 0.0041,
+        "max": 0.0041
+      },
+      "first_visible_delta_seconds": {
+        "count": 15,
+        "min": 4.7899,
+        "median": 13.8262,
+        "p90": 25.8091,
+        "p95": 27.3139,
+        "max": 27.3139
+      },
+      "first_post_tool_delta_seconds": {
+        "count": 15,
+        "min": 4.7899,
+        "median": 15.2169,
+        "p90": 25.8091,
+        "p95": 27.3139,
+        "max": 27.3139
+      },
+      "partial_answer_delta_seconds": {
+        "count": 0
+      },
+      "first_final_answer_delta_seconds": {
+        "count": 15,
+        "min": 4.7899,
+        "median": 15.2169,
+        "p90": 25.8091,
+        "p95": 27.3139,
+        "max": 27.3139
+      },
+      "answer_available_seconds": {
+        "count": 15,
+        "min": 4.7899,
+        "median": 15.2169,
+        "p90": 25.8091,
+        "p95": 27.3139,
+        "max": 27.3139
+      },
+      "done_seconds": {
+        "count": 15,
+        "min": 5.8242,
+        "median": 17.5804,
+        "p90": 28.398,
+        "p95": 29.6064,
+        "max": 29.6064
+      },
+      "terminal_seconds": {
+        "count": 15,
+        "min": 5.8242,
+        "median": 17.5804,
+        "p90": 28.398,
+        "p95": 29.6064,
+        "max": 29.6064
+      },
+      "error_seconds": {
+        "count": 0
+      }
+    },
+    "paired_v3": "见optimization_latency_results.json；旧版16次上游重试、新版0次。两边均无已记录重试仅3对，总耗时中位24.28→22.51秒，不把全部观察差异归因于代码。",
+    "long_tails": [
+      "网络恢复277.5921秒后失败，未完成交付",
+      "v7来源题4次上游重试耗时132.8327秒，本地工具仅0.095秒"
+    ],
+    "overview_cache": "最终首次1311.371ms，后4次中位4.2435ms；实际问答后中位2.7805ms，仅本机概览读取。"
+  },
+  "version_boundaries": {
+    "v3": "主要性能和数值/报告修复，交错性能对照版本",
+    "v4": "原Word精确来源定位和链接年份解释",
+    "v5": "更正链、取消队列恢复、聚合调用；大规模业务及11组UI回归",
+    "v6": "比较方向、简洁报告、来源标题、差额和缺数据表达；15轮定向、完整程序与前端测试",
+    "v7": "只新增来源指纹范围提示规则；聚焦实问与最终生产真实浏览器/接口"
+  },
+  "limitations": [
+    "独立测试代理审查不等于业务人工审定；不得宣传100%或开放域准确率",
+    "72题按最新已有版本证据汇总，不是v7同批72题或首试成功率",
+    "模型和网络仍可出现分钟级等待、失败；已保留所有失败成本",
+    "final-v5外部SIGTERM原因未确定，隔离库初始指纹未落盘，不能声称该批before/after一致",
+    "历史GEP缺失、其他地区资产覆盖、普通账号恢复和玄女历史embedding数值复现的外部材料缺口未解决"
+  ],
+  "artifact_sha256": {
+    "tests/acceptance/optimization_cases.json": "baea6416acd7fecfd37ef3da894348a8f5b394f62ac140ad56c3813a29413340",
+    "tests/acceptance/optimization_verification_matrix.json": "09629dbe6c6f5c46ff3e2be526d5c980959f4fa0823a7d2116c2354f687c370b",
+    "tests/acceptance/optimization_final_measurements.json": "db470bedbae0bbebf14638b91a3ea7f732f332c36e395a57583fcedf16e67371",
+    "tests/acceptance/optimization_latency_results.json": "91fe1ecc2c58fdb1c7da935d1ad143d1e36e96c9a09a634f18eecbe597831a57",
+    "tests/acceptance/optimization_ab_semantic_review.json": "3a548e5a89d9f9983c6e425120fa6f37a5336ae5fc1a65073c2541e1483c6ce1",
+    "tests/acceptance/optimization_correction_review.json": "59f24bf9a18b1c9bdbb5b58a6ff97138063dc5e8fb7aa6336859faf1792d400a",
+    "tests/acceptance/optimization_final_gep_review.json": "ca1cd0a46be7ef5425bd87234784dcba640efb3d9c19668b838effc22fbd9ead",
+    "tests/acceptance/optimization_source_scope_review.json": "3c8994f94a616ae664e15376d4beebcb34c4d7b7f614a6aef5a05d74aa57fb21",
+    "tests/acceptance/optimization_production_review.json": "fd9432d008756154f944b8d5bf1450e8714f73b989bba4d28b87de74a0ffc608",
+    "logs/optimization-20261126/root/pytest-final-v6.log": "c3c6903b663443bf682a52f91783852e929e0a4de76dbd4886e99a2c12df7134",
+    "logs/optimization-20261126/root/pytest-ml-v1.log": "67d5d436d14b685a688780f1c401f09c46d1314de19b880485ce99f15311b08e",
+    "logs/optimization-20261126/root/node-v6-rerun.log": "3c86dc0e27692bf5d7c0db2cc6073b3f2175ffc9c726ee75ee52eea99f466b53",
+    "logs/optimization-20261126/browser-v5/results.json": "d808f17ed2f11f427463a519f3fb95fff23134a079478a4c6815a996430d5470",
+    "logs/optimization-20261126/root/concurrent-api.json": "4e7112329a0cbb14d9b4539d407bf233637e5fcdbc2c2736d83426922a8bd325",
+    "logs/optimization-20261126/root/deploy-final-v7.json": "f8b198b933750b9d910a4bfc037357fda0dc6cd75e1844bc39d41680ee6d615c",
+    "logs/optimization-20261126/root/deploy-after-live-v7.json": "b0f009864ab9322f3b1d8383176984dbfef60b2f1f948bdb3112ee7ee0ee58e8",
+    "logs/optimization-20261126/final-v5/interruption-audit.json": "3604700cb17df90ea6fe27d9f58bc9d293833364b65fe9a9943b0607559fda39"
+  }
+}

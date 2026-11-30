@@ -118,3 +118,59 @@ print(json.dumps({"value":calculated["result"]["value"],"difference":compared["d
                             env={**os.environ, "GEP_DATA": str(tmp_path)},
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
+
+
+def test_auxiliary_calculation_ids_and_correction_claims_do_not_forge_validation(tmp_path):
+    script = '''
+import asyncio,json,re
+from uuid import UUID
+from gep_core.mcp_server import calculate,svc,mcp
+inputs={"total":{"value":20594005966.819767,"unit":"元/年","origin":"user","basis":"用户金额"},
+        "population":{"value":311.1,"unit":"万人","origin":"user","basis":"用户人数"}}
+bad_steps=[{"name":"per_capita","expression":"total/100000000/(population/10000)","unit":"万元/(人·年)"}]
+good_steps=[{"name":"per_capita","expression":"total/(population*10000)/10000","unit":"万元/(人·年)"}]
+original=calculate(inputs,bad_steps,"人均核算","假设人口情景")
+assert re.fullmatch("[0-9a-f]{32}",original["calculation_id"])
+assert UUID(hex=original["calculation_id"]).version==4
+assert "review_status" not in original and "supersedes_calculation_id" not in original
+corrected=calculate(inputs,good_steps,"人均核算","假设人口情景",original["calculation_id"],"  将万人先换算成人，纠正万元单位错误  ")
+assert corrected["calculation_id"]!=original["calculation_id"]
+assert corrected["review_status"]=="unresolved_correction"
+assert corrected["supersedes_calculation_id"]==original["calculation_id"]
+assert corrected["correction_reason"]=="将万人先换算成人，纠正万元单位错误"
+assert abs(corrected["result"]["value"]-.661973833713268)<1e-12
+assert "superseded_by" not in original
+# A formatted unknown ID is only a declaration; the MCP server cannot attest a
+# same-session association or modify an old calculation on its own.
+unknown=calculate(inputs,good_steps,"人均核算","假设人口情景","0"*32,"未知目标")
+assert unknown["review_status"]=="unresolved_correction"
+scenario=calculate(inputs,good_steps,"另一情景","独立假设")
+assert "supersedes_calculation_id" not in scenario
+assert len({original["calculation_id"],corrected["calculation_id"],scenario["calculation_id"]})==3
+# The established four-argument service contract stays untouched.
+calls=[]
+def service(*args):
+    calls.append(args)
+    return {"result":{"value":1,"unit":"元"},"formal":False}
+svc.calculate=service
+calculate(inputs,good_steps,"测试","范围","a"*32,"边界"*250)
+assert len(calls)==1 and len(calls[0])==4 and calls[0]==(inputs,good_steps,"测试","范围")
+invalid=[("a"*32,""),("","原因"),("a"*31,"原因"),("A"*32,"原因"),("../"+"a"*29,"原因"),
+         ("a"*32,"x"*501),("a"*32,"   "),("", "   "),("a"*32,"换行\\n原因"),
+         (None,"原因"),("a"*32,True),("a"*32,"控制\\x7f字符")]
+for old,reason in invalid:
+    out=calculate(inputs,good_steps,"测试","范围",old,reason)
+    assert out["error"]=="E_CALCULATE_CORRECTION" and "calculation_id" not in out
+assert len(calls)==1
+svc.calculate=lambda *args:{"error":"E_CALCULATE","message":"除零","formal":False}
+failure=calculate(inputs,good_steps,"测试","范围","a"*32,"纠正前次")
+assert failure=={"error":"E_CALCULATE","message":"除零","formal":False}
+tool=next(t for t in asyncio.run(mcp.list_tools()) if t.name=="calculate")
+assert {"supersedes_calculation_id","correction_reason"}<=set(tool.inputSchema["properties"])
+assert set(tool.inputSchema["required"])=={"inputs","steps","purpose","scope"}
+print(json.dumps({"corrected":corrected["result"]["value"],"invalid":len(invalid)}))
+'''
+    result = subprocess.run([sys.executable, "-c", script], cwd=Path(__file__).resolve().parents[1],
+                            env={**os.environ, "GEP_DATA": str(tmp_path)},
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr

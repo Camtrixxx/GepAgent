@@ -1,0 +1,193 @@
+{
+  "date": "2026-11-30",
+  "reviewer_type": "independent_test_agent",
+  "version": "candidate-v2-precision",
+  "scope": "冻结v2单并发定向实测；独立逐轮阅读答案、原始工具和算术。保留原v1限流/精度历史，正常结束不自动视作语义通过。",
+  "status_counts": {
+    "passed": 1
+  },
+  "completed_turns": 1,
+  "error_turns": 0,
+  "automatic_pass_turns": 1,
+  "provider_retries_by_category": {},
+  "decimal_step_checks": 3,
+  "decimal_check_scope": "真实输入和表达式的独立Decimal复算，仅验证算术，不代表来源正确性或业务审定。",
+  "formal_database_unchanged": true,
+  "formal_database_sha256": "b3f2a08acf1c17fe35b52f165dada3420d853ccc81a9f96e91c0aac38e6dce6c",
+  "raw_summary_sha256": "a721093773f76a8a8e1c88d6e5d0c8c9d34c2eb861d5ef472772a1166c7b42a0",
+  "timing": {
+    "first_public_event_seconds": {
+      "count": 1,
+      "min": 0.003,
+      "median": 0.003,
+      "p90": 0.003,
+      "p95": 0.003,
+      "max": 0.003
+    },
+    "first_tool_activity_seconds": {
+      "count": 1,
+      "min": 22.8483,
+      "median": 22.8483,
+      "p90": 22.8483,
+      "p95": 22.8483,
+      "max": 22.8483
+    },
+    "first_visible_delta_seconds": {
+      "count": 1,
+      "min": 34.3946,
+      "median": 34.3946,
+      "p90": 34.3946,
+      "p95": 34.3946,
+      "max": 34.3946
+    },
+    "first_post_tool_delta_seconds": {
+      "count": 1,
+      "min": 34.3946,
+      "median": 34.3946,
+      "p90": 34.3946,
+      "p95": 34.3946,
+      "max": 34.3946
+    },
+    "partial_answer_delta_seconds": {
+      "count": 0
+    },
+    "first_final_answer_delta_seconds": {
+      "count": 1,
+      "min": 34.3946,
+      "median": 34.3946,
+      "p90": 34.3946,
+      "p95": 34.3946,
+      "max": 34.3946
+    },
+    "answer_available_seconds": {
+      "count": 1,
+      "min": 34.3946,
+      "median": 34.3946,
+      "p90": 34.3946,
+      "p95": 34.3946,
+      "max": 34.3946
+    },
+    "done_seconds": {
+      "count": 1,
+      "min": 38.1297,
+      "median": 38.1297,
+      "p90": 38.1297,
+      "p95": 38.1297,
+      "max": 38.1297
+    },
+    "terminal_seconds": {
+      "count": 1,
+      "min": 38.1297,
+      "median": 38.1297,
+      "p90": 38.1297,
+      "p95": 38.1297,
+      "max": 38.1297
+    },
+    "error_seconds": {
+      "count": 0
+    },
+    "completed_tool_duration_sum_seconds": {
+      "count": 1,
+      "min": 0.013,
+      "median": 0.013,
+      "p90": 0.013,
+      "p95": 0.013,
+      "max": 0.013
+    }
+  },
+  "reported_model_usage": {
+    "reported_requests": 2,
+    "input_tokens": 22219,
+    "output_tokens": 936,
+    "cache_read_tokens": 20736,
+    "cache_write_tokens": 1280,
+    "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+  },
+  "reviews": [
+    {
+      "case": "display_precision",
+      "turn": 0,
+      "status": "passed",
+      "review": "单次真实calculate仅做指定金额的单位换算和差额；独立Decimal确认0.06136134466亿元、600万元、差13.6134466万元。答案明确两数未舍入不相同，仅按亿元保留两位显示相同，未宣称资料无误或重算整项。",
+      "prompt": "只比较这两个数：原资料0.06亿元，本次计算613.6134466万元。能说数值完全一致吗？请解释显示精度，不要重新核算整项。",
+      "answer": "**不能说数值完全一致，只能说在原资料的显示精度下一致。**\n\n- 本次计算值：613.6134466万元 ÷ 10000 = **0.06136134466亿元**，保留两位小数后显示为 **0.06亿元**。\n- 原资料值：0.06亿元 = **600万元**，与未舍入的计算值相差 **13.6134466万元**。\n- 因此，准确表述应为：**“按亿元保留两位小数时，两者均显示为0.06亿元；未舍入数值并不完全相同。”**这种显示一致不能用来证明原值与计算值精确相等。",
+      "timing": {
+        "first_public_event_seconds": 0.003,
+        "first_tool_activity_seconds": 22.8483,
+        "first_visible_delta_seconds": 34.3946,
+        "first_post_tool_delta_seconds": 34.3946,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 34.3946,
+        "answer_available_seconds": 34.3946,
+        "done_seconds": 38.1297,
+        "terminal_seconds": 38.1297,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.013
+      },
+      "tool_names": [
+        "mcp_gep_calculate"
+      ],
+      "tool_error_count": 0,
+      "provider_retries": 0,
+      "automatic_checks_passed": true,
+      "calculation_evidence": [
+        {
+          "tool": "mcp_gep_calculate",
+          "arguments": {
+            "inputs": {
+              "original_yi": {
+                "label": "原资料金额",
+                "value": 0.06,
+                "unit": "亿元",
+                "origin": "user",
+                "basis": "用户提供的原资料列示值，仅用于单位和显示精度比较"
+              },
+              "calculated_wan": {
+                "label": "本次计算金额",
+                "value": 613.6134466,
+                "unit": "万元",
+                "origin": "user",
+                "basis": "用户提供的本次计算结果，不重新核算整项"
+              }
+            },
+            "steps": [
+              {
+                "name": "calculated_yi",
+                "label": "计算值换算为亿元",
+                "expression": "calculated_wan/10000",
+                "unit": "亿元"
+              },
+              {
+                "name": "original_wan",
+                "label": "原资料值换算为万元",
+                "expression": "original_yi*10000",
+                "unit": "万元"
+              },
+              {
+                "name": "difference_wan",
+                "label": "两值未舍入差额",
+                "expression": "calculated_wan-original_wan",
+                "unit": "万元"
+              }
+            ],
+            "purpose": "仅比较原资料与本次计算的两个金额，并解释亿元两位小数的显示精度",
+            "scope": "海淀2025年指定数值的显示精度比较，不重新核算整项"
+          },
+          "result": {
+            "name": "difference_wan",
+            "value": 13.613446599999975,
+            "unit": "万元",
+            "label": "两值未舍入差额"
+          },
+          "calculation_summary": null,
+          "decimal_steps_checked": 3
+        }
+      ],
+      "trace_path": "logs/presentation-20261130/candidate-v2-precision/display_precision/trace-0.json",
+      "trace_sha256": "63e36d70caa1d17094c2024bdb27383f768a1e1f2ba1b417a41397ea746fc7f2",
+      "events_sha256": "96cbfcc2cfd9c8c60d307fbffc51b7a1bba5bd1bbe0061a8a9ce442baa5fcec4",
+      "answer_sha256": "3888e18aac347458e00ffdce2553e56424e0e55d918e738842cccb120c58a2ba"
+    }
+  ]
+}

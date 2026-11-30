@@ -7,6 +7,8 @@ Only public progress and tool activity reach the browser; internal reasoning is 
 from __future__ import annotations
 
 import asyncio
+from contextvars import ContextVar
+from dataclasses import replace
 import json
 import logging
 import os
@@ -19,6 +21,7 @@ from urllib.parse import urlsplit
 
 log = logging.getLogger(__name__)
 PROJECT = Path(__file__).resolve().parent.parent
+_provider_observer: ContextVar[Callable | None] = ContextVar("gep_provider_observer", default=None)
 
 # A browser session can create its own analysis, but cannot change the shared
 # accounting baseline. New MCP tools require an explicit review before exposure.
@@ -85,9 +88,30 @@ def _public_result(result: dict) -> dict:
     fields = {"id", "dataset_id", "indicator_id", "name", "group", "region", "year", "kind",
               "value", "unit", "display_value", "display_unit", "physical", "method", "limitations",
               "verification", "included_in", "coverage", "version", "price_basis", "boundary_version",
-              "price_base_year", "dataset_version", "can_recalculate", "scenario_parameters"}
+              "price_base_year", "dataset_version", "can_recalculate", "scenario_parameters",
+              "metric_label", "supplements_result_id", "role"}
     out = {k: v for k, v in result.items() if k in fields}
     out["source_refs"] = _public_sources(result.get("source_refs"))
+    if result.get("supplementary_results"):
+        out["supplementary_results"] = [_public_result(item) for item in result["supplementary_results"]]
+    return out
+
+
+def _public_calculation_summary(summary) -> dict:
+    if not isinstance(summary, dict):
+        return {}
+    out = {k: summary[k] for k in ("label", "computed_count", "referenced_count", "notice") if k in summary}
+    for key in ("computed_items", "referenced_items"):
+        if key not in summary:
+            continue
+        out[key] = []
+        for item in summary[key] or []:
+            if not isinstance(item, dict):
+                continue
+            public = {k: item[k] for k in ("result_id", "name", "region", "year", "value", "unit", "kind") if k in item}
+            if item.get("source_refs"):
+                public["source_refs"] = _public_sources(item["source_refs"])
+            out[key].append(public)
     return out
 
 
@@ -97,6 +121,8 @@ def _public_recalculation(result: dict) -> dict:
                                  "overrides", "notice", "delta", "comparison") if k in result}
     out["baseline"] = _public_result(result.get("baseline") or {})
     out["source_refs"] = _public_sources(result.get("source_refs"))
+    if result.get("calculation_summary"):
+        out["calculation_summary"] = _public_calculation_summary(result["calculation_summary"])
     fields = {"id", "name", "label", "value", "unit", "origin", "basis", "ref", "formula",
               "expression", "substituted", "scope", "source_refs"}
     for key in ("inputs", "steps"):
@@ -112,12 +138,16 @@ def _public_recalculation(result: dict) -> dict:
 def _recalculation_view(result: dict) -> dict:
     baseline = result.get("baseline") or {}
     scenario = result.get("kind") == "scenario"
-    return {"kind": "scenario" if scenario else "report_recalculation",
-            "title": (baseline.get("name") or "报告结果") + (" · 情景试算" if scenario else " · 报告复核"),
-            "purpose": "按已记录的报告参数计算，不覆盖报告原值。",
-            "scope": " · ".join(str(x) for x in (baseline.get("region"), baseline.get("year")) if x is not None),
-            "method": "报告参数算术复核",
-            "notice": "；".join(["算术复核不等于原始数据、方法适用性或业务审定通过。", *(result.get("limitations") or [])]),
+    statistical = result.get("kind") == "statistical_aggregation"
+    summary = _public_calculation_summary(result.get("calculation_summary"))
+    label = summary.get("label") or ("情景计算" if scenario else "本次计算")
+    return {"kind": "statistical_aggregation" if statistical else "scenario" if scenario else "report_recalculation",
+            "title": result.get("title") or (baseline.get("name") or "生态价值") + " · " + label,
+            "purpose": "使用已登记输入执行计算，完整步骤与数据依据保留。",
+            "scope": result.get("scope") if statistical else " · ".join(str(x) for x in (baseline.get("region"), baseline.get("year")) if x is not None),
+            "method": "核对四行业公开统计值之和，非GEP净贡献" if statistical else "按已有参数逐项计算" if not summary.get("referenced_count") else "逐项计算并与已有统计值汇总",
+            "notice": "；".join(["计算结果待业务核对。", *(result.get("limitations") or [])]),
+            "calculation_summary": summary,
             "result": result.get("result"), "inputs": result.get("inputs") or [],
             "steps": result.get("steps") or [], "trace_text": ""}
 
@@ -126,6 +156,213 @@ def accounting_instructions() -> str:
     # Canonical policy for diagnostics; the native always-skill loader injects
     # this once in system context, never into each persisted user message.
     return (PROJECT / "skills/gep-accounting/SKILL.md").read_text().split("---", 2)[-1].strip()
+
+
+def _model_tool_result(name: str, result):
+    """Project model context only; the original tool event remains the audit record.
+
+    The framework offloads long results to a local file. Public chat cannot read
+    arbitrary files, so that fallback made full-GEP calculations inaccessible to
+    the model. Keep structured arithmetic and use explicit, callable drill-downs
+    for aggregate components instead of an unreadable file reference.
+    """
+    if not name.startswith("mcp_gep_") or not isinstance(result, str) or getattr(result, "is_error", False):
+        return result
+    try:
+        data = json.loads(result)
+    except (ValueError, TypeError):
+        return result
+    if not isinstance(data, (dict, list)):
+        return result
+    if isinstance(data, dict) and data.get("error"):
+        return result
+    if (name == "mcp_gep_query_results" and isinstance(data, dict)
+            and len(json.dumps(data, ensure_ascii=False, separators=(",", ":"))) > 15000):
+        # Broad catalog discovery must remain usable as datasets grow. Detailed
+        # references and restrictions remain available by the actual result ID.
+        fields = {"id", "dataset_id", "indicator_id", "name", "kind", "value", "unit",
+                  "region", "year", "can_recalculate", "verification", "included_in", "role",
+                  "metric_label", "supplements_result_id", "source_refs"}
+        rows = data.get("results", [])
+        data["results"] = [{k: v for k, v in row.items() if k in fields} for row in data.get("results", [])]
+        for compact, row in zip(data["results"], rows):
+            if row.get("supplementary_results"):
+                compact["supplementary_result_ids"] = [item["id"] for item in row["supplementary_results"]]
+        data["datasets"] = [{k: v for k, v in d.items() if k in {
+            "id", "title", "region", "year", "kind", "is_supplement", "limitations", "price_basis"}}
+            for d in data.get("datasets", [])]
+        data["detail_notice"] = "本列表仅定位数值和真实编号；解释来源、适用范围或实物量前用get_result读取完整依据。统计参考不等于GEP净贡献，不能跨版本累加。"
+    if name in {"mcp_gep_recalculate_result", "mcp_gep_calculate", "mcp_gep_what_if", "mcp_gep_compute_subject"} and isinstance(data, dict):
+        if data.get("steps"):
+            data.pop("trace_text", None)  # Same arithmetic is already structured.
+        if name == "mcp_gep_recalculate_result" and data.get("kind") == "statistical_aggregation":
+            # One set of full source excerpts at the top describes every input.
+            # Do not repeat the same files and quotations in each reference item.
+            baseline = data.get("baseline") or {}
+            baseline.pop("sources", None)
+            baseline.pop("source_refs", None)
+            for item in (data.get("calculation_summary") or {}).get("referenced_items", []):
+                item["source_refs"] = [{k: ref[k] for k in ("source_id", "location", "url") if k in ref}
+                                       for ref in item.get("source_refs") or []]
+            data["source_detail_notice"] = "顶层source_refs保留本次汇总各项的完整来源原文与文件指纹；分项未独立测算生态贡献。"
+        if (name == "mcp_gep_recalculate_result" and data.get("components")
+                and all(isinstance(c, dict) and "baseline" in c for c in data["components"])):
+            components = []
+            for component in data["components"]:
+                baseline = component.get("baseline") or {}
+                summary = {k: component[k] for k in (
+                    "result_id", "kind", "result", "verification", "limitations", "interpretations", "comparison"
+                ) if k in component}
+                summary.update(name=baseline.get("name"), report_value=baseline.get("value"),
+                               report_unit=baseline.get("unit"))
+                if component.get("overrides"):
+                    summary["overrides"] = component["overrides"]
+                # References share a source and URL; group locations without
+                # turning a system interpretation into a quotation.
+                grouped = {}
+                for ref in component.get("source_refs") or []:
+                    key = (ref.get("source_id"), ref.get("url"))
+                    entry = grouped.setdefault(key, {"source_id": key[0], "locations": []})
+                    if key[1]:
+                        entry["url"] = key[1]
+                    location = ref.get("location")
+                    if location and location not in entry["locations"]:
+                        entry["locations"].append(location)
+                summary["source_refs"] = list(grouped.values())
+                components.append(summary)
+            data["components"] = components
+            summary = data.get("calculation_summary")
+            if isinstance(summary, dict):
+                # These executed items are already present, with values and
+                # provenance, in components. Keep coverage without duplicating
+                # the entire list and exceeding the framework's 16K boundary.
+                summary.pop("computed_items", None)
+                summary["computed_items_location"] = "components"
+                for item in summary.get("referenced_items") or []:
+                    if isinstance(item, dict) and item.get("source_refs"):
+                        item["source_refs"] = [
+                            {k: ref[k] for k in ("source_id", "location", "url") if k in ref}
+                            for ref in item["source_refs"] if isinstance(ref, dict)
+                        ]
+            data["component_detail_notice"] = (
+                "分项列表保留原值、复算值、核查状态、限制和来源位置。分项完整输入、代入步骤及原文摘录已保存在本次调用记录；"
+                "需要在回答中展开某项时，用该result_id调用recalculate_result；原报告详情用get_result。"
+                "本对象顶层inputs/steps为完整汇总过程，不能把分项摘要称为已展示完整分项推导。"
+            )
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def _install_model_result_projection(loop) -> None:
+    """Use the pinned runner's model boundary, after raw tool events are emitted."""
+    governor = getattr(getattr(loop, "runner", None), "context_governor", None)
+    if governor is None:  # Minimal test doubles need no model-context adapter.
+        return
+    normalize = governor.normalize_tool_result
+
+    def project(config, call_id, name, result):
+        return normalize(config, call_id, name, _model_tool_result(name, result))
+
+    governor.normalize_tool_result = project
+
+
+def _provider_failure(response=None, *, text: str = "") -> dict:
+    """Classify provider failures without returning raw errors or credentials."""
+    kind = str(getattr(response, "error_kind", "") or "").lower()
+    status = getattr(response, "error_status_code", None)
+    semantic = " ".join(str(getattr(response, key, "") or "") for key in ("error_type", "error_code")).lower()
+    detail = (text or str(getattr(response, "content", "") or "")).lower()[:4000]
+    category = "unknown"
+    if kind == "billing" or any(x in semantic for x in ("insufficient_quota", "insufficient_balance", "arrearage")) or status == 402:
+        category = "billing"
+    elif kind in {"authentication", "oauth_auth_required"} or status == 401 or any(
+            x in semantic for x in ("invalid_api_key", "invalid_authentication", "authentication_error")):
+        category = "authentication"
+    elif kind in {"timeout", "connection"}:
+        category = kind
+    elif status == 429 or kind == "rate_limit" or "rate_limit" in semantic:
+        category = "rate_limit"
+    elif (kind in {"server", "server_error"} or "engine_overloaded" in semantic
+          or (isinstance(status, int) and status >= 500)):
+        category = "server"
+    elif kind in {"context_window_exceeded", "invalid_request"} or status in {400, 403, 404, 422}:
+        category = "request"
+    else:
+        # Legacy direct-call responses contain only a short provider error string.
+        # Prefer structured metadata above; this fallback only classifies it.
+        detail = semantic + " " + detail
+        if any(x in detail for x in ("engine_overloaded", "overloaded", "server_error", "service unavailable")):
+            category = "server"
+        elif any(x in detail for x in ("insufficient_quota", "insufficient_balance", "arrearage")):
+            category = "billing"
+        elif any(x in detail for x in ("invalid_api_key", "invalid_authentication", "authentication_error")):
+            category = "authentication"
+        elif any(x in detail for x in ("rate_limit", "rate limit", "too many requests")):
+            category = "rate_limit"
+        elif any(x in detail for x in ("timeout", "timed out")):
+            category = "timeout"
+        elif any(x in detail for x in ("connection error", "connection refused", "connection_error", "connecterror")):
+            category = "connection"
+    messages = {
+        "server": "模型服务当前繁忙，本次未能完成回答。请稍后重试。",
+        "rate_limit": "模型服务当前请求较多，暂时限流。请稍后重试。",
+        "timeout": "模型服务响应超时，本次未能完成回答。请稍后重试。",
+        "connection": "暂时无法连接模型服务。请稍后重试；如持续出现，请联系维护者检查网络连接。",
+        "authentication": "模型服务认证失败，请联系维护者检查访问凭据后重试。",
+        "billing": "模型服务额度不足，请联系维护者处理后重试。",
+        "request": "模型服务未接受本次请求，请重试或联系维护者检查请求配置。",
+        "unknown": "模型服务暂时未能完成回答。请稍后重试；如持续出现，请联系维护者检查服务状态。",
+    }
+    if kind == "context_window_exceeded":
+        messages["request"] = "当前对话内容超过模型可处理的范围，请新建对话后重试。"
+    return {"type": "error", "category": category,
+            "retryable": category not in {"authentication", "billing", "request"}, "message": messages[category]}
+
+
+def _provider_outcome_hook():
+    from nanobot.agent.hook import AgentHook
+
+    class Outcome(AgentHook):
+        failure = None
+        observed = False
+
+        async def after_iteration(self, context):
+            response = context.response
+            self.observed = response is not None
+            self.failure = (_provider_failure(response) if response is not None
+                            and response.finish_reason == "error" else None)
+
+    return Outcome()
+
+
+def _install_provider_notifications(loop) -> None:
+    """Expose native retry status at this runtime's per-request model boundary."""
+    governor = getattr(getattr(loop, "runner", None), "context_governor", None)
+    if governor is None:
+        return
+    prepare = governor.prepare_request
+
+    async def prepare_with_notifications(*args, **kwargs):
+        messages, context = await prepare(*args, **kwargs)
+        observer = _provider_observer.get()
+        if observer is None:
+            return messages, context
+        from nanobot.events import EventSink, RetryStatusEvent
+        from nanobot.providers.base import ProviderCallContext
+        context = context or ProviderCallContext()
+        original = context.events
+
+        async def publish(event):
+            if isinstance(event, RetryStatusEvent):
+                await observer(event)
+            if original.publish is not None:
+                await original.publish(event)
+
+        def accepts(event_type):
+            return issubclass(event_type, RetryStatusEvent) or original.accepts(event_type)
+
+        return messages, replace(context, events=EventSink(publish, accepts))
+
+    governor.prepare_request = prepare_with_notifications
 
 
 def source_links(result, url: str = "") -> list[dict]:
@@ -187,6 +424,9 @@ def calculation_view(name: str, args: dict, result: dict) -> dict:
     elif headline.get("kind") == "partial":
         notice = "仅含" + "、".join(headline.get("covers") or []) + "；这是已知部分的结果。" + notice
     return {"kind": "auxiliary" if auxiliary else "trial" if name.endswith("what_if") else "accounted",
+            **{k: result[k] for k in ("calculation_id", "supersedes_calculation_id", "correction_reason",
+                                     "applied_correction_reason", "review_status", "superseded_by", "correction_notice")
+               if auxiliary and k in result},
             "title": title, "purpose": result.get("purpose") or args.get("purpose") or "",
             "scope": scope or "", "method": result.get("method_name") or result.get("method") or args.get("method_id") or "",
             "notice": notice, "result": headline if usable else None,
@@ -201,7 +441,7 @@ def activity(event: dict) -> dict:
     if name in {"mcp_gep_query_results", "mcp_gep_get_result"}:
         label, kind = ("查阅年度成果" if name.endswith("query_results") else "查看结果依据"), "read"
     elif name == "mcp_gep_recalculate_result":
-        label, kind = "复核报告计算", "calculate"
+        label, kind = "计算生态价值", "calculate"
     elif name == "mcp_gep_compare_results":
         label, kind = "比较两个时期", "calculate"
     elif "search" in name and "standard" not in name:
@@ -282,7 +522,9 @@ def activity(event: dict) -> dict:
             elif name == "mcp_gep_recalculate_result":
                 recalculation = _public_recalculation(result)
                 calculation = _recalculation_view(recalculation)
-                detail = calculation["title"] + "；未覆盖报告原值。"
+                if result.get("kind") == "statistical_aggregation":
+                    label = "核对统计合计"
+                detail = calculation["title"] + "；步骤与依据已保存。"
                 links = source_links(recalculation["source_refs"])
             else:
                 comparison = {k: result[k] for k in ("comparable", "reasons", "delta", "notice") if k in result}
@@ -406,6 +648,8 @@ class AgentRuntime:
             loop = AgentLoop.from_config(config, tool_registry=tools, session_manager=SessionManager(
                 config.workspace_path, sessions_root=data_root / "workbench" / "sessions"))
             _isolate_public_context(loop)
+            _install_model_result_projection(loop)
+            _install_provider_notifications(loop)
             search = tools.get("web_search")
             if search is not None:
                 from .search import RegionalSearchTool
@@ -445,9 +689,10 @@ class AgentRuntime:
         saw_tools = False
         answering = False
         tool_starts = {}
+        completed_tools = False
 
         async def progress(content, *, tool_events=None, reasoning=False, reasoning_end=False, **kw):
-            nonlocal thinking, saw_tools, answering
+            nonlocal thinking, saw_tools, answering, completed_tools
             if reasoning:
                 if not thinking:
                     thinking = True
@@ -461,6 +706,8 @@ class AgentRuntime:
                 saw_tools = True
                 answering = False
                 public = activity(event)
+                if public.get("state") == "done":
+                    completed_tools = True
                 call_id = str(event.get("call_id") or event.get("name", ""))
                 if event.get("phase") == "start":
                     tool_starts[call_id] = monotonic()
@@ -474,12 +721,14 @@ class AgentRuntime:
                     for i, measured in enumerate(timings):
                         if measured.get("query") == query:
                             public["duration_seconds"] = timings.pop(i)["seconds"]
+                            if measured.get("reused"):
+                                public["reused"] = True
+                                public["note"] = "复用本轮已查到的网页，未重复访问搜索服务。"
                             break
                 if on_tool_event is not None:
                     # Trusted, request-owned audit callback. Raw tool data never
                     # enters SSE; reasoning callbacks return above this block.
-                    await on_tool_event({**event, **({"duration_seconds": public["duration_seconds"]}
-                                                    if "duration_seconds" in public else {})})
+                    await on_tool_event({**event, **{k: public[k] for k in ("duration_seconds", "reused") if k in public}})
                 await queue.put(public)
             if content and not tool_events:
                 await queue.put({"type": "status", "text": content[:500]})
@@ -491,23 +740,52 @@ class AgentRuntime:
                 await queue.put({"type": "status", "text": "正在生成回答…"})
             await queue.put({"type": "delta", "text": text})
 
+        async def retry_progress(event):
+            if event.state == "cleared" and event.attempt <= 1:
+                return  # Initial marker for every healthy request, not a retry.
+            category = event.error_kind if event.error_kind in {
+                "server", "rate_limit", "timeout", "connection", "authentication", "billing", "request"
+            } else "unknown"
+            reason = {"server": "模型服务暂时繁忙", "rate_limit": "模型服务暂时限流", "timeout": "模型服务响应超时",
+                      "connection": "模型服务连接暂时中断"}.get(category, "模型服务暂时未完成请求")
+            if event.state == "waiting":
+                attempt = event.attempt + 1
+                total = f"/{event.max_attempts}" if event.max_attempts else ""
+                text = f"{reason}，正在重试（第{attempt}{total}次请求）…"
+            elif event.state == "recovered":
+                text = "模型服务已恢复，继续整理回答…"
+            elif event.state == "exhausted":
+                text = f"{reason}，已尝试{event.attempt}次，本次停止等待。"
+            else:
+                text = "本次模型请求重试已结束。"
+            await queue.put({"type": "status", "stage": "retry", "state": event.state,
+                             "attempt": event.attempt, "max_attempts": event.max_attempts,
+                             "category": category, "text": text})
+
         async def run():
             from .search import research_budget
             budget_token = research_budget.set({"used": 0, "limit": 8})
+            observer_token = _provider_observer.set(retry_progress)
             try:
                 async with asyncio.timeout(900):
                     loop = await self.start()
+                    outcome = _provider_outcome_hook()
                     # Persist only the current scope and actual user input.
                     # The complete policy lives once in native system context;
                     # repeating it here used to add thousands of tokens per turn.
                     prompt = f"当前核算范围：{region}，{year} 年。\n\n用户问题：{message}"
                     response = await loop.process_direct(
                         content=prompt, session_key=f"api:{session_id}", channel="api", chat_id=session_id,
-                        on_progress=progress, on_stream=delta,
+                        on_progress=progress, on_stream=delta, hooks=[outcome],
                     )
                     text = str(getattr(response, "content", response) or "")
-                    if text.lstrip().startswith("Error:"):
-                        await queue.put({"type": "error", "message": "模型服务暂时不可用，请检查 API 配置后重试。"})
+                    if outcome.failure or (not outcome.observed and text.lstrip().startswith(("Error:", "Error calling LLM:"))):
+                        failure = dict(outcome.failure or _provider_failure(text=text))
+                        if completed_tools:
+                            failure["message"] += "已经完成的查询和计算步骤仍保留在下方。"
+                        await queue.put(failure)
+                    elif not text.strip():
+                        await queue.put({"type": "error", "message": "这次没有取得完整回答，请重试；已经完成的查询和计算步骤仍会保留。"})
                     else:
                         await queue.put({"type": "done", "text": text})
             except asyncio.CancelledError:
@@ -518,17 +796,34 @@ class AgentRuntime:
                 log.exception("GEP agent run failed")
                 await queue.put({"type": "error", "message": "智能体暂时无法完成请求，请检查模型和核算工具连接后重试。"})
             finally:
+                _provider_observer.reset(observer_token)
                 research_budget.reset(budget_token)
 
         yield {"type": "status", "text": "正在处理你的问题…"}
         task = asyncio.create_task(run())
+
+        def finished(_):
+            # An internally cancelled provider/task can exit without placing a
+            # terminal event. Wake the consumer instead of heartbeating forever.
+            try:
+                queue.put_nowait(None)
+            except asyncio.QueueFull:
+                pass  # The consumer checks task completion after draining it.
+
+        task.add_done_callback(finished)
         try:
             while True:
+                if task.done() and queue.empty():
+                    yield {"type": "error", "message": "本次回答已中断，请重试；已经完成的步骤仍会保留。"}
+                    break
                 try:
                     event = await asyncio.wait_for(queue.get(), timeout=15)
                 except TimeoutError:
                     yield {"type": "heartbeat"}
                     continue
+                if event is None:
+                    yield {"type": "error", "message": "本次回答已中断，请重试；已经完成的步骤仍会保留。"}
+                    break
                 yield event
                 if event["type"] in {"done", "error"}:
                     break

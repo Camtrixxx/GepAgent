@@ -32,11 +32,14 @@ def test_public_reference_catalog_has_no_fabricated_supply_split(visitors):
     response = a.get("/api/results", params={"region": "北京市海淀区", "year": 2025})
     assert response.status_code == 200
     assert response.headers["x-request-id"] and response.headers["cache-control"] == "no-store"
-    rows = {r["indicator_id"]: r for r in response.json()["results"]}
+    rows = {r["indicator_id"]: r for r in response.json()["results"] if r["dataset_id"] == "haidian-2025-report-v1"}
     assert rows["GEP"]["value"] == 20_594_000_000
     assert rows["GEP"]["verification"]["business"] == "pending"
     for key in ("MP-1", "MP-2", "MP-3", "MP-4"):
         assert rows[key]["value"] is None and rows[key]["included_in"]
+        supplement = rows[key]["supplementary_results"][0]
+        assert supplement["kind"] == "statistical_reference"
+        assert supplement["year"] == 2025 and supplement["supplements_result_id"] == rows[key]["id"]
     assert rows["RS-3"]["value"] == 6_000_000
     assert a.get("/api/results", params={"region": "朝阳", "year": 2025}).json()["results"] == []
     assert a.get("/api/results", params={"region": "海淀", "year": 2024}).json()["results"] == []

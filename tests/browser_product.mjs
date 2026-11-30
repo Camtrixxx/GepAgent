@@ -39,6 +39,8 @@ try {
   await close();passed('合计中未拆分项目不显示零或重复合计');
 
   await page.locator('[data-outcome-action="open-result"][data-id$=":RS-3"]').click();
+  assert.equal(await page.locator('.calculation-source-details').first().evaluate(e=>e.open),false);
+  await page.locator('.calculation-source-details > summary').first().click();
   await page.waitForSelector('.catalog-source blockquote');
   assert.match(await page.locator('#result-dialog-body').innerText(),/600 万元\/年/);
   assert.match(await page.locator('#result-dialog-body').innerText(),/0\.06/);

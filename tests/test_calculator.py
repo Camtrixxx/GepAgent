@@ -82,7 +82,7 @@ def test_forest_trace_uses_meaningful_chinese_labels_and_readable_units():
     ]
     result = calculate(inputs, steps, "森林固碳估算", "海淀2024年森林")
     text = result["trace_text"]
-    assert "森林面积：15321.58 公顷；公开资料：当地森林资源公报" in text
+    assert "森林面积：15321.58 公顷；来源资料/记录：当地森林资源公报" in text
     assert "吨碳/（公顷·年）" in text and "吨二氧化碳/年" in text
     assert "估算假设：暂用参考值" in text and "用户提供：用户指定价格" in text
     assert "每年的固碳价值：67752.02676 × 111 = 7520474.97036 元/年" in text
@@ -94,6 +94,20 @@ def test_forest_trace_uses_meaningful_chinese_labels_and_readable_units():
     assert result["inputs"] == inputs
     assert result["steps"][0]["expression"] == "area*(ECSR+SCSR)"
     assert result["steps"][0]["unit"] == "t C/a"
+
+
+def test_derived_hypothetical_value_is_not_labeled_public_observation():
+    basis = "沿用本会话上一轮的假设情景计算结果，不是公开观测"
+    result = calculate({"value_yuan": {"label": "上一轮假设金额", "value": 117183,
+        "unit": "元/年", "origin": "source", "basis": basis}},
+        [{"name": "value_wan", "label": "换算为万元", "expression": "value_yuan/10000", "unit": "万元/年"}],
+        "单位换算", "沿用上一轮假设范围")
+    assert result["result"]["value"] == 11.7183
+    assert result["inputs"]["value_yuan"]["basis"] == basis
+    assert result["inputs"]["value_yuan"]["origin"] == "source"
+    assert "来源资料/记录：" + basis in result["trace_text"]
+    assert "公开资料：" not in result["trace_text"]
+    assert result["formal"] is False
 
 
 def test_ordinary_amounts_and_literal_exponents_display_as_decimal_without_correcting_input():

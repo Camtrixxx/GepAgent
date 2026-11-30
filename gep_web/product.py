@@ -5,20 +5,26 @@ import asyncio
 import inspect
 import json
 import logging
+import math
 import re
 import secrets
+from copy import deepcopy
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
+from anyio import CancelScope
 from fastapi import HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
+from gep_core.calculation_review import REVIEW_FIELDS, apply_calculation_corrections
 from gep_core.reporting import build_brief, render_docx, render_html
 from gep_core.service import norm_region
+from gep_web.agent import activity as public_activity
 from gep_web.workspace import Workspace
 
 log = logging.getLogger(__name__)
@@ -162,10 +168,10 @@ def install_product_routes(app, get_service):
         if calculation.get("error"):
             raise HTTPException(422, calculation.get("message", "当前结果缺少完整的复算输入"))
         record = request.state.workspace.save_analysis(request.state.owner, {
-            "title": base["name"] + (" · 情景试算" if body.overrides else " · 报告复核"),
+            "title": calculation.get("title") or base["name"] + (" · 情景计算" if body.overrides else " · 本次计算"),
             "region": base["region"], "year": base["year"], "kind": calculation["kind"], "status": "complete",
-            "question": "按所选报告参数复算" + (f"，碳价情景：{body.overrides['carbon_price']} 元/吨二氧化碳，其他参数保持不变。" if body.overrides else ""),
-            "answer": "计算结果与原报告分别保留；本次计算不代表业务审定。", "events": [],
+            "question": "按当前已登记数据计算" + (f"，碳价情景：{body.overrides['carbon_price']} 元/吨二氧化碳，其他参数保持不变。" if body.overrides else ""),
+            "answer": (calculation.get("calculation_summary") or {}).get("notice") or "本次计算的结果、输入与步骤已保存，待业务核对。", "events": [],
             "calculations": [calculation], "limitations": calculation.get("limitations", []),
             "source_refs": calculation.get("source_refs", []), "result_ids": [result_id],
             "request_id": request.state.request_id,
@@ -247,12 +253,53 @@ def capture_assets(request, event):
             request.state.workspace.grant_asset(request.state.owner, match[1])
 
 
+def _review_activity_calculations(activity, calls=()):
+    """Review only this turn's completed calculations on a caller-owned copy."""
+    completed = [(event, "recalculation" if event.get("recalculation") else "calculation")
+                 for event in activity if event.get("state") == "done"
+                 and (event.get("recalculation") or event.get("calculation"))]
+    completion_order = {str(call.get("call_id") or call.get("name")): index
+                        for index, call in enumerate(calls) if call.get("phase") == "end"}
+    if completion_order:
+        # Concurrent tools can start in a different order from completion.
+        completed.sort(key=lambda pair: completion_order.get(pair[0].get("id"), len(calls)))
+    calculations = apply_calculation_corrections([event[key] for event, key in completed])
+    for (event, key), calculation in zip(completed, calculations):
+        event[key] = calculation
+    return calculations
+
+
+def _recover_completed_calculations(activity, calls):
+    """Keep a completed correction even if disconnect preceded its queued SSE."""
+    positions = {event.get("id"): index for index, event in enumerate(activity)}
+    for call in calls:
+        if call.get("name") != "mcp_gep_calculate" or call.get("phase") != "end":
+            continue
+        try:
+            recovered = public_activity(call)
+        except (AttributeError, TypeError, ValueError):
+            continue  # Malformed/unknown payloads are audit data, not successful calculations.
+        calculation = recovered.get("calculation") or {}
+        result = calculation.get("result") or {}
+        value = result.get("value") if isinstance(result, dict) else None
+        if recovered.get("state") != "done" or type(value) not in (int, float) or not math.isfinite(value):
+            continue
+        index = positions.get(recovered["id"])
+        if index is None:
+            positions[recovered["id"]] = len(activity)
+            activity.append(recovered)
+        elif activity[index].get("state") == "running":
+            activity[index] = {**activity[index], **recovered}
+
+
 async def chat_response(body, request, runtime, service=None):
     ws, owner = request.state.workspace, request.state.owner
     session = ws.session_key(owner, f"{norm_region(body.region)}:{body.year}:{body.session_id}")
 
     async def stream():
         events, calls, answer, saved = {}, [], "", False
+        runtime_events = []
+        save_task = None
 
         async def capture(event):
             calls.append({**event, "recorded_at": datetime.now(timezone.utc).isoformat()})
@@ -261,12 +308,12 @@ async def chat_response(body, request, runtime, service=None):
             nonlocal saved
             if saved:
                 return None
-            activity = list(events.values())
+            activity = deepcopy(list(events.values()))
+            _recover_completed_calculations(activity, calls)
             for event in activity:
                 if event.get("state") == "running":
                     event["state"] = "interrupted"
-            calculations = [e["recalculation"] if e.get("recalculation") else e["calculation"] for e in activity
-                            if e.get("state") == "done" and (e.get("recalculation") or e.get("calculation"))]
+            calculations = _review_activity_calculations(activity, calls)
             refs, result_ids = [], []
             previous = ws.conversation_history(owner, session, norm_region(body.region), body.year)
             for e in activity:
@@ -286,52 +333,104 @@ async def chat_response(body, request, runtime, service=None):
             record = ws.save_analysis(owner, {"title": body.message[:80], "question": body.message, "answer": answer,
                 "region": norm_region(body.region), "year": body.year, "kind": "conversation", "status": status,
                 "events": activity, "tool_calls": calls, "calculations": calculations, "source_refs": refs,
+                "runtime_events": runtime_events,
                 "result_ids": list(dict.fromkeys(result_ids)), "error": error, "request_id": request.state.request_id,
                 "session_id": session, "related_analysis_ids": [a["id"] for a in previous],
-                "limitations": ["对话分析不自动覆盖区域成果；引用与计算尚不代表业务审定。"] + ([error] if error else [])})
+                "limitations": ["对话分析不自动覆盖区域成果；引用与计算尚不代表业务审定。"]
+                + (["计算更正仅核对本条分析内的显式关联，不自动修改其他分析或正式成果；关联确认不代表单位与来源已审核。"]
+                   if any(c.get("supersedes_calculation_id") for c in calculations) else [])
+                + ([error] if error else [])})
             saved = True
             return record
 
+        async def persist(status, error=""):
+            nonlocal save_task
+            if save_task is None:
+                save_task = asyncio.create_task(run_in_threadpool(finish, status, error))
+            # Disconnects may cancel an asyncio task while the SQLite worker
+            # is still running. Rejoin that same write, never start another.
+            with CancelScope(shield=True):
+                return await asyncio.shield(save_task)
+
+        def export_report(spec, record):
+            chosen = [catalog(service).get_result(key) for key in dict.fromkeys(spec.get("result_ids", []))]
+            related = export_analyses(ws, owner, [record["id"]])
+            manifest = build_brief(spec.get("title") or "生态价值简报", chosen, related)
+            format_ = "html" if spec.get("format") == "html" else "docx"
+            document = render_html(manifest) if format_ == "html" else render_docx(manifest)
+            return ws.save_export(owner, format_, manifest, document)
+
         iterator = None
+
+        async def close_runtime():
+            nonlocal iterator
+            current, iterator = iterator, None
+            if current is not None and hasattr(current, "aclose"):
+                with CancelScope(shield=True):
+                    await current.aclose()
+
         try:
             options = {"on_tool_event": capture} if "on_tool_event" in inspect.signature(runtime.events).parameters else {}
             iterator = runtime.events(body.message, session, norm_region(body.region), body.year, **options)
             async for event in iterator:
+                if event.get("stage") == "retry":
+                    # Only the public retry contract belongs in the trace, never
+                    # provider response bodies, credentials or internal reasoning.
+                    runtime_events.append({k: event[k] for k in (
+                        "type", "stage", "state", "attempt", "max_attempts", "category", "text"
+                    ) if k in event})
+                    runtime_events[-1]["recorded_at"] = datetime.now(timezone.utc).isoformat()
                 if event["type"] == "activity":
-                    events[event.get("id", str(len(events)))] = {**events.get(event.get("id"), {}), **event}
-                    capture_assets(request, event)
+                    event_id = event.get("id", str(len(events)))
+                    events[event_id] = {**events.get(event_id, {}), **event}
+                    if event.get("state") == "done" and event.get("calculation"):
+                        # Resolve once on the server for both the live UI and
+                        # saved history. Never mutate raw tool/audit payloads.
+                        reviewed = deepcopy(list(events.values()))
+                        _review_activity_calculations(reviewed, calls)
+                        events = dict(zip(events, reviewed))
+                        updates = []
+                        for previous in reviewed:
+                            calculation = previous.get("calculation") or {}
+                            if calculation.get("calculation_id"):
+                                updates.append({"event_id": previous.get("id"),
+                                    "calculation_id": calculation["calculation_id"],
+                                    **{field: calculation.get(field) for field in REVIEW_FIELDS},
+                                    "notice": calculation.get("notice", "")})
+                        event = {**events[event_id], **({"calculation_updates": updates} if updates else {})}
+                    if event.get("remote_sensing"):
+                        await run_in_threadpool(capture_assets, request, event)
                 elif event["type"] == "delta":
                     answer += event.get("text", "")
                 elif event["type"] in {"done", "error"}:
                     if event.get("text"):
                         answer = event["text"]
-                    record = finish("complete" if event["type"] == "done" else "error", event.get("message", ""))
+                    # SQLite waits and Word rendering can take appreciable time.
+                    # Keep other visitors' streams and health requests running;
+                    # the worker is shielded so cancellation cannot lose a save.
+                    record = await persist("complete" if event["type"] == "done" else "error", event.get("message", ""))
                     event = {**event, "analysis_id": record["id"], "analysis_url": f"/api/analyses/{record['id']}"}
                     prepared = [e["report_request"] for e in events.values() if e.get("state") == "done" and e.get("report_request")]
                     if event["type"] == "done" and prepared and service is not None:
                         try:
-                            spec = prepared[-1]
-                            chosen = [catalog(service).get_result(key) for key in dict.fromkeys(spec.get("result_ids", []))]
-                            related = export_analyses(ws, owner, [record["id"]])
-                            manifest = build_brief(spec.get("title") or "生态价值简报", chosen, related)
-                            format_ = "html" if spec.get("format") == "html" else "docx"
-                            document = render_html(manifest) if format_ == "html" else render_docx(manifest)
-                            event["report"] = ws.save_export(owner, format_, manifest, document)
+                            event["report"] = await run_in_threadpool(export_report, prepared[-1], record)
                         except Exception:
                             # The analysis is safe even if a document renderer fails.
                             log.exception("Brief rendering failed; analysis %s remains available", record["id"])
                             event["report_error"] = "简报文件生成失败；分析已保存，可从分析记录重试下载。"
                 yield f"data: {json.dumps(event, ensure_ascii=False, allow_nan=False)}\n\n"
         except asyncio.CancelledError:
-            finish("interrupted", "用户停止或连接中断，已完成的步骤保留。")
+            # Stop the provider/producer first. A blocked database write must
+            # not keep spending model requests after the visitor has stopped.
+            await close_runtime()
+            await persist("interrupted", "用户停止或连接中断，已完成的步骤保留。")
             raise
         finally:
             try:
-                if iterator is not None and hasattr(iterator, "aclose"):
-                    await iterator.aclose()
+                await close_runtime()
             finally:
                 if not saved:
-                    finish("interrupted", "回答未完整结束，已完成的步骤保留。")
+                    await persist("interrupted", "回答未完整结束，已完成的步骤保留。")
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

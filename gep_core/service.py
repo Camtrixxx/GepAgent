@@ -34,6 +34,8 @@ def norm_region(name: str) -> str:
     Keeps only the most specific administrative unit; parents come from meta.yaml region_parents.
     """
     name = re.sub(r"\s+", "", unicodedata.normalize("NFKC", name or ""))
+    if name in {"北京海淀区", "北京海淀", "北京市海淀"}:
+        return "海淀"
     units = [u for u in re.findall(rf".+?{_ADMIN_SUFFIX}", name)]
     last = units[-1] if units and "".join(units) == name else name
     return re.sub(rf"{_ADMIN_SUFFIX}$", "", last) or last

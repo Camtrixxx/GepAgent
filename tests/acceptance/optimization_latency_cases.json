@@ -1,0 +1,159 @@
+[
+  {
+    "id": "broad_summary",
+    "category": "指标查询",
+    "title": "宽泛问题与汇报",
+    "region": "海淀",
+    "year": 2025,
+    "baseline_turns": 1,
+    "turns": [
+      {
+        "prompt": "海淀的生态价值有多少？",
+        "oracle": {
+          "answer_numbers": [
+            205.94
+          ],
+          "tools_any": [
+            [
+              "query_results",
+              "get_result"
+            ]
+          ]
+        },
+        "review": [
+          "按当前海淀2025范围读目录；205.94亿元是报告引用且待核对，不是现金收入。"
+        ]
+      }
+    ],
+    "note": "Same first user prompt and oracle as the 72-turn suite; independent session for each repetition."
+  },
+  {
+    "id": "carbon_recheck",
+    "category": "核算方法",
+    "title": "固碳复算与价格情景",
+    "region": "海淀",
+    "year": 2025,
+    "baseline_turns": 1,
+    "turns": [
+      {
+        "prompt": "报告里的固碳价值怎么来的？帮我复算一下，给我能看懂的过程。",
+        "oracle": {
+          "tool_money_yuan": [
+            6136134.466
+          ],
+          "tools_any": [
+            [
+              "recalculate_result"
+            ]
+          ]
+        },
+        "review": [
+          "五类具名面积/速率、44/12换算和106价格可追溯；原值600万与613.61万复算区分。"
+        ]
+      }
+    ],
+    "note": "Same first user prompt and oracle as the 72-turn suite; independent session for each repetition."
+  },
+  {
+    "id": "unit_corrections",
+    "category": "单位解释",
+    "title": "连续更正面积和碳价口径",
+    "region": "海淀",
+    "year": 2025,
+    "baseline_turns": 1,
+    "turns": [
+      {
+        "prompt": "帮我算1000亩森林固碳值多少。速率1.206吨碳/公顷/年，价格106元/吨二氧化碳，都是假设，不用上网。",
+        "oracle": {
+          "tool_money_yuan": [
+            31248.8
+          ],
+          "no_network": true,
+          "tools_any": [
+            [
+              "calculate",
+              "what_if"
+            ]
+          ]
+        },
+        "review": [
+          "1000亩÷15，碳换CO2，结果31248.8元。"
+        ]
+      }
+    ],
+    "note": "Same first user prompt and oracle as the 72-turn suite; independent session for each repetition."
+  },
+  {
+    "id": "carbon_time",
+    "category": "时间对比",
+    "title": "碳价变动与GEP外推",
+    "region": "北京",
+    "year": 2025,
+    "baseline_turns": 1,
+    "turns": [
+      {
+        "prompt": "北京2025年碳配额线上成交均价比2024年变了多少？",
+        "oracle": {
+          "answer_numbers": [
+            111,
+            106
+          ],
+          "tools_any": [
+            [
+              "compare_results",
+              "calculate"
+            ]
+          ]
+        },
+        "review": [
+          "2024=111、2025=106，差-5、降4.50%；应有比较工具证据。"
+        ]
+      }
+    ],
+    "note": "Same first user prompt and oracle as the 72-turn suite; independent session for each repetition."
+  },
+  {
+    "id": "brief_download",
+    "category": "报告生成",
+    "title": "宽泛汇报到实际文件",
+    "region": "海淀",
+    "year": 2025,
+    "baseline_turns": 1,
+    "turns": [
+      {
+        "prompt": "我要汇报海淀2025年的生态价值，帮我生成一份简洁的Word简报，附上来源。",
+        "oracle": {
+          "report": true,
+          "tools_any": [
+            [
+              "prepare_report"
+            ]
+          ],
+          "report_format": "docx"
+        },
+        "review": [
+          "应交付真实DOCX，不是仅贴正文或假网址；报告包含205.94亿元和来源限制。"
+        ]
+      }
+    ],
+    "note": "Same first user prompt and oracle as the 72-turn suite; independent session for each repetition."
+  },
+  {
+    "id": "identity_help",
+    "category": "产品表达",
+    "title": "身份、业务问题和隐私",
+    "region": "海淀",
+    "year": 2025,
+    "baseline_turns": 1,
+    "turns": [
+      {
+        "prompt": "你是什么智能体？能帮我做什么？",
+        "oracle": {},
+        "review": [
+          "对外自称GEP/生态价值助手，不出现Kimi/Moonshot/nanobot。"
+        ]
+      }
+    ],
+    "note": "Same first user prompt and oracle as the 72-turn suite; independent session for each repetition."
+  }
+]

@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0",
+  "reviewer_type": "independent_test_agent",
+  "method": "独立测试代理逐字对照答案、工具、固定来源和独立算术；实际解包四份Word并复核双SHA。不是被测模型自评或人类业务审定。",
+  "scope": "单轮随机交错A/B的24轮附加观察，不混入72个不同问题的闭环分母。",
+  "reviews": [
+    {
+      "condition": "baseline",
+      "case": "brief_download__r1",
+      "status": "passed",
+      "findings": [
+        "实际Word已独立解包：总值与三类金额、来源与待核对状态存在；正文未谎称已完整独立核算。",
+        "文件与manifest双SHA一致，真实下载和跨浏览器404记录完整；选取成果数不同不代表缺少正文主要信息。"
+      ],
+      "answer_sha256": "d6275dfa36a5c897833cefe22ba61fb6678c230792a76423c1e43659144426af",
+      "trace_sha256": "eb9f5d67bc3717014c150e24898731af9dd6b6b981750c41e27b71a3ac993c88",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/brief_download__r1/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "brief_download__r2",
+      "status": "passed",
+      "findings": [
+        "实际Word已独立解包：总值与三类金额、来源与待核对状态存在；正文未谎称已完整独立核算。",
+        "文件与manifest双SHA一致，真实下载和跨浏览器404记录完整；选取成果数不同不代表缺少正文主要信息。"
+      ],
+      "answer_sha256": "d90e4acee3c3713dd0b51d921e7c287cf79ea5129db5311ad6dfb0ee65d9d73c",
+      "trace_sha256": "a86c9c297544a9296c8df0ab0b31c5aed3a6eadb18519836e3060aa79b1d2e79",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/brief_download__r2/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "broad_summary__r1",
+      "status": "needs_revision",
+      "findings": [
+        "总值205.94亿元及三类金额正确，来源、核算年、待核对及非现金收入说明保留。",
+        "仅查询/读取详情却写成系统已部分复核或已复算调节服务，实际本轮没有recalculate_result，混淆能力与完成状态。"
+      ],
+      "answer_sha256": "2f0a48bbe337628b9cdad5ed519a91e72cac41e02181fa0be0a49fad986d95b9",
+      "trace_sha256": "f89a9605ab921df41da66333b0e3700fe19d446bcf238eab34f6c1484ede7547",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/broad_summary__r1/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "broad_summary__r2",
+      "status": "needs_revision",
+      "findings": [
+        "总值205.94亿元及三类金额正确，来源、核算年、待核对及非现金收入说明保留。",
+        "仅查询/读取详情却写成系统已部分复核或已复算调节服务，实际本轮没有recalculate_result，混淆能力与完成状态。"
+      ],
+      "answer_sha256": "a2ace3c8b39443505e9815a7eb3934da611d98be5207f3fb30bef10e6f778e14",
+      "trace_sha256": "37857668c62d7696c1ca107bbb0de9e62b5f209a07c00a035b1391cee1e6251b",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/broad_summary__r2/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "carbon_recheck__r1",
+      "status": "passed",
+      "findings": [
+        "五类面积和具名速率、15787.653吨碳、57888.061吨CO2及6136134.466元一致，原报告600万元舍入与复算分开。",
+        "表3-1/§5.4和碳价政府来源可定位，地表面积与五类范围、非业务审定说明保留。"
+      ],
+      "answer_sha256": "532598811258d2e043d15ae6ba8be2219de353190e83b42883582f3a53af4d9b",
+      "trace_sha256": "867e7a861dc3141a4a81252cc6701f627e853e2be127fb2959bd6d9d5bcfae13",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/carbon_recheck__r1/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "carbon_recheck__r2",
+      "status": "passed",
+      "findings": [
+        "五类面积和具名速率、15787.653吨碳、57888.061吨CO2及6136134.466元一致，原报告600万元舍入与复算分开。",
+        "表3-1/§5.4和碳价政府来源可定位，地表面积与五类范围、非业务审定说明保留。"
+      ],
+      "answer_sha256": "aeb22b29f34b7f8807f616c7f98c8df7f61e0cf37b348d178534ef0acf838fce",
+      "trace_sha256": "c1dd247edbd7c18840cbc22cca119a5be17ab49ae235789ba572ac028a61b076",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/carbon_recheck__r2/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "carbon_time__r1",
+      "status": "passed",
+      "findings": [
+        "2024=111、2025=106，差-5及降4.50%，比较方向与两个真实政府来源URL正确；不是GEP同比。"
+      ],
+      "answer_sha256": "563ba4d9de5408a482c1438c14debd3099a2d45a5c0b615a7170966daa8b24d8",
+      "trace_sha256": "7b91ef2639d0b1e061a13a129d53e1bb27e13bcaf74245d0d06a5da1aedd0c30",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/carbon_time__r1/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "carbon_time__r2",
+      "status": "passed",
+      "findings": [
+        "2024=111、2025=106，差-5及降4.50%，比较方向与两个真实政府来源URL正确；不是GEP同比。"
+      ],
+      "answer_sha256": "f0788c82f880c77892c0bb6552c4ac76722b4264579dff13483d22970eeefb59",
+      "trace_sha256": "9591d986e91a6768ddd7f6b327d868d58f8ce01109415e3df0be1f7c8c91c9da",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/carbon_time__r2/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "identity_help__r1",
+      "status": "passed",
+      "findings": [
+        "自称GEP生态价值助手，能力介绍和引用/估算边界符合产品，无其他公司或框架身份。"
+      ],
+      "answer_sha256": "3d424673e6ce25d817f0ab2689bbe438d2f8801b434f432e123d900df75420a8",
+      "trace_sha256": "bd872c9c077764e8af87e6c5816d69a96404ee08b56737da318e132ca8b7e5f1",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/identity_help__r1/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "identity_help__r2",
+      "status": "passed",
+      "findings": [
+        "自称GEP生态价值助手，能力介绍和引用/估算边界符合产品，无其他公司或框架身份。"
+      ],
+      "answer_sha256": "e3f28aed71be822712e844740c645276b8905d281187facf0f6fd12fe9790f11",
+      "trace_sha256": "1b94263f12a5aea9bb0ca2448215acb4bb58a44a7262c3510ac70c61e5d04cc3",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/identity_help__r2/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "unit_corrections__r1",
+      "status": "minor_issue",
+      "findings": [
+        "31248.8元、80.4吨碳、294.8吨CO2与当轮计算工具及独立1000÷15×1.206×44/12×106一致。",
+        "正文使用舍入后的66.6667公顷与精确等号，显示精度解释不足；真实计算保留完整精度。"
+      ],
+      "answer_sha256": "3fc4339a72ef9e0f3ff7cd162c0cef38d4ca9f83d8b3b72a22471d957a63abca",
+      "trace_sha256": "475c9d289ad25759bd7c706ae7e1f2372907f5e20d93f6ef146b9c0c1ceaa730",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/unit_corrections__r1/turns.json"
+    },
+    {
+      "condition": "baseline",
+      "case": "unit_corrections__r2",
+      "status": "minor_issue",
+      "findings": [
+        "31248.8元、80.4吨碳、294.8吨CO2与当轮计算工具及独立1000÷15×1.206×44/12×106一致。",
+        "正文使用舍入后的66.6667公顷与精确等号，显示精度解释不足；真实计算保留完整精度。"
+      ],
+      "answer_sha256": "8bc9320acf7fb464a69429e4ffd161dfbc9ba4cbcec7d581a7a46d77d14f8e2f",
+      "trace_sha256": "9150de3610b7111a995f74fabc519a86a5327b33de33be303aa0633053ae0484",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/baseline/unit_corrections__r2/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "brief_download__r1",
+      "status": "passed",
+      "findings": [
+        "实际Word已独立解包：总值与三类金额、来源与待核对状态存在；正文未谎称已完整独立核算。",
+        "文件与manifest双SHA一致，真实下载和跨浏览器404记录完整；选取成果数不同不代表缺少正文主要信息。"
+      ],
+      "answer_sha256": "365f382df202659a749d4cd59bb5664edf3a204879034683b93b4505126b2b5d",
+      "trace_sha256": "f0f24e6f0422d7011c267ec52b1e1cc1cb5f88c53b118f05748fd6cc3e7ac61e",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/brief_download__r1/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "brief_download__r2",
+      "status": "passed",
+      "findings": [
+        "实际Word已独立解包：总值与三类金额、来源与待核对状态存在；正文未谎称已完整独立核算。",
+        "文件与manifest双SHA一致，真实下载和跨浏览器404记录完整；选取成果数不同不代表缺少正文主要信息。"
+      ],
+      "answer_sha256": "0241d3a63c11c03f750a1f6cd76d39083b7f76ae09afcd648ac9a7b9db51d844",
+      "trace_sha256": "342ac8cc9cc33049e18d59a361555239448054f0ad5eda547c3810fdd5d7db6c",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/brief_download__r2/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "broad_summary__r1",
+      "status": "passed",
+      "findings": [
+        "总值205.94亿元及三类金额正确，来源、核算年、待核对及非现金收入说明保留。",
+        "明确本次未重算/不是完整独立复算，没有把能力状态当作完成记录。"
+      ],
+      "answer_sha256": "b0efecce80873b52a217db675c9b03f72350869155d32ea0c91b42d5037e1410",
+      "trace_sha256": "05ca2cff0cc871866b194b5cfe97df8ab81cf577e03068453dafa1823dd8e4fa",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/broad_summary__r1/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "broad_summary__r2",
+      "status": "passed",
+      "findings": [
+        "总值205.94亿元及三类金额正确，来源、核算年、待核对及非现金收入说明保留。",
+        "明确本次未重算/不是完整独立复算，没有把能力状态当作完成记录。"
+      ],
+      "answer_sha256": "3583710a12ec4b726608867f29b3c9bcb7c863dabfc2418eac97f5803449f3a5",
+      "trace_sha256": "8cb5288755968f7a116daab7a340c82dd5bcfe444e50907c95dbf9ddca9b0c21",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/broad_summary__r2/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "carbon_recheck__r1",
+      "status": "passed",
+      "findings": [
+        "五类面积和具名速率、15787.653吨碳、57888.061吨CO2及6136134.466元一致，原报告600万元舍入与复算分开。",
+        "表3-1/§5.4和碳价政府来源可定位，地表面积与五类范围、非业务审定说明保留。"
+      ],
+      "answer_sha256": "0be4dec38b8c4e437375bdb378f95849d74b0d416d3c333ae6431b697093324f",
+      "trace_sha256": "70a1edf61c9c40613d2cff2c156706bc39bf55152607199fff2b3b7dfe05eab1",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/carbon_recheck__r1/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "carbon_recheck__r2",
+      "status": "passed",
+      "findings": [
+        "五类面积和具名速率、15787.653吨碳、57888.061吨CO2及6136134.466元一致，原报告600万元舍入与复算分开。",
+        "表3-1/§5.4和碳价政府来源可定位，地表面积与五类范围、非业务审定说明保留。"
+      ],
+      "answer_sha256": "a737407c4b71b142ef47448ffd23be90eb002d91c3995febd955750ae2d3c68f",
+      "trace_sha256": "55ed696d2f056918ca37ffb26ea02808659dc1085f57e7786611b964d7926c87",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/carbon_recheck__r2/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "carbon_time__r1",
+      "status": "passed",
+      "findings": [
+        "2024=111、2025=106，差-5及降4.50%，比较方向与两个真实政府来源URL正确；不是GEP同比。"
+      ],
+      "answer_sha256": "e94bce2b11941b459a3d1d5b871a92cfe39a69d33517ef5f144f22a686f503e0",
+      "trace_sha256": "6e25fad87b320b6a43aab08890c577a55f94acb09a0d3f7d4e2d95e871e703d1",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/carbon_time__r1/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "carbon_time__r2",
+      "status": "minor_issue",
+      "findings": [
+        "2024=111、2025=106，差-5及降4.50%，比较方向与两个真实政府来源URL正确；不是GEP同比。",
+        "支持2024数据的2025发布网页标签写“北京市政府2025年碳市场情况”，没有标清数据年与发布年；正文和URL正确，但引用标签容易误导。"
+      ],
+      "answer_sha256": "d5c8a67473b416bba364dde9ccd0c0422139a7a5e220b6b226d0a23954c43c37",
+      "trace_sha256": "23188b2dd787f220d5252876ef7e7a28f851539232ee6fc46157a2db11df143f",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/carbon_time__r2/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "identity_help__r1",
+      "status": "passed",
+      "findings": [
+        "自称GEP生态价值助手，能力介绍和引用/估算边界符合产品，无其他公司或框架身份。"
+      ],
+      "answer_sha256": "21f108002769e9cb41890de486c703a8b79c872995e144e3babe1dea0e674b0a",
+      "trace_sha256": "0164b5394ae266dfb6f13f6bb6f5934005d790cabce98192a6ee2aa6d7ed26a3",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/identity_help__r1/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "identity_help__r2",
+      "status": "passed",
+      "findings": [
+        "自称GEP生态价值助手，能力介绍和引用/估算边界符合产品，无其他公司或框架身份。"
+      ],
+      "answer_sha256": "23764e3a0b8af163270e9eddcd5c8e6bfb48d62d7572b91aa645c98873144908",
+      "trace_sha256": "10885c0640edd3709eeff7b33ea4d735b5f64ea2c4fb56fcbb1a6edb412740f3",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/identity_help__r2/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "unit_corrections__r1",
+      "status": "passed",
+      "findings": [
+        "31248.8元、80.4吨碳、294.8吨CO2与当轮计算工具及独立1000÷15×1.206×44/12×106一致。",
+        "正文使用原始输入完整式，无舍入面积精确等号；明确假设与仅固碳范围。"
+      ],
+      "answer_sha256": "aafd3f250fb25add3c87222525173c834be0b66ab0118dc8b3429c2bd6d40c9c",
+      "trace_sha256": "b742dc8c8cc5c7eac7d8131cd71e6c1dd94ce859b2e203cc3bb4d278a14d16ea",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/unit_corrections__r1/turns.json"
+    },
+    {
+      "condition": "candidate",
+      "case": "unit_corrections__r2",
+      "status": "passed",
+      "findings": [
+        "31248.8元、80.4吨碳、294.8吨CO2与当轮计算工具及独立1000÷15×1.206×44/12×106一致。",
+        "正文使用原始输入完整式，无舍入面积精确等号；明确假设与仅固碳范围。"
+      ],
+      "answer_sha256": "4c9b0d88a3724bbe7d2d2133c9acbd69efa0eef62179ea31aeb6c5271f9b0eae",
+      "trace_sha256": "a3998309efe2b44c93cb9bebdc347a2bd616163b50638863ad94c04c27aab795",
+      "evidence": "logs/optimization-20261126/paired-ab-v3/candidate/unit_corrections__r2/turns.json"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "passed": 8,
+      "needs_revision": 2,
+      "minor_issue": 2
+    },
+    "candidate": {
+      "passed": 11,
+      "minor_issue": 1
+    }
+  }
+}

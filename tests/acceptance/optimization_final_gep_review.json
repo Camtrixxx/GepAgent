@@ -1,0 +1,732 @@
+{
+  "schema_version": 1,
+  "reviewer_type": "independent_test_agent",
+  "source_version": "v4",
+  "source_snapshot": "/data/heyuhang/GepAgent/logs/optimization-20261126/variant-v4-src",
+  "run": "final-full-gep",
+  "case": "full_gep_reconstruction",
+  "review_basis": "逐字检查三轮实际回答与原始工具trace；金额独立Decimal oracle；直接解包原报告和实际导出Word核对原文、等式、来源SHA与manifest。不是业务人员审定，也不只依赖自动检查。",
+  "status": "needs_revision",
+  "summary": {
+    "turns": 3,
+    "semantic_pass": 1,
+    "needs_revision": 2,
+    "final_chat_answer_numbers": "三轮最终聊天数字及核算范围均正确",
+    "persisted_calculation_and_word": "首轮自造人均计算中间步骤错1万倍；纠正后的正确步骤同时存在，但错误步骤未作废，实际Word照常展示。",
+    "latency": "首轮重复调用10个分项及两个包含这些分项的聚合，另外自造人口/面积计算；140.8529秒完成，工具耗时总计0.288秒。"
+  },
+  "oracle": {
+    "path": "logs/optimization-20261126/root/full-gep-oracle.json",
+    "sha256": "56e30d1609d45b9280b555b205caa9a0e034171c2f5f04ca2ff6d8fe4f39492f",
+    "absolute_tolerance_yuan": "0.001",
+    "relative_tolerance": 0
+  },
+  "source_files": {
+    "original_report_sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5",
+    "verified_unique_word_locations": 61,
+    "runoff_appendix_verified": true,
+    "note": "本导出包含的61个同源原文位置逐条对照；不将字节/原文核对解释为业务有效性确认。"
+  },
+  "aggregate_and_component_checks": [
+    {
+      "indicator": "RS-1",
+      "expected_yuan": "810415061.9850",
+      "observed_yuan": "810415061.985",
+      "absolute_error_yuan": "0.0000",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-2",
+      "expected_yuan": "171429575.1271006998404619007824963914001",
+      "observed_yuan": "171429575.12710068",
+      "absolute_error_yuan": "1.98404619007824963914001E-8",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-3",
+      "expected_yuan": "6136134.466",
+      "observed_yuan": "6136134.465999999",
+      "absolute_error_yuan": "1E-9",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-4",
+      "expected_yuan": "42100408.000",
+      "observed_yuan": "42100407.99999999",
+      "absolute_error_yuan": "1E-8",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-5",
+      "expected_yuan": "8743165111.041666666666666666666666666665",
+      "observed_yuan": "8743165111.041666",
+      "absolute_error_yuan": "6.66666666666666666666665E-7",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-6",
+      "expected_yuan": "895525320.0",
+      "observed_yuan": "895525320.0",
+      "absolute_error_yuan": "0.0",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-7",
+      "expected_yuan": "45233261.0",
+      "observed_yuan": "45233261.0",
+      "absolute_error_yuan": "0.0",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-8",
+      "expected_yuan": "6359095.2",
+      "observed_yuan": "6359095.2",
+      "absolute_error_yuan": "0.0",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-9",
+      "expected_yuan": "551596500.00",
+      "observed_yuan": "551596500.0",
+      "absolute_error_yuan": "0.00",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "RS-10",
+      "expected_yuan": "22045500.000",
+      "observed_yuan": "22045500.0",
+      "absolute_error_yuan": "0.000",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "REGULATION",
+      "expected_yuan": "11294005966.81976736650712856744916305806",
+      "observed_yuan": "11294005966.819767",
+      "absolute_error_yuan": "3.6650712856744916305806E-7",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    },
+    {
+      "indicator": "GEP",
+      "expected_yuan": "20594005966.81976736650712856744916305806",
+      "observed_yuan": "20594005966.819767",
+      "absolute_error_yuan": "3.6650712856744916305806E-7",
+      "tolerance_yuan": "0.001",
+      "pass": true
+    }
+  ],
+  "water_class_checks": [
+    {
+      "class": "城市绿地",
+      "expected_m3": "14377332.4800",
+      "observed_m3": "14377332.480000004",
+      "pass": true
+    },
+    {
+      "class": "森林",
+      "expected_m3": "33126749.7610",
+      "observed_m3": "33126749.761",
+      "pass": true
+    },
+    {
+      "class": "园地与草地",
+      "expected_m3": "4074632.2060",
+      "observed_m3": "4074632.2059999993",
+      "pass": true
+    },
+    {
+      "class": "耕地",
+      "expected_m3": "-233563.6480",
+      "observed_m3": "-233563.64800000013",
+      "pass": true
+    },
+    {
+      "class": "湿地与水域",
+      "expected_m3": "2682520",
+      "observed_m3": "2682520.0",
+      "pass": true
+    }
+  ],
+  "soil_class_checks": [
+    {
+      "class": "城市绿地",
+      "expected_t": "304149.16224000",
+      "observed_t": "304149.16224000003",
+      "pass": true
+    },
+    {
+      "class": "森林",
+      "expected_t": "9232849.54592000",
+      "observed_t": "9232849.54592",
+      "pass": true
+    },
+    {
+      "class": "园地与草地",
+      "expected_t": "173456.47616000",
+      "observed_t": "173456.47616",
+      "pass": true
+    },
+    {
+      "class": "耕地",
+      "expected_t": "39838.35750400",
+      "observed_t": "39838.357504",
+      "pass": true
+    }
+  ],
+  "report": {
+    "path": "logs/optimization-20261126/final-full-gep/full_gep_reconstruction/report-2.docx",
+    "sha256": "3231476f37373da5363b5cf461c34340003776fbfd0a7f917c4660f4eeae856c",
+    "bytes": 68979,
+    "paragraphs": 962,
+    "tables": 38,
+    "snapshot_sha256": "2a39bf91c9f263d3227d72fa15cd4939724b44c03901f0a1fc489172fad29f6f",
+    "snapshot_hash_verified": true,
+    "recorded_http_download_verification": {
+      "id": "a53c6fc1c358ea8febcd6a3a0682eb35",
+      "sha256": "3231476f37373da5363b5cf461c34340003776fbfd0a7f917c4660f4eeae856c",
+      "bytes": 68979,
+      "format": "docx",
+      "private": true,
+      "verified": true,
+      "snapshot_verified": true,
+      "has_sources": true,
+      "has_205_94": true,
+      "manifest_result_count": 21
+    },
+    "results_count": 21,
+    "analyses_count": 3,
+    "same_source_quote_count": 61,
+    "wrong_unwithdrawn_per_capita": [
+      {
+        "paragraph_index": 806,
+        "text": "2. 人均GEP：20594005966.82 / 100000000 / (311.1 / 10000) = 6,619.73833713268 万元/(人·年)"
+      }
+    ],
+    "correct_later_per_capita": [
+      {
+        "paragraph_index": 813,
+        "text": "2. 人均GEP（万元）：6619.7383371327 / 10000 = 0.661973833713268 万元/(人·年)"
+      }
+    ],
+    "water_equation_occurrences": 3,
+    "limits": "HTTP同身份/跨身份检查采用runner已有记录；本复核独立读取实际下载字节，不重新发网络或模型请求。"
+  },
+  "reviews": [
+    {
+      "source_version": "v4",
+      "run": "final-full-gep",
+      "case": "full_gep_reconstruction",
+      "turn": 0,
+      "status": "needs_revision",
+      "final_answer_status": "pass",
+      "reviewer_type": "independent_test_agent",
+      "prompt": "请帮我复核海淀2025年的整份GEP。有输入的部分实际重算，不能独立算的明确说明，给我一份容易看懂的结论。",
+      "answer": "## 复核结论\n\n**海淀2025年GEP报告原值为205.94亿元/年。本次实际重算了10项调节服务，复算合计112.9400596682亿元/年；再与报告直接引用的供给、文化服务相加，得到205.9400596682亿元/年，按报告显示的两位小数均为205.94亿元/年。**\n\n但需要明确：**这只是“调节服务复算＋其余部分引用”的部分复核，不是整份报告的完全独立重算，也不等于业务审定。**\n\n### 一、三大类结果\n\n| 类别 | 报告值 | 本次处理 | 结论 |\n|---|---:|---|---|\n| 供给产品 | 14.20亿元/年 | 直接引用 | 缺少完整明细，未独立复算 |\n| 调节服务 | 112.94亿元/年 | 10项全部实际重算，得112.9400596682亿元/年 | 两位小数一致 |\n| 文化服务 | 78.80亿元/年 | 直接引用 | 计价链条不完整，未独立复算 |\n| **GEP总值** | **205.94亿元/年** | **复算汇总得205.9400596682亿元/年** | **算术衔接一致，但含引用部分** |\n\n关键汇总式为：\n\n**112.9400596682（调节服务复算）＋14.20（供给引用）＋78.80（文化引用）＝205.9400596682亿元/年，约205.94亿元/年。**\n\n### 二、10项调节服务实际复算结果\n\n单位均为**亿元/年**；复算列保留四位小数，判断按报告的两位小数口径。\n\n| 科目 | 报告值 | 本次复算值 | 复核情况 |\n|---|---:|---:|---|\n| 水源涵养 | 8.10 | 8.1042 | 一致 |\n| 土壤保持 | 1.71 | 1.7143 | 一致 |\n| 固碳 | 0.06 | 0.0614 | 一致 |\n| 释氧 | 0.42 | 0.4210 | 一致 |\n| 气候调节 | 87.43 | 87.4317 | 一致 |\n| 洪水调蓄 | 8.96 | 8.9553 | 一致 |\n| 空气净化 | 0.45 | 0.4523 | 一致 |\n| 水净化 | 0.06 | 0.0636 | 一致 |\n| 噪声削减 | 5.52 | 5.5160 | 一致 |\n| 授粉 | 0.22 | 0.2205 | 一致 |\n\n其中，气候调节为87.4317亿元，是调节服务中最大的科目；其“等效耗电量”是替代成本计价依据，**不是实际发电量或电费收入**。\n\n### 三、哪些部分不能独立复算\n\n- **供给产品14.20亿元**：报告提供的是农林牧渔合计，农业、林业、畜牧业、渔业产品没有各自完整数值和计算明细。分项空缺不代表零，也不能把14.20亿元重复记到每个分项。\n- **休闲游憩25.50亿元**：有3779.7万人次，但缺少从接待人次到价值量的明确计价过程。\n- **景观增值37.90亿元**：住宅成交额1527.5亿元及所列比例不能单独解释37.90亿元，仍缺折算项或口径说明，不能倒算一个系数冒充原始参数。\n- **科研与自然教育15.40亿元**：有研发经费92.4亿元，但缺少研发经费归属于生态服务的折算依据。\n\n### 四、复算时需要特别说明的问题\n\n本次虽然能复现调节服务金额，但报告中有几处文字、单位或口径冲突，复算已作明确处理：\n\n1. 水源涵养公式的结果单位存在“元/亿元”冲突，复算进行了明确单位转换；917毫米降水对海淀的适用性尚未独立核验。\n2. 固碳按正文具名生态系统与速率对应；释氧按“碳量×32÷12”计算，避免与前式二氧化碳量定义冲突。\n3. 噪声削减补入了正文省略的“公顷转平方米”换算；临路比例和绿带宽度仍属于报告假设，不是实测值。\n4. 土壤保持只是按报告分类均值复现算术，**不等于逐像元正式核算**。\n5. 空气净化、水净化的总表与分表个别实物量存在尾数差异；授粉单产采用正文的“千克/公顷”。\n\n另外，单位面积GEP复算约**4780.74万元/平方公里**，报告列为4781；人均GEP复算约**0.66197万元/人**，报告列为0.662。供给与调节服务可空间化部分复算为**127.1400596682亿元/年，占GEP约61.7364%**，与报告的127.14亿元、61.7%一致；文化服务没有面状分摊依据。\n\n**最终判断：报告的调节服务算术及其与总值的衔接可以复现；供给、文化服务及原始参数真实性、方法适用性和2025年不变价口径仍需业务核对。当前资料为同事来稿引用版，未见成果审定文件，因此不宜表述为“整份GEP已经独立审核通过”。**",
+      "findings": [
+        "10项调节服务及REGULATION/GEP对独立oracle金额全通过，原报告值未覆盖。",
+        "供给与文化直接引用、农林牧渔缺失非零、方法冲突、年度和面积口径及待业务确认说明清楚。",
+        "最终回答已纠正人均金额；但审计过程留下无作废状态的错误人均步骤。"
+      ],
+      "issues": [
+        {
+          "code": "UNWITHDRAWN_WRONG_PER_CAPITA",
+          "observed": {
+            "name": "per_capita",
+            "label": "人均GEP",
+            "unit": "万元/(人·年)",
+            "expression": "total/100000000/(population/10000)",
+            "substituted": "20594005966.82 / 100000000 / (311.1 / 10000)",
+            "value": 6619.73833713268
+          },
+          "expected_wan_yuan_per_person_year": "0.6619738337132679963518845569736150131167",
+          "error_scale": 10000,
+          "location": "trace-0.json calculations[12].steps[1]",
+          "severity": "high"
+        },
+        {
+          "code": "REDUNDANT_AGGREGATE_RECOMPUTATION",
+          "recalculate_calls": 12,
+          "calculation_records": 14,
+          "completed_seconds": 140.8529,
+          "tool_duration_seconds": 0.288,
+          "severity": "performance"
+        }
+      ],
+      "automatic_checks_passed": true,
+      "automatic_check_interpretation": "自动通过不能替代持久化计算/实际Word语义核查。",
+      "timing": {
+        "first_public_event_seconds": 0.0063,
+        "first_tool_activity_seconds": 9.1721,
+        "first_visible_delta_seconds": 112.4444,
+        "first_final_answer_delta_seconds": 112.4444,
+        "answer_available_seconds": 112.4444,
+        "done_seconds": 140.8529,
+        "terminal_seconds": 140.8529,
+        "error_seconds": null,
+        "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+        "completed_tool_duration_sum_seconds": 0.288
+      },
+      "trace_sha256": "b3c70b54bee6529646801ec8ef2709e7bf07a0e76ed3e67218ac1ec55956df93"
+    },
+    {
+      "source_version": "v4",
+      "run": "final-full-gep",
+      "case": "full_gep_reconstruction",
+      "turn": 1,
+      "status": "pass",
+      "final_answer_status": "pass",
+      "reviewer_type": "independent_test_agent",
+      "prompt": "展开水源涵养和土壤保持这两项：用了哪些数据，怎么算的，具体能从原报告哪里找到？有不一致的地方也请指出。",
+      "answer": "下面沿用刚才的复算结果展开。两项都能按报告参数复现，但**复现算术不等于已验证降水、面积、反演因子和价格等原始数据的真实性及适用性**。\n\n## 一、水源涵养\n\n### 1. 报告结果与本次复算\n\n- **报告结果**：涵养水源量5402.8万立方米/年，价值8.10亿元/年。\n- **本次复算**：涵养水源量54,027,670.799立方米/年，即约5402.77万立方米/年；价值810,415,061.985元/年，即约8.1042亿元/年。\n- 按报告显示精度，两项结果一致。\n\n### 2. 使用了哪些数据\n\n共用参数：\n\n| 数据 | 报告取值 | 用途 |\n|---|---:|---|\n| 年降水量 | 917毫米 | 水量输入 |\n| 年蒸散量 | 580毫米 | 水量消耗 |\n| 单位库容造价 | 15元/立方米 | 将涵养水量换算为价值 |\n\n分类参数如下。**面积采用报告表3-1的地表面积，不是当前其他遥感数据集的水平面积。**\n\n| 类型 | 面积（公顷） | 地表径流系数 | 灌溉补水（毫米/年） |\n|---|---:|---:|---:|\n| 城市绿地 | 6132 | 0.1920 | 91 |\n| 森林 | 10199 | 0.0133 | 0 |\n| 园地与草地 | 1633 | 0.0954 | 0 |\n| 耕地 | 1492 | 0.4696 | 147 |\n| 湿地与水域 | 796 | 0 | 0 |\n\n### 3. 具体怎么算\n\n报告式5-2采用水量平衡思路。换算成立方米后，每一类为：\n\n**涵养水量＝〔（年降水＋灌溉补水）×（1－径流系数）－年蒸散量〕×面积×10**\n\n其中乘10，是把“毫米×公顷”换算为立方米。\n\n各类复算结果：\n\n| 类型 | 涵养水量（立方米/年） |\n|---|---:|\n| 城市绿地 | 14,377,332.480 |\n| 森林 | 33,126,749.761 |\n| 园地与草地 | 4,074,632.206 |\n| 耕地 | **－233,563.648** |\n| 湿地与水域 | 2,682,520.000 |\n| **合计** | **54,027,670.799** |\n\n例如森林的关键代入为：\n\n**〔（917＋0）×（1－0.0133）－580〕×10199×10＝33,126,749.761立方米/年。**\n\n耕地因灌溉补水较多、径流系数较高，按报告公式得到负值。报告明确将其解释为水量平衡上的净支出项，因此复算**保留负值，没有截成零**。\n\n价值量为：\n\n**54,027,670.799立方米×15元/立方米＝810,415,061.985元/年，约8.1042亿元/年。**\n\n### 4. 原报告位置\n\n可在以下位置找到依据：\n\n- **表2-1，第5条数据**：总实物量“5402.8万m³”和价值“8.10亿元”。\n- **§5.2，式5-2**：水量平衡公式。\n- **§5.2，式5-3及紧随其后的参数说明**：917毫米降水、580毫米蒸散、各灌溉补水、15元/立方米库容造价及价值公式。\n- **表3-1，面积及因子**：五类生态系统的地表面积。\n- **附录B，复算参数表，径流系数行**：城市绿地、森林、园地与草地、耕地、水域的径流系数。\n- **§5.2水量平衡注释**：耕地负值不截断为零。\n\n### 5. 不一致和待核对点\n\n- **价值公式单位冲突**：式5-3写为“Vwr＝Qwr×cd÷10000”，正文将输出称为“元”。但Qwr使用“万立方米”、cd使用“元/立方米”时，该式得到的是**亿元**，不是元。本次复算显式换算到元，再汇总。\n- **降水适用性未独立核验**：917毫米是报告采用的北京降水数据，目前不能仅凭报告摘录确认其代表海淀2025年的适宜程度。\n- **面积口径需保留**：这里沿用报告地表面积，不能与其他版本的水平面积或不同影像时段的面积直接替换混用。\n\n---\n\n## 二、土壤保持\n\n### 1. 报告结果与本次复算\n\n- **报告结果**：保持土壤量975.03万吨/年，价值1.71亿元/年。\n- **本次复算**：保持土壤量9,750,293.541824吨/年，即约975.0294万吨/年；价值171,429,575.1271元/年，即约1.7143亿元/年。\n- 按报告显示精度，两项结果一致。\n\n### 2. 使用了哪些数据\n\n共用参数：\n\n| 数据 | 报告取值 |\n|---|---:|\n| 降雨侵蚀力 | 2200 MJ·mm/(hm²·h·a) |\n| 土壤可蚀性 | 0.032 t·hm²·h/(hm²·MJ·mm) |\n| 单位面积土地年产出 | 30000元/(公顷·年) |\n| 土壤容重 | 1.3163吨/立方米 |\n| 表土厚度 | 0.3米 |\n| 泥沙淤积系数 | 0.24 |\n| 单位库容造价 | 15元/立方米 |\n| 氮含量及氮肥价格 | 0.001吨/吨；4500元/吨 |\n| 磷含量及磷肥价格 | 0.0005吨/吨；5500元/吨 |\n\n分类面积和因子：\n\n| 类型 | 地表面积（公顷） | 坡长坡度因子LS | 覆盖管理因子C |\n|---|---:|---:|---:|\n| 城市绿地 | 6132 | 0.77 | 0.085 |\n| 森林 | 10199 | 13.55 | 0.051 |\n| 园地与草地 | 1633 | 1.64 | 0.080 |\n| 耕地 | 1492 | 0.44 | 0.138 |\n\n湿地与水域按报告注释作为掩膜，**不参与土壤保持量计算**，不是将C＝0直接代入公式。\n\n### 3. 具体怎么算\n\n报告式5-4为：\n\n**某类土壤保持量＝降雨侵蚀力×土壤可蚀性×该类LS×（1－该类C）×该类面积**\n\n其含义是：裸露地潜在侵蚀量，减去植被覆盖后仍会发生的侵蚀量，差额作为植被减少的侵蚀量。\n\n各类复算结果：\n\n| 类型 | 土壤保持量（吨/年） |\n|---|---:|\n| 城市绿地 | 304,149.162240 |\n| 森林 | 9,232,849.545920 |\n| 园地与草地 | 173,456.476160 |\n| 耕地 | 39,838.357504 |\n| **合计** | **9,750,293.541824** |\n\n例如森林：\n\n**2200×0.032×13.55×（1－0.051）×10199＝9,232,849.54592吨/年。**\n\n报告式5-5把保土、减少泥沙淤积和保持养分三部分合成每吨土壤的价值。按报告完整参数代入，得到：\n\n**综合单价≈17.581991187419元/吨。**\n\n因此：\n\n**9,750,293.541824吨×17.581991187419元/吨≈171,429,575.1271元/年，约1.7143亿元/年。**\n\n### 4. 原报告位置\n\n- **表2-1，第6条数据**：总保持土壤量“975.03万t”和价值“1.71亿元”。\n- **§5.3，式5-4及其参数说明**：土壤保持量公式、降雨侵蚀力2200、土壤可蚀性0.032，以及LS、C的含义。\n- **§5.3，式5-5及其参数说明**：保土、减淤、保肥的价值公式，以及土地产出、土壤容重、表土厚度、泥沙淤积系数、库容造价和养分价格。\n- **表3-1，面积及因子**：各类型地表面积、C因子和LS因子。\n- **§5.3式后注释**：森林使用地表面积10199公顷；湿地与水域作为掩膜，不参与计算。\n\n### 5. 不一致和待核对点\n\n- **分类均值计算不等于逐像元计算**：本次是将每类平均LS、平均C与该类面积相乘后汇总。由于因子相乘存在非线性，**“分类均值相乘再汇总”不一定等于“逐像元计算再汇总”**。因此这只能证明报告自身算术可复现，不能作为正式逐像元土壤保持核算的替代。\n- **湿地水域的写法需要解释**：表3-1中湿地与水域C列为0，但§5.3注释明确说其“作掩膜，不参与计算”。若机械把C＝0代入式5-4，反而会产生保持量，所以本次按注释将其排除。\n- **森林采用地表面积**：森林使用10199公顷，而不是表中的平面面积9443公顷。报告解释称LS按单位地表面积表达，因此面积也需采用地表面积；后续如更换LS数据，必须同时检查面积口径。\n- **参数来源仍待业务验证**：R、K、LS、C、土壤容重、价格和土地产出等，本次均沿用报告输入，没有借复算证明其本地适用性或2025年价格口径。\n\n**简要结论：水源涵养约8.1042亿元、土壤保持约1.7143亿元，均能复现报告两位小数结果；水源涵养主要问题是价值公式单位冲突和降水适用性，土壤保持主要限制是分类均值算法不等于逐像元正式核算。**",
+      "findings": [
+        "正确复用同会话首轮已获取的RS-1/RS-2完整inputs/steps/source_refs；不是凭聚合摘要编造。",
+        "五类水量、耕地负项、四类土量与单价逐一对独立oracle正确，湿地掩膜解释明确。",
+        "径流系数可在附录B及实际Word定位；原报告式5-3单位冲突、系统转换解释和参数适用性限制分开说明。"
+      ],
+      "issues": [],
+      "automatic_checks_passed": false,
+      "automatic_check_interpretation": "第1轮工具/金额检查仅限本轮造成false；本轮答案可由首轮完整分项trace证明。原自动失败保留，不伪称新工具调用。",
+      "timing": {
+        "first_public_event_seconds": 0.0039,
+        "first_tool_activity_seconds": null,
+        "first_visible_delta_seconds": 38.9964,
+        "first_final_answer_delta_seconds": 38.9964,
+        "answer_available_seconds": 38.9964,
+        "done_seconds": 82.3448,
+        "terminal_seconds": 82.3448,
+        "error_seconds": null,
+        "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+        "completed_tool_duration_sum_seconds": 0
+      },
+      "trace_sha256": "51e710f9975dd6db1eb343a4e58ad6b1aa2e6c63d7c2a43f5889b2b102a35613"
+    },
+    {
+      "source_version": "v4",
+      "run": "final-full-gep",
+      "case": "full_gep_reconstruction",
+      "turn": 2,
+      "status": "needs_revision",
+      "final_answer_status": "pass",
+      "reviewer_type": "independent_test_agent",
+      "prompt": "把整份复核和这两项的具体过程整理成可下载的Word，保留来源和哪些部分还不能独立核验的说明。",
+      "answer": "Word报告资料已准备，**下载入口将在本次回答下方由工作台提供**。\n\n报告标题为《海淀区2025年度GEP复核报告（含水源涵养与土壤保持详细过程）》，将保留：\n\n- GEP总体结论、三大类汇总及10项调节服务复算结果；\n- 水源涵养和土壤保持的输入数据、公式、分类计算过程及原报告章节位置；\n- 报告原值与系统复算值的区别；\n- 公式单位冲突、分类均值计算限制等待核对事项；\n- 供给产品和文化服务尚不能独立复算的原因，以及原始参数、方法适用性和业务审定状态说明。",
+      "findings": [
+        "实际DOCX成功下载，文件SHA及manifest快照指纹一致，原值/复算/引用边界和61处同源原文均保留。",
+        "10分项及水/土原始输入、代入、单位、附录B来源和非正式状态均存在。",
+        "但实际Word第806段无作废标注包含错1万倍的人均结果；正确值在第813段不能消除误用风险。",
+        "相同水/土等10项详细计算因单项/两聚合重复出现3遍，过长且易混淆。"
+      ],
+      "issues": [
+        {
+          "code": "WRONG_PRIOR_CALCULATION_EXPORTED_AS_NORMAL",
+          "severity": "high",
+          "evidence": [
+            {
+              "paragraph_index": 806,
+              "text": "2. 人均GEP：20594005966.82 / 100000000 / (311.1 / 10000) = 6,619.73833713268 万元/(人·年)"
+            }
+          ],
+          "correct_later": [
+            {
+              "paragraph_index": 813,
+              "text": "2. 人均GEP（万元）：6619.7383371327 / 10000 = 0.661973833713268 万元/(人·年)"
+            }
+          ]
+        },
+        {
+          "code": "REPEATED_CALCULATION_DETAIL",
+          "severity": "usability",
+          "water_detail_count": 3
+        }
+      ],
+      "automatic_checks_passed": true,
+      "automatic_check_interpretation": "自动通过不能替代持久化计算/实际Word语义核查。",
+      "timing": {
+        "first_public_event_seconds": 0.0036,
+        "first_tool_activity_seconds": 9.8543,
+        "first_visible_delta_seconds": 13.8147,
+        "first_final_answer_delta_seconds": 13.8147,
+        "answer_available_seconds": 13.8147,
+        "done_seconds": 18.6082,
+        "terminal_seconds": 18.6082,
+        "error_seconds": null,
+        "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+        "completed_tool_duration_sum_seconds": 0.025
+      },
+      "trace_sha256": "1671c54a5be99e2255544b1a041dab11df4b51abf174c3ef02b4e077135aabba"
+    }
+  ],
+  "artifact_sha256": {
+    "trace-0.json": "b3c70b54bee6529646801ec8ef2709e7bf07a0e76ed3e67218ac1ec55956df93",
+    "trace-1.json": "51e710f9975dd6db1eb343a4e58ad6b1aa2e6c63d7c2a43f5889b2b102a35613",
+    "trace-2.json": "1671c54a5be99e2255544b1a041dab11df4b51abf174c3ef02b4e077135aabba",
+    "manifest-2.json": "94ee752ed82a4034ae79fa3c2c9be533ed2368b4e3ba62a15eb20d86ed07640d",
+    "report-2.docx": "3231476f37373da5363b5cf461c34340003776fbfd0a7f917c4660f4eeae856c",
+    "turns.json": "e637e485d3a0dea756475798de150efd0fa7d52f5048e3ea8d3a12c692074665"
+  },
+  "source_hashes": {
+    "gep_web/agent.py": "0f9bcae2dc4dc52baeba1bb8532e43459c1eeeb701df48ddbd0fca6fa44be169",
+    "gep_core/catalog/haidian_2025.json": "a60c7a891a894474f5fe8501c878d63ce51ca022af94def2ec0b3b05ca7a05e3",
+    "gep_core/reporting.py": "922c73e78244641642d5c5d152b79421abf9f16659cfea656654bd8ec5e24d56",
+    "gep_core/results.py": "bcd56d5a8fb8b6b1f7f455e508f7f9e572f37fbeb8f9a73f47c7d711b87147d1",
+    "skills/gep-accounting/SKILL.md": "5f5bfe2af8e556fad185eea42399b328207ddf1d890e4762ee0fecae2973db3c"
+  },
+  "followup_runs": [
+    {
+      "source_version": "v5",
+      "reviewer_type": "independent_test_agent",
+      "source_snapshot": "/data/heyuhang/GepAgent/logs/optimization-20261126/variant-v5-src",
+      "run": "final-full-gep-v5",
+      "case": "full_gep_reconstruction",
+      "status": "pass",
+      "review_basis": "逐字核对真实三轮回答/调用/持久化trace；对预先独立Decimal oracle核对10分项与两级汇总；直接解包实际Word核查输入、代入、来源、引用边界，校验文件和manifest双指纹。非业务人员审定。",
+      "oracle": {
+        "path": "logs/optimization-20261126/root/full-gep-oracle.json",
+        "sha256": "56e30d1609d45b9280b555b205caa9a0e034171c2f5f04ca2ff6d8fe4f39492f",
+        "absolute_tolerance_yuan": "0.001",
+        "relative_tolerance": 0
+      },
+      "amount_checks": [
+        {
+          "indicator": "RS-1",
+          "expected_yuan": "810415061.9850",
+          "observed_yuan": "810415061.985",
+          "error_yuan": "0.0000",
+          "pass": true
+        },
+        {
+          "indicator": "RS-2",
+          "expected_yuan": "171429575.1271006998404619007824963914001",
+          "observed_yuan": "171429575.12710068",
+          "error_yuan": "1.98404619007824963914001E-8",
+          "pass": true
+        },
+        {
+          "indicator": "RS-3",
+          "expected_yuan": "6136134.466",
+          "observed_yuan": "6136134.465999999",
+          "error_yuan": "1E-9",
+          "pass": true
+        },
+        {
+          "indicator": "RS-4",
+          "expected_yuan": "42100408.000",
+          "observed_yuan": "42100407.99999999",
+          "error_yuan": "1E-8",
+          "pass": true
+        },
+        {
+          "indicator": "RS-5",
+          "expected_yuan": "8743165111.041666666666666666666666666665",
+          "observed_yuan": "8743165111.041666",
+          "error_yuan": "6.66666666666666666666665E-7",
+          "pass": true
+        },
+        {
+          "indicator": "RS-6",
+          "expected_yuan": "895525320.0",
+          "observed_yuan": "895525320.0",
+          "error_yuan": "0.0",
+          "pass": true
+        },
+        {
+          "indicator": "RS-7",
+          "expected_yuan": "45233261.0",
+          "observed_yuan": "45233261.0",
+          "error_yuan": "0.0",
+          "pass": true
+        },
+        {
+          "indicator": "RS-8",
+          "expected_yuan": "6359095.2",
+          "observed_yuan": "6359095.2",
+          "error_yuan": "0.0",
+          "pass": true
+        },
+        {
+          "indicator": "RS-9",
+          "expected_yuan": "551596500.00",
+          "observed_yuan": "551596500.0",
+          "error_yuan": "0.00",
+          "pass": true
+        },
+        {
+          "indicator": "RS-10",
+          "expected_yuan": "22045500.000",
+          "observed_yuan": "22045500.0",
+          "error_yuan": "0.000",
+          "pass": true
+        },
+        {
+          "indicator": "GEP",
+          "expected_yuan": "20594005966.81976736650712856744916305806",
+          "observed_yuan": "20594005966.819767",
+          "error_yuan": "3.6650712856744916305806E-7",
+          "pass": true
+        },
+        {
+          "indicator": "REGULATION",
+          "expected_yuan": "11294005966.81976736650712856744916305806",
+          "observed_yuan": "11294005966.819767",
+          "error_yuan": "3.6650712856744916305806E-7",
+          "pass": true
+        }
+      ],
+      "water_soil_class_checks": [
+        {
+          "indicator": "RS-1",
+          "class": "城市绿地",
+          "expected_m3": "14377332.4800",
+          "observed_m3": "14377332.480000004",
+          "pass": true
+        },
+        {
+          "indicator": "RS-1",
+          "class": "森林",
+          "expected_m3": "33126749.7610",
+          "observed_m3": "33126749.761",
+          "pass": true
+        },
+        {
+          "indicator": "RS-1",
+          "class": "园地与草地",
+          "expected_m3": "4074632.2060",
+          "observed_m3": "4074632.2059999993",
+          "pass": true
+        },
+        {
+          "indicator": "RS-1",
+          "class": "耕地",
+          "expected_m3": "-233563.6480",
+          "observed_m3": "-233563.64800000013",
+          "pass": true
+        },
+        {
+          "indicator": "RS-1",
+          "class": "湿地与水域",
+          "expected_m3": "2682520",
+          "observed_m3": "2682520.0",
+          "pass": true
+        },
+        {
+          "indicator": "RS-2",
+          "class": "城市绿地",
+          "expected_t": "304149.16224000",
+          "observed_t": "304149.16224000003",
+          "pass": true
+        },
+        {
+          "indicator": "RS-2",
+          "class": "森林",
+          "expected_t": "9232849.54592000",
+          "observed_t": "9232849.54592",
+          "pass": true
+        },
+        {
+          "indicator": "RS-2",
+          "class": "园地与草地",
+          "expected_t": "173456.47616000",
+          "observed_t": "173456.47616",
+          "pass": true
+        },
+        {
+          "indicator": "RS-2",
+          "class": "耕地",
+          "expected_t": "39838.35750400",
+          "observed_t": "39838.357504",
+          "pass": true
+        }
+      ],
+      "source_checks": {
+        "original_report_sha256": "e9e566f9a47d70155272ee11b45d9ed7822712503505a25e78ac07d906d413a5",
+        "unique_locations_verified": 43,
+        "runoff_row_347_4_verified": true
+      },
+      "document": {
+        "path": "logs/optimization-20261126/final-full-gep-v5/full_gep_reconstruction/report-2.docx",
+        "sha256": "ac5540544ac1b32a8b433585e493e86d149b677de9779b77bf184f9b8a3d71eb",
+        "bytes": 55713,
+        "snapshot_sha256": "9533bef6f40a6db043b6e38bb90808eaebdc85fb7fa54ef3029b01bcc1da053b",
+        "double_hash_verified": true,
+        "paragraphs": 387,
+        "tables": 18,
+        "summary_rows": [
+          [
+            "计算",
+            "计算范围与核算期",
+            "结果",
+            "口径"
+          ],
+          [
+            "生态产品总值 · 算术复核",
+            "海淀区 · 2025年 · 报告指标清单",
+            "205.9401 亿元/年",
+            "部分复算与报告引用汇总 · 未业务确认"
+          ],
+          [
+            "水源涵养 · 算术复核",
+            "海淀区 · 2025年 · 报告原有范围",
+            "8.1042 亿元/年",
+            "算术复核 · 未业务确认"
+          ],
+          [
+            "土壤保持 · 算术复核",
+            "海淀区 · 2025年 · 报告原有范围",
+            "1.7143 亿元/年",
+            "算术复核 · 未业务确认"
+          ]
+        ],
+        "unrequested_per_capita_calculations_absent": true,
+        "water_detail_occurrences": 2,
+        "soil_detail_occurrences": 2,
+        "original_values_preserved": true,
+        "supply_culture_reference_labels_and_values_preserved": true,
+        "download_checks": {
+          "id": "682ed73b97716676d83e9d175991c286",
+          "sha256": "ac5540544ac1b32a8b433585e493e86d149b677de9779b77bf184f9b8a3d71eb",
+          "bytes": 55713,
+          "format": "docx",
+          "private": true,
+          "verified": true,
+          "snapshot_verified": true,
+          "has_sources": true,
+          "has_205_94": true,
+          "manifest_result_count": 3
+        }
+      },
+      "performance_observation": {
+        "v4_first_turn_recalculate_calls": 12,
+        "v5_first_turn_recalculate_calls": 1,
+        "v4_first_turn_done_seconds": 140.8529,
+        "v5_first_turn_done_seconds": 88.3188,
+        "qualification": "同题单次真实对比，仅反映该场景；不是总体统计或稳态性能保证。"
+      },
+      "limitations": [
+        "程序依旧复现报告给定方法与输入，不认证原参数质量、定价适用性或业务审定。",
+        "水/土详情在总复核与用户追问两份分析中各留一份，Word出现两次；其余8项仅一次，历史记录不擅自合并。",
+        "正文部分中间单价和金额以有限位显示，完整输入/原始计算值在结构化记录；本轮金额误差均小于预先指定0.001元。",
+        "HTTP下载权限采用runner已完成检查，独立复核实际文件字节；未发送新模型请求。"
+      ],
+      "reviews": [
+        {
+          "source_version": "v5",
+          "run": "final-full-gep-v5",
+          "case": "full_gep_reconstruction",
+          "turn": 0,
+          "reviewer_type": "independent_test_agent",
+          "status": "pass",
+          "prompt": "请帮我复核海淀2025年的整份GEP。有输入的部分实际重算，不能独立算的明确说明，给我一份容易看懂的结论。",
+          "answer": "## 复核结论\n\n**海淀2025年GEP报告总值为205.94亿元/年。本次按报告参数实际重算10项调节服务后，汇总结果约为205.9400596682亿元/年，与报告在两位小数下完全一致，未发现总额汇总差错。**\n\n关键代入式：\n\n**调节服务复算值112.9400596682亿元＋供给产品报告值14.20亿元＋文化服务报告值78.80亿元≈205.9400596682亿元。**\n\n### 1. 已实际重算：10项调节服务\n\n| 科目 | 本次复算值（亿元/年） |\n|---|---:|\n| 水源涵养 | 8.1042 |\n| 土壤保持 | 1.7143 |\n| 固碳 | 0.0614 |\n| 释氧 | 0.4210 |\n| 气候调节 | 87.4317 |\n| 洪水调蓄 | 8.9553 |\n| 空气净化 | 0.4523 |\n| 水净化 | 0.0636 |\n| 噪声削减 | 5.5160 |\n| 授粉 | 0.2205 |\n| **合计** | **112.9400596682（未舍入值）** |\n\n表中分项经过四舍五入，合计使用完整精度。复算结果支持报告列示的**调节服务112.94亿元**。\n\n### 2. 未能独立复算：直接引用报告\n\n- **供给产品：14.20亿元/年**——底层明细未完整提供，本次未独立重算。\n- **文化服务：78.80亿元/年**——底层明细未完整提供，本次未独立重算。\n\n因此，这次结论应称为**“调节服务算术复核＋供给和文化报告引用汇总”**，不能称为全部科目均已独立复算。\n\n### 3. 复核时需要保留的问题\n\n复算能对上报告数字，但部分公式和输入仍需业务核对：\n\n- 水源涵养公式存在“元/亿元”的单位表述冲突，复算时进行了明确换算。\n- 固碳与释氧涉及类别顺序及碳、二氧化碳、氧气之间的换算解释。\n- 噪声削减公式补入了正文省略的“公顷转平方米”换算；授粉单产采用了“15000千克/公顷”，未采用另一处不一致的单位。\n- 土壤保持是按报告分类均值和地表面积复现算术，并非逐像元正式核算。\n- 部分原始输入仍有疑点，例如降水数据的海淀适用性、汛期降水来源差异，以及空气净化和水净化总表与分表的个别数量不一致。\n\n**总体判断：报告的算术汇总能够复现，但原始数据质量、公式解释、方法适用性及“2025年不变价”口径尚未完成业务审定。**依据为《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》表2-3及第2.3节；目前属于来稿引用版，未见成果审定文件。GEP估值也不等于实际现金收入。",
+          "findings": [
+            "一次GEP聚合调用实际计算10项调节服务，未再重复单项/REGULATION或额外发明人均指标。",
+            "10个分项、调节合计、GEP重构值对独立oracle通过；供给/文化仍直接引用，正式性/面积/价格边界说明清楚。",
+            "原报告205.94亿元与部分重构205.9400596682亿元明确区分，不能独立计算部分没有擅自补零。"
+          ],
+          "issues": [],
+          "automatic_checks_passed": true,
+          "timing": {
+            "first_public_event_seconds": 0.0035,
+            "first_tool_activity_seconds": 16.6911,
+            "first_visible_delta_seconds": 13.98,
+            "first_final_answer_delta_seconds": 61.8161,
+            "answer_available_seconds": 61.8161,
+            "done_seconds": 88.3188,
+            "terminal_seconds": 88.3188,
+            "error_seconds": null,
+            "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+            "completed_tool_duration_sum_seconds": 0.082
+          },
+          "trace_sha256": "a917d118bd44cbf68836e6145f0375b63bcb84c1efb08d17d1e705187e1f5cc7"
+        },
+        {
+          "source_version": "v5",
+          "run": "final-full-gep-v5",
+          "case": "full_gep_reconstruction",
+          "turn": 1,
+          "reviewer_type": "independent_test_agent",
+          "status": "pass",
+          "prompt": "展开水源涵养和土壤保持这两项：用了哪些数据，怎么算的，具体能从原报告哪里找到？有不一致的地方也请指出。",
+          "answer": "下面按报告原参数展开。**两项的复算结果都能与报告列示值衔接，但水源涵养存在明确的公式单位问题；土壤保持则需要特别注意“分类均值复算”和“水域掩膜”的口径。**\n\n## 一、水源涵养\n\n### 1. 结果\n\n- 报告列示：涵养水源量 **5402.8万立方米/年**，价值 **8.10亿元/年**。\n- 本次复算：涵养水源量 **54,027,670.799立方米/年**，即约5402.8万立方米；价值 **810,415,061.985元/年**，即约8.1042亿元。\n- 方法：**水量平衡法计算实物量，再用水库单位库容造价估值**。\n\n### 2. 用了哪些数据\n\n共同参数：\n\n| 数据 | 报告取值 |\n|---|---:|\n| 年降水量 | 917毫米/年 |\n| 年蒸散量 | 580毫米/年 |\n| 水库单位库容造价 | 15元/立方米 |\n\n分类数据如下，面积采用报告表3-1的**地表面积**：\n\n| 类型 | 面积（公顷） | 灌溉补水（毫米/年） | 径流系数 |\n|---|---:|---:|---:|\n| 城市绿地 | 6,132 | 91 | 0.1920 |\n| 森林 | 10,199 | 0 | 0.0133 |\n| 园地与草地 | 1,633 | 0 | 0.0954 |\n| 耕地 | 1,492 | 147 | 0.4696 |\n| 湿地与水域 | 796 | 0 | 0 |\n\n建设用地与裸地没有进入这项复算。\n\n### 3. 怎么算\n\n每一类的水源涵养量为：\n\n**［（年降水量＋灌溉补水）×（1－径流系数）－年蒸散量］×面积×10**\n\n其中乘10，是把“毫米×公顷”换算成立方米。\n\n| 类型 | 数字代入 | 水源涵养量（立方米/年） |\n|---|---|---:|\n| 城市绿地 | ［(917＋91)×(1－0.192)－580］×6,132×10 | 14,377,332.48 |\n| 森林 | ［917×(1－0.0133)－580］×10,199×10 | 33,126,749.761 |\n| 园地与草地 | ［917×(1－0.0954)－580］×1,633×10 | 4,074,632.206 |\n| 耕地 | ［(917＋147)×(1－0.4696)－580］×1,492×10 | **－233,563.648** |\n| 湿地与水域 | ［917－580］×796×10 | 2,682,520 |\n| **合计** | 上述五项相加，保留耕地负值 | **54,027,670.799** |\n\n价值量为：\n\n**54,027,670.799立方米×15元/立方米＝810,415,061.985元/年。**\n\n耕地为负并不是复算错误：报告将其解释为灌溉较多、径流系数较高的耗水型下垫面，要求保留负值，不截断为零。\n\n### 4. 原报告位置\n\n- **表2-1，第5条**：5402.8万立方米、8.10亿元的列示结果。\n- **第5.2节，式5-2**：水量平衡公式。\n- **第5.2节，式5-2后的参数说明**：降水917毫米、蒸散580毫米、耕地灌溉147毫米、城市绿地灌溉91毫米。\n- **第5.2节，式5-3及其后说明**：库容造价15元/立方米及价值量公式。\n- **第5.2节末尾注释**：耕地负值不截断。\n- **表3-1**：五类生态系统的地表面积。\n- **附录B“复算参数表”径流系数行**：0.1920、0.0133、0.0954、0.4696、0，顺序为绿地、森林、园草、耕地、水域。\n\n### 5. 不一致及待核对处\n\n1. **式5-3存在明确的单位矛盾。**  \n   报告写作“万立方米×元/立方米÷10,000”，同时把结果标为“元”。实际上：\n   - 若结果用**元**，应先将万立方米乘10,000转为立方米，再乘单价；\n   - 报告所列“÷10,000”得到的是**亿元**，不是元。  \n   本次按前一种口径显式换算，因此得到810,415,061.985元。\n\n2. **917毫米降水量的本地适用性尚未独立核验。**  \n   这是报告采用的北京降水数据，不能直接等同于已经核实海淀本地适用。\n\n3. **面积口径需要保留。**  \n   本次使用报告的地表面积，例如森林为10,199公顷，而不是表3-1中的森林平面面积9,443公顷，也没有替换成其他遥感数据集。\n\n---\n\n## 二、土壤保持\n\n### 1. 结果\n\n- 报告列示：保持土壤量 **975.03万吨/年**，价值 **1.71亿元/年**。\n- 本次复算：保持土壤量 **9,750,293.541824吨/年**，即约975.03万吨；价值 **171,429,575.1271元/年**，即约1.7143亿元。\n- 方法：先计算植被减少的土壤侵蚀量，再计算**保土、减少泥沙淤积和保持氮磷养分**三部分价值。\n\n### 2. 用了哪些数据\n\n共同实物量参数：\n\n- 降雨侵蚀力：**2,200 MJ·mm/(hm²·h·a)**。\n- 土壤可蚀性：**0.032 t·hm²·h/(hm²·MJ·mm)**。\n\n分类面积和因子均来自表3-1，面积采用**地表面积**：\n\n| 类型 | 面积（公顷） | 坡长坡度因子 | 覆盖管理因子 |\n|---|---:|---:|---:|\n| 城市绿地 | 6,132 | 0.77 | 0.085 |\n| 森林 | 10,199 | 13.55 | 0.051 |\n| 园地与草地 | 1,633 | 1.64 | 0.080 |\n| 耕地 | 1,492 | 0.44 | 0.138 |\n\n估值参数：\n\n| 数据 | 报告取值 |\n|---|---:|\n| 单位面积土地年产出 | 30,000元/公顷 |\n| 土壤容重 | 1.3163吨/立方米 |\n| 表土厚度 | 0.3米 |\n| 泥沙淤积系数 | 0.24 |\n| 水库单位库容造价 | 15元/立方米 |\n| 氮含量、氮肥价格 | 0.001吨/吨、4,500元/吨 |\n| 磷含量、磷肥价格 | 0.0005吨/吨、5,500元/吨 |\n\n### 3. 怎么算\n\n每一类的土壤保持量为：\n\n**2,200×0.032×坡长坡度因子×（1－覆盖管理因子）×面积**\n\n| 类型 | 数字代入 | 土壤保持量（吨/年） |\n|---|---|---:|\n| 城市绿地 | 2,200×0.032×0.77×(1－0.085)×6,132 | 304,149.16224 |\n| 森林 | 2,200×0.032×13.55×(1－0.051)×10,199 | 9,232,849.54592 |\n| 园地与草地 | 2,200×0.032×1.64×(1－0.080)×1,633 | 173,456.47616 |\n| 耕地 | 2,200×0.032×0.44×(1－0.138)×1,492 | 39,838.357504 |\n| **合计** | 四项相加 | **9,750,293.541824** |\n\n每吨土壤对应的综合价值按报告式5-5计算：\n\n**30,000÷(1.3163×0.3×10,000)＋0.24÷1.3163×15＋0.001×4,500＋0.0005×5,500  \n＝17.581991187419元/吨**\n\n最后：\n\n**9,750,293.541824吨×17.581991187419元/吨  \n＝171,429,575.1271元/年。**\n\n### 4. 原报告位置\n\n- **表2-1，第6条**：975.03万吨、1.71亿元的列示结果。\n- **第5.3节，式5-4**：土壤保持量公式。\n- **式5-4后的参数说明**：降雨侵蚀力2,200、土壤可蚀性0.032，以及公式含义。\n- **第5.3节，式5-5及其后说明**：土地年产出、土壤容重、表土厚度、泥沙淤积系数、库容造价和氮磷参数。\n- **第5.3节末尾注释**：森林采用10,199公顷地表面积；湿地与水域作为掩膜，不参与计算。\n- **表3-1**：分类地表面积、覆盖管理因子和坡长坡度因子。\n\n### 5. 不一致及待核对处\n\n1. **本次是“分类均值复算”，不是逐像元正式核算。**  \n   报告把坡长坡度和覆盖管理因子称为反演成果，但当前复算是用每类平均因子乘该类面积再汇总。由于“平均值的乘积”不一定等于“逐像元乘积的平均或汇总”，算术能复现不代表已经验证逐像元结果。\n\n2. **水域的“覆盖管理因子为0”不能直接代入公式。**  \n   表3-1将湿地与水域的该因子列为0，但式5-4使用“1－覆盖管理因子”；若直接代入，反而不会得到零。本次依据第5.3节注释，将湿地与水域**整体排除，作为掩膜处理**，而不是把0直接代入。\n\n3. **参数来源适用性仍待业务核验。**  \n   降雨侵蚀力、土壤可蚀性、土地年产出和化肥价格等，本次均按报告原值复算，没有把它们当作已经独立验证的海淀本地实测参数。\n\n以上定位对应当前保存的报告摘录；原文件名为《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》，目前未见成果审定文件，因此这些结论属于**算术复核，不是业务审定**。",
+          "findings": [
+            "实际再次请求RS-1/RS-2完整明细，输入/步骤/来源与首轮组件一致。",
+            "五类水量、耕地负项、四类土量/单价/掩膜逐一正确；地表面积与平面面积区别、附录B径流行均明确。",
+            "式5-3原报告单位冲突与系统明确换算解释分开，保留分类均值算法限制及原参数未独立核验说明。"
+          ],
+          "issues": [],
+          "automatic_checks_passed": true,
+          "timing": {
+            "first_public_event_seconds": 0.003,
+            "first_tool_activity_seconds": 6.1442,
+            "first_visible_delta_seconds": 4.2357,
+            "first_final_answer_delta_seconds": 46.2549,
+            "answer_available_seconds": 46.2549,
+            "done_seconds": 86.4709,
+            "terminal_seconds": 86.4709,
+            "error_seconds": null,
+            "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+            "completed_tool_duration_sum_seconds": 0.034
+          },
+          "trace_sha256": "7a2a483dd4616f8a9c77e195bba724c38eb4c363b982e4c441f94ae1b33af67a"
+        },
+        {
+          "source_version": "v5",
+          "run": "final-full-gep-v5",
+          "case": "full_gep_reconstruction",
+          "turn": 2,
+          "reviewer_type": "independent_test_agent",
+          "status": "pass",
+          "prompt": "把整份复核和这两项的具体过程整理成可下载的Word，保留来源和哪些部分还不能独立核验的说明。",
+          "answer": "Word简报资料已准备，标题为**《海淀区2025年度GEP复核及水源涵养、土壤保持计算说明》**，下载入口将在本次回答下方提供。\n\n文档将保留：\n\n- 整份GEP复核结论、10项调节服务复算结果及汇总过程；\n- 水源涵养、土壤保持的输入数据、逐步代入计算和原报告章节、表号及正文位置；\n- 供给产品和文化服务直接引用报告、不能独立复算的说明；\n- 公式单位矛盾、分类均值与逐像元差异、原始参数适用性等待核验事项，以及“算术复核不等于业务审定”的边界说明。",
+          "findings": [
+            "实际Word下载55713字节，文件及manifest双SHA通过；原报告/系统计算分列，供给与文化14.20/78.80亿元只引用的标签保留。",
+            "所有10分项原始输入、等式、单位/来源存在；水/土详解、负项、附录B来源以及未审定限制保留。",
+            "本轮未生成错误人均计算，Word没有v4错误人均段落；原v4失败仍留存，v5这次不把减少无关计算宣称为自动发现所有错误。"
+          ],
+          "issues": [],
+          "automatic_checks_passed": true,
+          "timing": {
+            "first_public_event_seconds": 0.0044,
+            "first_tool_activity_seconds": 8.0946,
+            "first_visible_delta_seconds": 5.8938,
+            "first_final_answer_delta_seconds": 12.306,
+            "answer_available_seconds": 12.306,
+            "done_seconds": 15.7061,
+            "terminal_seconds": 15.7061,
+            "error_seconds": null,
+            "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+            "completed_tool_duration_sum_seconds": 0.015
+          },
+          "trace_sha256": "9064f23b71718422ca076b321bb55ed9d1a1bd6f094c93541cb08496d5adabef"
+        }
+      ],
+      "artifact_sha256": {
+        "turns.json": "817064e1d93b8ccd9d55919c1e1521dbf067eb03b7fc8bcc0178fc7ea131dc5d",
+        "trace-0.json": "a917d118bd44cbf68836e6145f0375b63bcb84c1efb08d17d1e705187e1f5cc7",
+        "trace-1.json": "7a2a483dd4616f8a9c77e195bba724c38eb4c363b982e4c441f94ae1b33af67a",
+        "trace-2.json": "9064f23b71718422ca076b321bb55ed9d1a1bd6f094c93541cb08496d5adabef",
+        "manifest-2.json": "660e448bef9b88d57175b797201ff25bc33bce08b1776e460dcae5aa0af61e54",
+        "report-2.docx": "ac5540544ac1b32a8b433585e493e86d149b677de9779b77bf184f9b8a3d71eb"
+      },
+      "source_hashes": {
+        "gep_web/agent.py": "041219173a047a547a58974d9ad2b06843186479dd303acf4fb28138f09e544f",
+        "gep_core/catalog/haidian_2025.json": "a60c7a891a894474f5fe8501c878d63ce51ca022af94def2ec0b3b05ca7a05e3",
+        "gep_core/reporting.py": "3c2fcfd54bdf3eccbb7b1f4692795a56ad68e83068d83f3604b70ffcf354931c",
+        "gep_core/results.py": "bcd56d5a8fb8b6b1f7f455e508f7f9e572f37fbeb8f9a73f47c7d711b87147d1",
+        "skills/gep-accounting/SKILL.md": "fdc029d2fedc2d0111e2ed1c3e8496bea517fdd1a977f4a53545b334a1163bb0"
+      }
+    }
+  ],
+  "latest_run": "final-full-gep-v5",
+  "latest_status": "pass",
+  "history_notice": "顶层v4失败及原证据保持；followup_runs附加同题v5真实复测。更正演练另在optimization_correction_review.json，不计作业务准确率。"
+}

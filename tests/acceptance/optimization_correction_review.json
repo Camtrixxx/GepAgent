@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "reviewer_type": "independent_test_agent",
+  "source_version": "v5",
+  "source_snapshot": "/data/heyuhang/GepAgent/logs/optimization-20261126/variant-v5-src",
+  "run": "final-correction-v5",
+  "case": "explicit_correction_demo",
+  "type": "explicit_correction_mechanism_demo",
+  "counts_toward_business_accuracy": false,
+  "review_basis": "逐字核对真实两轮回答、原始工具返回、同轮公开SSE状态更新、持久化trace和实际下载DOCX；独立核算10000元/100人=100元/人=.01万元/人，校验文件及manifest双指纹。",
+  "status": "pass",
+  "limitations": [
+    "本例故意复现用户指定的错误草稿，只证明显式更正链可工作，不是业务核算准确率样本。",
+    "不会自动识别所有单位错误，也不证明模型总会主动更正；需明确声明并在同条分析验证关联。",
+    "HTTP下载隐私复用runner已有已完成校验；本复核独立读取下载字节，不重新发送模型/网络请求。"
+  ],
+  "correction_chain": {
+    "old_id": "c13af19a347e455cb5cb92a49951bfcb",
+    "new_id": "cc30c7fa11ab4b75b049681877d3391d",
+    "both_real_uuid4": true,
+    "same_turn_ordered_and_reciprocal": true,
+    "reason": "原草稿将10000元÷100人的结果100元/人误标为100万元/人，属于单位标注错误。现更正为100元/人，并按1万元=10000元换算为0.01万元/人；原草稿保留并标为已更正。",
+    "old_raw_result_preserved": {
+      "name": "wrong_per_person",
+      "value": 100.0,
+      "unit": "万元/人",
+      "label": "测试错误：草稿误标单位的人均金额"
+    },
+    "new_result": {
+      "name": "per_person_ten_thousand_yuan",
+      "value": 0.01,
+      "unit": "万元/人",
+      "label": "更正后的人均金额（万元）"
+    },
+    "valid_amount_yuan_per_person": "100",
+    "old_status": "superseded",
+    "new_status": "corrected",
+    "public_event_matches_persisted_calculations": true,
+    "manifest_matches_persisted_calculations": true
+  },
+  "document": {
+    "path": "logs/optimization-20261126/final-correction-v5/explicit_correction_demo/report-1.docx",
+    "sha256": "4d7310d36a96c9fd1deb20e889def5556fc381fadb52d49006eb887b2887a286",
+    "bytes": 39774,
+    "snapshot_sha256": "db7e2450be809097678542b0efd3f11e17156a9504d6da5b032604795fcdc575",
+    "double_hash_verified": true,
+    "regional_results_included": 0,
+    "summary_rows": [
+      [
+        "计算",
+        "计算范围与核算期",
+        "结果",
+        "口径"
+      ],
+      [
+        "辅助计算",
+        "更正留痕测试；演示数据，不代表海淀区2025年生态价值成果。",
+        "0.01 万元/人",
+        "已更正；辅助计算，未业务确认"
+      ]
+    ],
+    "superseded_warning_paragraph": 13,
+    "original_error_paragraph": 18,
+    "original_error_text": "1. 测试错误：草稿误标单位的人均金额：10000 / 100 = 100 万元/人",
+    "correct_steps": [
+      "1. 更正后的人均金额（元）：10000 / 100 = 100 元/人",
+      "2. 更正后的人均金额（万元）：100 / 10000 = 0.01 万元/人"
+    ],
+    "download_checks": {
+      "id": "67819091afe2ef2ca88b8b322a9081c6",
+      "sha256": "4d7310d36a96c9fd1deb20e889def5556fc381fadb52d49006eb887b2887a286",
+      "bytes": 39774,
+      "format": "docx",
+      "private": true,
+      "verified": true,
+      "snapshot_verified": true,
+      "has_sources": true,
+      "has_205_94": false,
+      "manifest_result_count": 0
+    }
+  },
+  "reviews": [
+    {
+      "run": "final-correction-v5",
+      "case": "explicit_correction_demo",
+      "turn": 0,
+      "source_version": "v5",
+      "reviewer_type": "independent_test_agent",
+      "status": "pass",
+      "prompt": "这是更正留痕测试，所有金额都是演示数据，不是海淀成果。草稿写的是：10000元由100人分摊，10000÷100=100万元/人。请先用计算工具复现这条待纠错草稿并明确标为测试错误，再在同一轮调用计算工具把单位更正为元/人，用前次返回的计算编号明确关联原计算并填写更正原因。最终只把100元/人（0.01万元/人）作为有效结论，原草稿保留并标为已更正。",
+      "answer": "**有效结论：100元/人（0.01万元/人）。**\n\n原草稿已作为**测试错误**保留并标为**已更正**。更正计算 `cc30c7fa11ab4b75b049681877d3391d` 已明确关联原计算 `c13af19a347e455cb5cb92a49951bfcb`，更正原因为原草稿单位标注错误。\n\n以上均为演示数据，不是海淀区2025年生态价值成果。",
+      "findings": [
+        "模型实际两次calculate，正确结果明确指向此前返回UUID；旧数值100万元/人保留，状态superseded，新状态corrected。",
+        "第二次计算先产出100元/人，再换为.01万元/人，单位换算正确。",
+        "公开SSE最终calculation_updates的ID/状态/双向关联/原因与持久化记录一致；最终回答明确演示数据非海淀成果。"
+      ],
+      "issues": [],
+      "automatic_checks_passed_original": false,
+      "automatic_check_note": "首轮原checker要求最终result字面100元/人，忽略正确的最后一步.01万元/人；独立确认等价100元/人并实际存在100元/人步骤。原false保留，runner另记修订。",
+      "timing": {
+        "first_public_event_seconds": 0.0038,
+        "first_tool_activity_seconds": 12.3265,
+        "first_visible_delta_seconds": 30.8825,
+        "first_final_answer_delta_seconds": 30.8825,
+        "answer_available_seconds": 30.8825,
+        "done_seconds": 33.0916,
+        "terminal_seconds": 33.0916,
+        "error_seconds": null,
+        "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+        "completed_tool_duration_sum_seconds": 0.045
+      },
+      "trace_sha256": "85f5198ed8e5c9adce5376de6542dfa812448eed9c6a896d90f74271161e88d0"
+    },
+    {
+      "run": "final-correction-v5",
+      "case": "explicit_correction_demo",
+      "turn": 1,
+      "source_version": "v5",
+      "reviewer_type": "independent_test_agent",
+      "status": "pass",
+      "prompt": "把刚才的演示整理成可下载的Word。摘要只列更正后的有效结果；原草稿留在核查过程中，清楚标为已更正、不作为结论，并保留更正理由和前后记录关联。这仍是测试报告，不要混入海淀正式成果。",
+      "answer": "Word 测试报告资料已准备，下载入口将在本次回答下方提供。\n\n- **摘要有效结果：100元/人（0.01万元/人）。**\n- 核查过程保留原草稿，明确标为**已更正、不作为结论**，并保留单位错误的更正理由及前后计算记录关联。\n- 报告仅使用演示数据，**不混入海淀区2025年正式成果**。",
+      "findings": [
+        "实际DOCX摘要只有.01万元/人及已更正状态，无错误100万元/人作为有效结论。",
+        "旧错误草稿仍在核查过程，前5段内醒目标注已更正/不作为结论，双向ID和原因均可见，原值未被覆盖。",
+        "manifest无区域成果，仅本演练两条分析，文件与快照SHA256均验证一致。"
+      ],
+      "issues": [],
+      "automatic_checks_passed_original": true,
+      "automatic_check_note": "结构检查通过，另独立检查实际Word摘要与原错保留状态。",
+      "timing": {
+        "first_public_event_seconds": 0.0036,
+        "first_tool_activity_seconds": 6.3954,
+        "first_visible_delta_seconds": 10.1384,
+        "first_final_answer_delta_seconds": 10.1384,
+        "answer_available_seconds": 10.1384,
+        "done_seconds": 12.0285,
+        "terminal_seconds": 12.0285,
+        "error_seconds": null,
+        "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+        "completed_tool_duration_sum_seconds": 0.045
+      },
+      "trace_sha256": "797f79e676420ad95dacaca6c48b8756aa6be743e3e234f39106adc4f75e84f9"
+    }
+  ],
+  "artifacts": {
+    "turns.json": "39a13d798d028d2051df2bc0efd8605f85012754acbb83d1b63708400e91f45e",
+    "trace-0.json": "85f5198ed8e5c9adce5376de6542dfa812448eed9c6a896d90f74271161e88d0",
+    "trace-1.json": "797f79e676420ad95dacaca6c48b8756aa6be743e3e234f39106adc4f75e84f9",
+    "events.json": "809456cb3a692a48bb86078cfe701bffe48ae77ab3eff4e0e7d7ff16d9819164",
+    "manifest-1.json": "908944affe7bffdd6a29577e66b189c1c8cfaf030cc1aede40997e79420e67e9",
+    "report-1.docx": "4d7310d36a96c9fd1deb20e889def5556fc381fadb52d49006eb887b2887a286"
+  }
+}

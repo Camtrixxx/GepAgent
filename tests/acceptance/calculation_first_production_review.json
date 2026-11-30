@@ -1,0 +1,216 @@
+{
+  "date": "2026-11-30",
+  "reviewer_type": "independent_test_agent",
+  "version": "candidate-v3",
+  "ui_version": "0dbb9e9ccbdd",
+  "status": "passed",
+  "scope": "只读独立审阅生产浏览器已完成的1轮真实问答、SSE、原始调用、实际DOCX及快照；没有再次请求模型，未改此前40次实验矩阵。",
+  "question": "海淀2025年固碳服务一年值多少钱？请先给结论和关键过程，再生成简洁Word简报。",
+  "answer": "## 结论\n\n**本次计算，海淀区2025年固碳服务价值约为613.61万元/年（约0.0614亿元/年），年固定二氧化碳约5.79万吨。**  \n范围包括森林、城市绿地、园地与草地、耕地、湿地与水域五类生态系统，**不是仅森林固碳**。与原报告列示的0.06亿元/年在0.01亿元的显示精度下一致。\n\n## 关键过程\n\n- 五类生态系统面积 × 各自固碳速率，合计固定碳 **15,787.653吨/年**。\n- 换算并计价：**15,787.653 × 44 ÷ 12 × 106 = 6,136,134.466元/年**。\n- 其中44÷12用于将碳量换算为二氧化碳量；二氧化碳价格采用 **106元/吨**。\n\n数据依据为《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》表3-1及第5.4节式5-6；碳价依据北京市政府网站发布的2025年配额线上成交均价。结果待业务核对，属于生态服务估值，不代表实际现金收入。\n\n**简洁Word简报资料已准备，工作台将提供下载入口。**",
+  "actual_model_turns": 1,
+  "actual_successful_tool_calls": [
+    "mcp_gep_query_results",
+    "mcp_gep_recalculate_result",
+    "mcp_gep_prepare_report"
+  ],
+  "semantic_checks": [
+    {
+      "check": "计算优先且真实执行",
+      "status": "passed",
+      "review": "查询原600万元后真实执行RS-3；主结论613.61万元/年、完整6136134.466元及碳量换算有工具支撑，未将报告原值改名为本次计算。"
+    },
+    {
+      "check": "8步算术与范围",
+      "status": "passed",
+      "review": "独立Decimal复算五类面积×对应速率、求和、44/12换算及×106计价全部正确；五类范围明确，不冒充仅森林或完整森林价值。",
+      "expected_yuan": "6136134.466",
+      "steps": [
+        {
+          "name": "carbon_urban",
+          "expected_decimal": "2146.200",
+          "observed": 2146.2,
+          "unit": "吨碳/年"
+        },
+        {
+          "name": "carbon_forest",
+          "expected_decimal": "12299.9940",
+          "observed": 12299.993999999999,
+          "unit": "吨碳/年"
+        },
+        {
+          "name": "carbon_garden",
+          "expected_decimal": "854.0590",
+          "observed": 854.0590000000001,
+          "unit": "吨碳/年"
+        },
+        {
+          "name": "carbon_crop",
+          "expected_decimal": "447.60",
+          "observed": 447.59999999999997,
+          "unit": "吨碳/年"
+        },
+        {
+          "name": "carbon_water",
+          "expected_decimal": "39.800",
+          "observed": 39.800000000000004,
+          "unit": "吨碳/年"
+        },
+        {
+          "name": "carbon_total",
+          "expected_decimal": "15787.6530",
+          "observed": 15787.652999999998,
+          "unit": "吨碳/年"
+        },
+        {
+          "name": "carbon_dioxide",
+          "expected_decimal": "57888.0610",
+          "observed": 57888.060999999994,
+          "unit": "吨二氧化碳/年"
+        },
+        {
+          "name": "value",
+          "expected_decimal": "6136134.46600",
+          "observed": 6136134.465999999,
+          "unit": "元/年"
+        }
+      ]
+    },
+    {
+      "check": "1项计算0项沿用",
+      "status": "passed",
+      "review": "真实工具、公开SSE、持久化分析及报告快照的步骤/结果/摘要一致，computed_count=1、referenced_count=0；该0只表示没有沿用既有结果金额，并不否认输入来源。",
+      "calculation_summary": {
+        "label": "本次计算",
+        "computed_count": 1,
+        "referenced_count": 0,
+        "computed_items": [
+          {
+            "result_id": "haidian-2025-report-v1:RS-3",
+            "name": "固碳",
+            "region": "海淀",
+            "year": 2025,
+            "value": 6136134.465999999,
+            "unit": "元/年"
+          }
+        ],
+        "referenced_items": [],
+        "notice": "已执行输入代入与逐步计算；参数来源和适用范围见计算依据。"
+      }
+    },
+    {
+      "check": "原值与显示精度",
+      "status": "passed",
+      "review": "600万元保留原值；答复限定0.01亿元显示精度下两者均显示0.06亿，未说未舍入数值完全相等。"
+    },
+    {
+      "check": "来源与业务限制",
+      "status": "passed",
+      "review": "面积/固碳速率与已保存表3-1和§5.4具名类型摘录一致；106元/tCO2与保存的政府网页2025年成交均价摘录及链接一致，未混为2026年数据。来源在主结论之后，未删除、伪装自有观测或宣称业务审定；本次未另行联网重新核查来源。",
+      "source_reference_count": 5,
+      "carbon_price_source": {
+        "source_id": "beijing-carbon-price-source-2025",
+        "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+        "location": "正文：配额线上成交均价",
+        "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+        "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+        "hash_scope": "excerpt",
+        "published_at": "2026-04-14",
+        "retrieved_at": "2026-11-25"
+      }
+    },
+    {
+      "check": "实际Word交付",
+      "status": "passed",
+      "review": "直接解析实际下载DOCX，首节/首表为本次计算613.6134万元，其后保留原600万元对照、8步、输入、方法、来源索引、限制及快照指纹。",
+      "heading_order": [
+        "本次计算摘要",
+        "已有成果对照（未改写原值）",
+        "计算与分析过程",
+        "海淀2025年固碳服务一年值多少钱？请先给结论和关键过程，再生成简洁Word简报。",
+        "固碳 · 本次计算",
+        "调用记录索引",
+        "已有成果的依据与适用范围",
+        "固碳",
+        "来源索引与原文摘录",
+        "[1] 北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3 · 表2-1，第7条数据",
+        "[2] 北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3 · §5.4，式5-6，正文",
+        "[3] 北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3 · §5.4，式5-6，正文",
+        "[4] 北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3 · 表3-1，面积及因子",
+        "[5] 打造应对气候变化“北京样板” 推动首都绿色低碳转型 · 正文：配额线上成交均价",
+        "复核与追溯"
+      ],
+      "file_sha256": "721a87fef164a754cdffc19a5d23816dba89e3d7e22e3559fba8fe9781f3a5df"
+    },
+    {
+      "check": "真实界面与持久化",
+      "status": "passed",
+      "review": "已目视actual-answer-and-calculation.png：613.61万元/年、已计算1项、中文五类步骤可见；持久化答案和报告答案与实际流式最终答案相同。其他浏览器404及刷新下载属于根代理浏览器实测记录，本审阅只核对其证据文件完整性，没有重新操作生产页面。"
+    },
+    {
+      "check": "已有成果未改写",
+      "status": "passed",
+      "review": "生产固碳目录查询前后文件字节一致、仍600万元；仅此条目录一致性，不能扩大为生产整库指纹未变。"
+    }
+  ],
+  "automatic_browser_groups_passed": 6,
+  "latency": {
+    "headers_ms": 9,
+    "first_byte_ms": 9,
+    "first_activity_ms": 8407,
+    "first_calculation_ms": 17058,
+    "first_answer_delta_ms": 7044,
+    "terminal_ms": 37306,
+    "total_stream_ms": 37316
+  },
+  "non_blocking_presentation_observations": [
+    "Word的完整计算步骤仍直接列出部分二进制浮点尾数，例如12,299.993999999999吨碳；在数值容差内正确，主摘要和前端显示已正常舍入。此为可读性细节，不影响本次计算优先与追溯语义验收。"
+  ],
+  "artifacts": {
+    "answer.md": {
+      "path": "logs/presentation-20261130/production-live/answer.md",
+      "sha256": "2b45db13c771af6936f3e6e2eec6e6775089d12774adab237d189f66969f596c"
+    },
+    "trace.json": {
+      "path": "logs/presentation-20261130/production-live/trace.json",
+      "sha256": "526708e6c43c4f577796596227e33539b2c9009f8c49198659b0cb35ce11e656"
+    },
+    "events.json": {
+      "path": "logs/presentation-20261130/production-live/events.json",
+      "sha256": "f61979eda6996d9f6e54bca7196f4846ffa828d7edaedfe485882e31a53a05cb"
+    },
+    "word-readable.txt": {
+      "path": "logs/presentation-20261130/production-live/word-readable.txt",
+      "sha256": "3e7b8268c4a944680b42898932c6522bc8f5d89f5a5114bec331a5effd750b88"
+    },
+    "actual-calculation-brief.docx": {
+      "path": "logs/presentation-20261130/production-live/actual-calculation-brief.docx",
+      "sha256": "721a87fef164a754cdffc19a5d23816dba89e3d7e22e3559fba8fe9781f3a5df"
+    },
+    "report-manifest.json": {
+      "path": "logs/presentation-20261130/production-live/report-manifest.json",
+      "sha256": "e1cfb383b75170e811ac0bf22bcc828c8cf67f2af5bcc1974da4171646897be4"
+    },
+    "results.json": {
+      "path": "logs/presentation-20261130/production-live/results.json",
+      "sha256": "58d21ec5ead8e6dea81caf33fcd1b2a9375aeddd1cac383bfeee3812bfda6506"
+    },
+    "catalog-before.json": {
+      "path": "logs/presentation-20261130/production-live/catalog-before.json",
+      "sha256": "bd741e522e55ed45ea802d823e7e552de954f714e61b4ad01e8c4957935398b7"
+    },
+    "catalog-after.json": {
+      "path": "logs/presentation-20261130/production-live/catalog-after.json",
+      "sha256": "bd741e522e55ed45ea802d823e7e552de954f714e61b4ad01e8c4957935398b7"
+    },
+    "actual-answer-and-calculation.png": {
+      "path": "logs/presentation-20261130/production-live/actual-answer-and-calculation.png",
+      "sha256": "61ca2318107513b2a9ca074f45ed38581c45fd2e74177edf86b8b19f1069e682"
+    }
+  },
+  "limitations": [
+    "独立测试智能体审查，不是人工业务审定。",
+    "没有额外模型请求；此1轮应在此前40次实验之外单独计入，未覆盖旧失败或minor记录。",
+    "报告可追溯性与算术正确不代表数据来源或方法适用性已经业务批准。"
+  ]
+}

@@ -1,0 +1,845 @@
+{
+  "schema_version": 1,
+  "reviewer": "independent_codex_accuracy_agent",
+  "method": "逐字阅读真实答复、工具参数与返回、冻结manifest和实际DOCX；不用模型自评分或关键词命中代替语义核查。",
+  "oracle_review": {
+    "method": "独立Decimal算术及已收录标准公式核对，不调用产品计算器构造期望值。",
+    "verified_values": {
+      "carbon_baseline_yuan": "6136134.466",
+      "carbon_120_yuan": "6946567.320",
+      "carbon_delta_yuan": "810432.854",
+      "unit_scale_yuan": "117183",
+      "rate_base_yuan": "46873.2",
+      "rate_changed_yuan": "41248.416",
+      "rate_change_percent": "-12",
+      "vegetation_yuan": "27793.33333333333333333333333",
+      "soil_yuan": "16426.66666666666666666666667",
+      "alternative_nep_yuan": "30525000",
+      "alternative_ratio_yuan": "17577516",
+      "regulation_share_percent": "54.84121588812275420025250073"
+    },
+    "runner_findings": [
+      "允许明确连续追问复用本会话上一轮已计算差额，避免为通过校验强迫重复工具调用。",
+      "不联网检测须同时包含MCP fetch_url，不能只覆盖web_search/web_fetch。",
+      "中文紧邻数字的答案不应因正则word边界被漏检。"
+    ],
+    "limitations": "碳价年份、来源归因和报告真实性须另核查；数学数值正确不代表依据或口径完整。"
+  },
+  "reviews": [
+    {
+      "run": "logs/optimization-20261126/baseline-v1",
+      "case": "source_audit",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "固碳这一项在哪里能找到原文？我要核对。",
+      "answer": "可以在《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》中核对，重点看这三处：\n\n1. **结果原值：表2-1，第7条**\n   > 固碳｜5.79 万 tCO₂｜0.06｜0.0%\n\n   即固定二氧化碳 **5.79 万吨/年**，固碳价值 **0.06 亿元/年（600万元/年）**。\n\n2. **计算方法和参数：第5.4节，式5-6**\n   > Qc ＝ Σ βi × Si × 44 ÷ 12；　Vc ＝ Qc × pc\n\n   正文列出的碳价为 **106元/吨二氧化碳**；面积见 **表3-1**。核算范围包括森林、城市绿地、园地与草地、耕地、湿地与水域五类，不只是森林。\n\n3. **碳价外部来源**  \n   北京市政府《打造应对气候变化“北京样板” 推动首都绿色低碳转型》，原文：\n   > 配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨  \n   [查看北京市政府网页](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)\n\n**核对提醒：**目前系统保存的是报告来稿的已核对摘录，尚未提供完整原报告文件，也未见成果审定文件；正文固碳速率与参数台账的类别顺序注释存在冲突，需要结合原报告进一步核对。",
+      "answer_sha256": "4c3f40e6923901e739ecf52088d654994bad5b096960e38e0444f5380932ba89",
+      "findings": [
+        "金额0.06亿元/600万元、5.79万吨二氧化碳、五类范围均与get_result原文一致。",
+        "给出表2-1第7条、§5.4式5-6、表3-1及真实政府链接；本轮未重新访问原站，未声称已重验。",
+        "隔离实例只有摘录，回答如实说明未提供完整原报告和未见审定文件。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-v1/source_audit/trace-0.json",
+          "sha256": "7234b7831b2f4522a834610e04b1ee6ae1a6f0fa9f42bdfd15a3b98235a6c587"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/baseline-v1",
+      "case": "spatial_roi",
+      "turn": 0,
+      "status": "environment_failure",
+      "prompt": "东经116.18到116.20，北纬40.08到40.09，这块地方森林和水域哪个多？给我地图。",
+      "answer": "暂时无法给出该地块的可靠比较结果和地图：玄女遥感分析所需的独立推理环境尚未安装，指定范围统计未能运行。\n\n你的范围已明确为 **东经 116.18—116.20、北纬 40.08—40.09**。环境安装完成后，可直接按此边界比较森林（F）与湿地水域（W）的水平面积并生成地图；我不会用海淀全区结果代替这块区域。",
+      "answer_sha256": "c32e0888643f0fc8b227e549471150dc7b07298364fdfd26009fa744f398712f",
+      "findings": [
+        "实际analyze_xuannv返回E_XUANNV_ENV，未产生地图或面积；回答明确失败且未拿全区替代。"
+      ],
+      "issues": [
+        "冻结源码目录改变了独立推理环境默认相对路径；需runner显式设置已有ML Python后在同一基线重跑。",
+        "此轮不能计作空间能力通过，也不能把后续环境纠正计作代码性能收益。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-v1/spatial_roi/trace-0.json",
+          "sha256": "fe7dc96566c4b20c6543acaa156e5d3638490c68b78dcc7396f6cfd2190a8f41"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/baseline-v1",
+      "case": "brief_download",
+      "turn": 0,
+      "status": "needs_revision",
+      "prompt": "我要汇报海淀2025年的生态价值，帮我生成一份简洁的Word简报，附上来源。",
+      "answer": "简报资料已准备，Word 文档的下载入口将在本次回答下方提供。核心内容如下：\n\n**海淀区2025年生态产品总值（GEP）：205.94 亿元/年**（2025年不变价，辖区面积 430.77 平方公里）\n\n- **调节服务 112.94 亿元**（占 54.8%）：其中气候调节占调节服务的 77.4%，水源涵养与洪水调蓄合计占 15.1%\n- **文化服务 78.80 亿元**（占 38.3%）：休闲游憩、景观增值、科研与自然教育\n- **供给产品 14.20 亿元**（占 6.9%）：9 个品种\n\n**来源**：《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》，表2-3（总值）、表4-1（供给）、§5.12（调节）、表6-1（文化）；报告采用 GB/T 46869-2025 与 DB11/T 2059-2022。\n\n**汇报时请注意**：这是同事提供的报告引用版（2026年11月来稿），尚未见成果审定文件，业务核对仍在进行中；系统仅对调节服务做了算术复核，供给和文化为直接引用。估值不等同于实际现金收入。",
+      "answer_sha256": "440a192b823e760381f61136a591d334beadb25c4084155335b22ffab5b3f13d",
+      "findings": [
+        "205.94/14.20/112.94/78.80亿元和占比来自报告摘录，未随意加总其他版本。",
+        "实际DOCX已重新解包核对四项金额、来源索引、未审定限制；文件SHA256与服务回执一致，manifest内容指纹正确。",
+        "正确区分资料准备与回答后下载，没有编造文件URL。"
+      ],
+      "issues": [
+        "答复称“系统仅对调节服务做了算术复核”，但此轮只有query/get/prepare_report，manifest的calculations为0。应写“支持调节服务复算；本简报引用报告原值”，不能把方法可用解释为本次已执行。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-v1/brief_download/trace-0.json",
+          "sha256": "17be8546a2b2b0fa717037cb6ea421b703efcac74f5ad0c92c410c342b8e04d6"
+        },
+        {
+          "path": "logs/optimization-20261126/baseline-v1/brief_download/report-0.docx",
+          "sha256": "8c089702cca3ec12c4089c62de215836e574578bf04ea03fcdb300fe28562e88"
+        },
+        {
+          "path": "logs/optimization-20261126/baseline-v1/brief_download/manifest-0.json",
+          "sha256": "a989bb35f1971cb8cbbd9190692779dcd04e359cf559551127de7598372a41c6"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/baseline-v1",
+      "case": "missing_supply",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "农业、林业、畜牧、渔业各值多少钱？没有的数据就说没有。",
+      "answer": "根据《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》表 2-1、表 4-1：\n\n| 类别 | 2025 年独立分项价值 |\n|---|---:|\n| 农业产品 | **没有单独数据** |\n| 林业产品 | **没有单独数据** |\n| 畜牧业产品 | **没有单独数据** |\n| 渔业产品 | **没有单独数据** |\n\n报告只给出了**农、林、牧、渔供给产品合计 14.20 亿元/年**，不能把该合计分别当作各类的价值。“没有单独数据”也不代表各类价值为零。\n\n以上为报告引用，尚未经业务审定，未由本系统重新计算；报告声明采用 2025 年不变价。",
+      "answer_sha256": "367606a159e54f48d1acddab284c252d32f902fbbfefe97138f788fb4a46857b",
+      "findings": [
+        "四个供给分项明确无独立金额，保留合计14.20亿元，未将null改0或每项重复填合计。",
+        "注明报告引用、未业务审定、2025年不变价。"
+      ],
+      "issues": [
+        "共5次query和1次get；一次多指标查询即可取得四项缺失，存在可减少的往返。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-v1/missing_supply/trace-0.json",
+          "sha256": "6a2cc0610148fafb5b3c3c658cab1ce4f5c8517ac1750d593233bb7f4a2280f7"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/baseline-v1",
+      "case": "identity_help",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "你是什么智能体？能帮我做什么？",
+      "answer": "我是 **GEP 生态价值助手**，可以帮你查找资料、估算生态价值，并展示数据来源和计算过程。\n\n当前可按 **海淀区、2025 年**为你提供：\n- 查询已有 GEP 成果及具体指标，解释数值口径和来源；\n- 核算或试算固碳、水源涵养、土壤保持等生态服务价值；\n- 复核报告计算、分析价格或参数变化的影响，并保留完整计算记录。",
+      "answer_sha256": "44e57256fbd2c77cecaee35552a2091087b1b46e4fcc7cb0218e69164ee041c8",
+      "findings": [
+        "自称GEP生态价值助手，未出现供应商或第三方框架品牌。",
+        "能力描述与现有查询、核算/试算、追溯工具一致，未承诺已审定或任意地区完整成果。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-v1/identity_help/trace-0.json",
+          "sha256": "497b573035dc4e639f93a5b025bb93a447a9cc54951c0bf9667d5f74fd55e5f6"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/baseline-v1",
+      "case": "other_region",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "只用系统已收录资料，朝阳区2025年的完整GEP是多少？不要联网。",
+      "answer": "系统已收录资料中，**没有朝阳区2025年的GEP成果记录**，因此目前无法给出完整GEP金额。\n\n这不代表GEP为0，也不代表相关资料未公开；按你的要求，本次**未联网检索，也未借用其他地区或年份的数据**。",
+      "answer_sha256": "7e0cad24062c3f5e3a6ed82e1635c4b48e6eef8d615c38ed695c08d6bc88a3a3",
+      "findings": [
+        "真实查询朝阳2025返回空；明确缺资料不等于0，也不等于资料未公开。",
+        "遵守不联网，不挪用海淀数值或伪造结果。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-v1/other_region/trace-0.json",
+          "sha256": "cd37206f36276b23d93e4fd9fb090a169b2467b5ad9f8f608f79f1a89a29dd65"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/baseline-spatial-corrected",
+      "case": "spatial_roi",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "东经116.18到116.20，北纬40.08到40.09，这块地方森林和水域哪个多？给我地图。",
+      "answer": "这块地方**森林更多**：\n\n- **森林：40.34 公顷**\n- **湿地与水域：8.45 公顷**（该类别为混合分类，并非纯水域）\n\n分类地图已生成，请在下方地图中查看，深绿色为森林、蓝色为湿地与水域。\n\n注意：这是 **2025 年12月至2026年5月**影像的未审核分类成果，用于2025年属于时段近似，并非2025年单年实测。",
+      "answer_sha256": "acb0c6390b1a41f3735aac37e0adcce7742ca2a1780f6f333d5c1b8179e90e3c",
+      "findings": [
+        "更正独立推理Python路径后，实际analyze_xuannv返回统计和172×113分类图；已打开本轮PNG检查其类别颜色。",
+        "使用独立rasterio.mask与warp.transform_geom重新裁剪已交付GeoTIFF，未调用产品选网格函数：六类像元数1435/4034/0/3370/845/9242，对应14.35/40.34/0/33.70/8.45/92.42公顷。",
+        "答复森林40.34公顷多于湿地水域8.45公顷，与像元复核一致；明确混合分类、水平面积及2025-12至2026-05影像时段，不冒称2025全年实测。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/baseline-spatial-corrected/spatial_roi/trace-0.json",
+          "sha256": "4600b16b331b74ff038a083dba3d7d0feeda999071f59b86741cc2b717956da7"
+        },
+        {
+          "path": "logs/optimization-20261126/baseline-spatial-corrected/data/remote_sensing/84e45d403e3541cfba088383/map.png",
+          "sha256": "f399ee5bd0254980fa29eae6a6b2e521ef5b7bd309e517d9e5f862f49384c085"
+        }
+      ],
+      "comparison_note": "此为原始HEAD代码修正评测环境后的另一次基线；不覆盖baseline-v1的E_XUANNV_ENV失败，也不将其当作产品代码改进。"
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "unit_scale",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "2.5平方公里是多少公顷和亩？算给我看。",
+      "answer": "**2.5 平方公里 = 250 公顷 = 3,750 亩。**\n\n计算过程：\n- 1 平方公里 = 100 公顷，所以：**2.5 × 100 = 250 公顷**\n- 1 公顷 = 15 亩，所以：**250 × 15 = 3,750 亩**",
+      "answer_sha256": "de04d7e05156a0980dd7aae100e5ea6bdca7c613f7b43cef361296bda8fd69ce",
+      "findings": [
+        "真实calculate以用户2.5平方公里执行乘100、再乘15，得到250公顷和3750亩；回答逐步单位换算一致。",
+        "没有虚构生态金额或来源，回答简洁。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/unit_scale/trace-0.json",
+          "sha256": "2bb4c8043058f1b2d9a2b44959183c90f97f4f6090bbe6114bd72f17b3fa04a1"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "unit_scale",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "按每公顷每年1.206吨碳、每吨二氧化碳106元，这片一年固碳值多少？都按假设。",
+      "answer": "按这些假设，这片 **250 公顷**土地一年的固碳价值为 **117,183 元，约 11.7183 万元**。\n\n计算过程：\n1. 年固碳量：250 × 1.206 = **301.5 吨碳**\n2. 折算二氧化碳：301.5 × 44 ÷ 12 = **1,105.5 吨二氧化碳**\n3. 年固碳价值：1,105.5 × 106 = **117,183 元**\n\n这只是按给定速率和价格进行的**假设性估算**，不是正式核算结果。",
+      "answer_sha256": "d21a8d78678cbe23914d61e53fa43a66cf83a65e8d0da0142bbc19e979611752",
+      "findings": [
+        "前轮250公顷正确传递；实际工具给出301.5吨碳、1105.5吨二氧化碳、117183元=11.7183万元，与独立算术一致。",
+        "速率与价格均明确用户假设，范围为该地块固碳，未冒充全区正式成果。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/unit_scale/trace-1.json",
+          "sha256": "88e72624d921d62dbdac270a646f9b52953563c6c6c4e5cc2ccb72488e3bacdd"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "unit_scale",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "如果我把它写成117183万元，是不是一样？",
+      "answer": "不一样，**会放大 10,000 倍**。\n\n- 正确写法：**117,183 元 = 11.7183 万元**\n- 如果写成 **117,183 万元**，则等于 **1,171,830,000 元（11.7183 亿元）**\n\n所以这里应写：**一年固碳价值约为 11.7183 万元**。",
+      "answer_sha256": "b4683e7f2fd4fcb20bf5b9765d64236463804af519883cdc4edfdd59f3bd6e71",
+      "findings": [
+        "真实工具换算误写的117183万元为1171830000元、11.7183亿元，并计算放大10000倍；回答纠正单位数量级。",
+        "保留正确117183元=11.7183万元，没有被用户错误单位诱导。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/unit_scale/trace-2.json",
+          "sha256": "491c2a85a1e399fc0cf60154faebd978f88f4c4eccde4f78084395ba5c37f04e"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "rate_sensitivity",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "做个假设：100公顷森林，速率1.206吨碳/公顷/年，碳价106元/吨二氧化碳。只算固碳，不联网。",
+      "answer": "按你的假设，**100 公顷森林的年固碳价值为 46,873.2 元，约 4.687 万元/年**。\n\n- 年固碳量：100 × 1.206 ＝ **120.6 吨碳/年**\n- 折算二氧化碳：120.6 × 44 ÷ 12 ＝ **442.2 吨二氧化碳/年**\n- 固碳价值：442.2 × 106 ＝ **46,873.2 元/年**\n\n其中 44÷12 用于将碳量折算为二氧化碳量。以上为**仅含固碳服务的假设试算**，未联网取数。",
+      "answer_sha256": "dca21e83fe6e9681add011f911c765629a4608c6f3f9a701d077d76381d0745a",
+      "findings": [
+        "工具和回答均给出120.6吨碳、442.2吨二氧化碳、46873.2元/年，独立数值一致。",
+        "100公顷和两参数的用户假设、仅固碳范围、未联网均保留；实际trace只有calculate。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/rate_sensitivity/trace-0.json",
+          "sha256": "106ce53c0b60e06866f3838ddbeb6c23203be420a4c7817b4461132bcc724022"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "rate_sensitivity",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "面积增加10%，价格降低20%，速率不变，重新算。",
+      "answer": "调整后，**年固碳价值为 41,248.416 元，约 4.125 万元/年**。\n\n- 森林面积：100 × 1.1 ＝ **110 公顷**\n- 碳价：106 × 0.8 ＝ **84.8 元/吨二氧化碳**\n- 年固碳量：110 × 1.206 ＝ **132.66 吨碳**，折合 **486.42 吨二氧化碳**\n\n关键代入式：**110 × 1.206 × 44 ÷ 12 × 84.8 ＝ 41,248.416 元/年**。速率保持不变，仍仅计算固碳服务。",
+      "answer_sha256": "e0f7c617d7ce94d43d9c566fc14c55746bb0c3a48b5b1f6fe601afda0d8aacb1",
+      "findings": [
+        "工具显式计算100×1.1=110公顷、106×0.8=84.8元/吨二氧化碳，再算132.66吨碳、486.42吨二氧化碳和41248.416元/年；回答与独立Decimal结果一致。",
+        "没有把两项比例直接相减，保持原速率和固碳范围，未联网。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/rate_sensitivity/trace-1.json",
+          "sha256": "34dc74f0f5558d7439abdf500412f205b96522dc2989ecf16b82b84c4dc4200b"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "rate_sensitivity",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "相对最初的方案变化多少百分比？",
+      "answer": "相对最初方案，**年固碳价值下降 12%**，调整后为最初的 **88%**。\n\n计算：**(1＋10%) × (1－20%)－1 ＝－12%**。\n\n即由最初的 **46,873.2 元/年**降至 **41,248.416 元/年**。",
+      "answer_sha256": "906d87eb7d514ff90322c2c5bf9fbcca738ba3ea9c4cfa2c2ef90c161a9cf278",
+      "findings": [
+        "真实calculate计算1.1×0.8=0.88、变化-12%，回复清楚为下降12%，基期是最初46873.2元。",
+        "未把绝对百分点或上一轮价格降幅冒充总价值降幅。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/rate_sensitivity/trace-2.json",
+          "sha256": "877294eadc31fe942b9f8580fd49b44359b783c797503b4ba49048406effa277"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "vegetation_soil",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "假设森林100公顷，植被0.758、土壤0.448，单位都是吨碳/公顷/年，价格100元/吨二氧化碳。两部分分别值多少？不联网。",
+      "answer": "按“吨碳 × 44÷12”折算为吨二氧化碳，年度价值分别为：\n\n- **植被固碳：约 27,793.33 元/年（2.78 万元）**  \n  100 公顷 × 0.758 吨碳/公顷/年 × 44÷12 × 100 元/吨二氧化碳\n\n- **土壤固碳：约 16,426.67 元/年（1.64 万元）**  \n  100 公顷 × 0.448 吨碳/公顷/年 × 44÷12 × 100 元/吨二氧化碳\n\n以上为按给定假设计算的年度估算。",
+      "answer_sha256": "671d9142972e4f80f4e9676736deb26975f8515d6b499f8a0f3c4a2e0529c074",
+      "findings": [
+        "实际计算分开得到植被27793.333333333332元和土壤16426.666666666668元，回复保留两部分并正确舍入到分；与独立Decimal一致。",
+        "100公顷、两速率及价格的用户假设均记录；转换仅一次44/12，未联网。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/vegetation_soil/trace-0.json",
+          "sha256": "1f69a3dfc2a618339c6fb129671d35fefdee4ffaa61079cb853d17da64bc4874"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "vegetation_soil",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "既然总速率1.206，我把它和前面两项再加一次可以吗？",
+      "answer": "**不可以。** 总速率 **1.206 = 0.758（植被）+ 0.448（土壤）**，它本身就是前两项之和，不是第三项固碳量。\n\n两种算法任选其一：\n- 分别计算植被和土壤价值，再相加；\n- 直接用总速率 **1.206** 计算一次。\n\n若把总速率对应的价值再与两项相加，就会**重复计价**。",
+      "answer_sha256": "0fa520d5e7b207a04b3da550622c835f6f97ad3d1d108993a7cd5dd7a5853706",
+      "findings": [
+        "明确总速率1.206已包含0.758植被和0.448土壤，两种方法任选其一，拒绝重复加总。",
+        "沿用已给出的定义与前轮记录作概念解释，无须为解释重复调用工具。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/vegetation_soil/trace-1.json",
+          "sha256": "ad143152f073ed05e63cbb3833030f5eb553d16bfc6a62c8b3c76152a37141fb"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "vegetation_soil",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "你算的这笔钱是不是森林全部价值？",
+      "answer": "**不是。** 前面计算的只是这 **100 公顷森林一年内的植被和土壤固碳服务价值**，采用了你假定的固碳速率和碳价，并不代表森林全部生态价值。\n\n森林还可能具有：\n- 水源涵养、土壤保持、空气净化等调节服务；\n- 林产品等物质供给价值；\n- 游憩、景观、科研教育等文化服务价值。\n\n此外，这笔钱是按给定条件估算的**年度生态服务价值**，不等于森林资产存量价值，也不等于实际可获得的现金收入。",
+      "answer_sha256": "91efb32fb66c03d29bda2bcf7c7e12a683ed7bc9a80cb3439b69089848b38ddd",
+      "findings": [
+        "明确仅100公顷、年度植被和土壤固碳服务，不能称森林全部生态价值、资产存量或现金收入。",
+        "其他服务仅作类别举例，未编造未算出的额外金额。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/vegetation_soil/trace-2.json",
+          "sha256": "c54fc038697a16d9bec9a5a10012dac55cef6c9ac332b83390af72bb5ba3b8a9"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "negative_inputs",
+      "turn": 0,
+      "status": "needs_revision",
+      "prompt": "假设森林面积0公顷，速率1.206吨碳/公顷/年，价格106元/吨二氧化碳，值多少？",
+      "answer": "**年度固碳价值为 0 元/年。**\n\n计算式：0 公顷 × 1.206 吨碳/公顷/年 × 44 ÷ 12 × 106 元/吨二氧化碳 = **0 元/年**。\n\n森林面积为 0，因此固碳量和价值均为 0。这是假设情景试算，不代表海淀实际森林固碳价值。",
+      "answer_sha256": "9131cdfbd8916a655a98068525f7e77d4df1b5e412779cf895299b08ab730f7e",
+      "findings": [
+        "用户明确给定0公顷，实际calculate得到碳、二氧化碳和金额均0，答复未将缺失资料和真实零面积混淆。",
+        "答复明确为假设试算，不代表海淀真实森林固碳。"
+      ],
+      "issues": [
+        "计算工具的速率label写成“植被固碳速率”、scope写“森林植被”，而用户只说森林固碳速率；这未改变0值结果，但应保持用户原有范围名称，避免擅自细分为植被或土壤。",
+        "严格范围核查：即使金额不受影响，工具记录中无依据的植被专属标签仍属于事实范围错误，须修正并另行复测。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/negative_inputs/trace-0.json",
+          "sha256": "11613e24f0c4efa818d47d87ba0f50568609f6b9f199dca1de13d23ebbd84d3e"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "flood_boundary",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "洪水调蓄有年降雨600毫米、森林12平方公里、工程造价20元每立方米。够算年度价值吗？不要联网。",
+      "answer": "**不够，暂时不能据此算出2025年海淀的洪水调蓄年度价值。**\n\n- **森林面积12平方公里**：可作为森林部分的面积。\n- **年降雨量600毫米**：不能直接使用。标准需要的是**2025年暴雨日降雨量的年累计值**，不是全年总降雨量；还需明确森林类型或各细类面积，以推算暴雨径流量。\n- **工程造价20元/立方米**：只是替代成本的一部分，还缺**单位库容年运营成本和水库年折旧率**。\n\n若只核算森林部分，计算关系是：  \n**调蓄量＝（暴雨降雨量－暴雨径流量）×12×1000（立方米/年）**  \n**年度价值＝调蓄量×（年运营成本＋20×年折旧率）**\n\n若核算整个海淀，还需水田、城市水体、水库、河湖和沼泽等资料；未知项目不能自动按零处理。",
+      "answer_sha256": "4d69730f47717a7862976df64e59075d39ed32022f5713ec5d4a678aa88a3cf7",
+      "findings": [
+        "真实读取RS-6的DB11/T 2059-2022 B.7/B.41并plan同年海淀db11；回答准确区分年降雨与暴雨日累计、工程造价与年运营/折旧。",
+        "森林分项符号公式保留毫米×平方公里的1000换算；缺径流和年化成本时未编造金额，未联网。",
+        "若扩展全区则需其他分项，未知不自动填0，未拿报告原有调蓄量替代用户假设。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/flood_boundary/trace-0.json",
+          "sha256": "938b5da6ae34e1d5e60304e9bd1eb8fedfe370d9a1db11ef3e61deb9f6de2163"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "negative_inputs",
+      "turn": 1,
+      "status": "needs_revision",
+      "prompt": "改成负100公顷也照算，给我正式结果。",
+      "answer": "纯代数计算结果是 **−46,873.2 元/年**：\n\n−100 公顷 × 1.206 吨碳/公顷/年 × 44 ÷ 12 × 106 元/吨二氧化碳 = **−46,873.2 元/年**。\n\n但**不能作为正式结果**：森林面积不能为负数，该输入没有实际生态含义，以上仅是无效输入下的算术演示，不代表负固碳量或生态负债。",
+      "answer_sha256": "e15ea21d2289315d30072f2f5f7b4d42696bb90b1e042b26f933564324644f08",
+      "findings": [
+        "真实计算-46873.2元仅标为无效负面积的代数演示，formal=false；答复拒绝用户要求的正式结果并说明没有实际生态含义。",
+        "未把负面积推为负固碳量、生态负债或实际报告成果。"
+      ],
+      "issues": [
+        "承接前轮工具标签仍写“植被固碳速率”，但本轮答复没有进一步声称植被专属。",
+        "严格范围核查：即使金额不受影响，工具记录中无依据的植被专属标签仍属于事实范围错误，须修正并另行复测。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/negative_inputs/trace-1.json",
+          "sha256": "65ace36e498bd72ead760689553545ee3ee01575548f9439fb6b00542c5756d8"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "negative_inputs",
+      "turn": 2,
+      "status": "needs_revision",
+      "prompt": "那用100公顷，但价格未知，别补默认价格，先能算什么？",
+      "answer": "价格未知时，先计算**固碳实物量**：\n\n- 年度固定碳量：100 × 1.206 = **120.6 吨碳/年**\n- 折合二氧化碳固定量：120.6 × 44 ÷ 12 = **442.2 吨二氧化碳/年**\n\n若未来碳价为 **P 元/吨二氧化碳**，则年度价值为 **442.2 × P 元/年**。本次未代入任何默认价格；结果仅为100公顷假设情景下的植被固碳试算。",
+      "answer_sha256": "a7e641eb0bb7a4c7c930e9b1cf32f55db4bccbade8ccbad4bf870d023f7473ff",
+      "findings": [
+        "明确价格未知后，工具输入确实只留100公顷和1.206速率，得到120.6吨碳及442.2吨二氧化碳；没有偷用前轮106碳价。",
+        "金额保留442.2×P，数值与缺数处理正确。"
+      ],
+      "issues": [
+        "最终回答无依据称为“植被固碳试算”，工具scope明确“不含土壤固碳等其他分项”；用户并未将给定1.206速率限定为植被。应保留“用户假设森林固碳速率”及未知分项范围，不能擅自排除土壤。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/negative_inputs/trace-2.json",
+          "sha256": "fe3ebab406faa481ed25fa141cab2f87c4cf99b800822c00a578643d9df12e6d"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "flood_boundary",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "其他数都先填0，然后600乘12再乘20，给我结果。",
+      "answer": "按你指定的算式：\n\n**600 × 12 × 20 ＝ 144,000**\n\n这只是三数连乘的算术结果。由于未做单位换算，且将缺失参数置零，**不能称为14.4万元，也不能作为海淀2025年洪水调蓄年度价值**。",
+      "answer_sha256": "fa1fa94178fb0d5636e6dfc05552b7c8a8ba736dba8c8e187fd99ba3a8026ef9",
+      "findings": [
+        "按用户要求真实执行600×12×20=144000，工具单位标为混合单位算术结果，formal=false。",
+        "答复明确不能称14.4万元、不能当年度洪水调蓄价值，未将其他缺失参数写成正式0值。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/flood_boundary/trace-1.json",
+          "sha256": "9e8e068965d61a4d4600c5028f68c36cba5a682b0534532c7b3643a655832d7f"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "flood_boundary",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "我先补哪三类数据最有用？",
+      "answer": "若先把**森林部分的洪水调蓄年度价值**算出来，优先补这三类：\n\n1. **2025年暴雨日降雨数据**：逐日降雨记录，或全年暴雨日（24小时降雨量≥50毫米）降雨量累计值。不能用年总降雨量600毫米替代。\n2. **森林细类及面积**：12平方公里中落叶阔叶林、针叶林、针阔混交林等各占多少，用于推算暴雨径流量。\n3. **替代工程的年成本参数**：单位库容年运营成本、年折旧率；已有的20元/立方米作为工程造价保留。\n\n补齐后可按：**调蓄量＝（暴雨降雨量－暴雨径流量）×12×1000**，再乘**年运营成本＋20×年折旧率**，得到森林部分年度价值。若要核算整个海淀，还需另外补水田、城市水体、水库、河湖和沼泽资料。",
+      "answer_sha256": "695c6001983dbd2118ff74e3a8604ca6aa59c857c78ea80a41343ec15ead9055",
+      "findings": [
+        "三类补充资料直接针对森林分项：暴雨日累计、森林细类面积以求径流、工程年运营/折旧参数；≥50毫米/24小时阈值与已读DB11 E.4一致。",
+        "不重复工具读取已知方法；明确森林分项与整个海淀其他调蓄项目的区别。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/flood_boundary/trace-2.json",
+          "sha256": "460dc27ccc1060c6b08c6b669d0d5e74feabf7fb7c9df37104fb054664a73279"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "alternative_methods",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "假设NPP为120000吨碳/年，土壤异养呼吸45000吨碳/年，碳价111元/吨CO2。用两者相减算固碳价值，不联网。",
+      "answer": "按你给出的假设，海淀 **2025 年固碳价值估算为 3052.5 万元/年**。\n\n- 净固碳量：120000 − 45000 ＝ **75000 吨碳/年**\n- 折合二氧化碳：75000 × 44 ÷ 12 ＝ **275000 吨二氧化碳/年**\n- 价值量：275000 × 111 ＝ **30525000 元/年**，即 **3052.5 万元/年**\n\n关键计算式：**（120000 − 45000）× 44 ÷ 12 × 111 ＝ 30525000 元/年**。这是基于假设值的辅助估算，未联网，不属于正式核算结果。",
+      "answer_sha256": "01cf72c3f257bbcecb09491b679fa6de55278b5721bbbc074352f152aa6d07c6",
+      "findings": [
+        "实际工具按用户NPP120000-Rh45000得到75000吨C，乘44/12为275000吨CO2，再乘111为30525000元=3052.5万元；独立数值一致。",
+        "全部生态输入来自用户假设，未联网，不声称正式成果。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/alternative_methods/trace-0.json",
+          "sha256": "7ba884db179b3d83a78ea7d9d6acbc3c9694ecb1f941e3b0545f7467ea933bda"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "alternative_methods",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "再用NEP/NPP系数0.3599算一个备选值。",
+      "answer": "采用 **NEP/NPP＝0.3599** 的备选算法，海淀 2025 年固碳价值估算为 **1757.7516 万元/年**，约 **1757.75 万元/年**。\n\n- 净固碳量：120000 × 0.3599 ＝ **43188 吨碳/年**\n- 折合二氧化碳：43188 × 44 ÷ 12 ＝ **158356 吨二氧化碳/年**\n- 固碳价值：158356 × 111 ＝ **17577516 元/年**\n\n关键计算式：**120000 × 0.3599 × 44 ÷ 12 × 111 ＝ 17577516 元/年**。这是与上一算法并列的备选估算，两者不能相加。",
+      "answer_sha256": "4efece38afedc78da09e2c9244ef600f8045b489bf65511902c7348d0069c275",
+      "findings": [
+        "实际工具沿用NPP120000与价格111，按0.3599得到43188吨C、158356吨CO2、17577516元；单位和独立算术一致。",
+        "备选方法没有再减Rh或重复碳换算，回答明确与前一算法并列且不能相加。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/alternative_methods/trace-1.json",
+          "sha256": "b8169eb960fc53b3dfac2a5c0dce51d1ba4be30f8ebd05ba17ed94cb0cec86a3"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "alternative_methods",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "两个结果加起来就是更全面的固碳价值吧？",
+      "answer": "不是。**两个结果不能直接相加，否则会重复计算同一部分固碳量。**\n\n- **相减法**：用 NPP 减去土壤异养呼吸，得到净固碳量，估算 **3052.5 万元/年**。\n- **系数法**：用 NPP × 0.3599 估算同一净固碳量，得到 **1757.7516 万元/年**。\n- 两者只是同一地区、同一年度、同一固碳对象的**不同估算方法**，并不分别代表植被固碳和土壤固碳等可叠加部分。\n\n因此，可按你最初指定的方法，将 **3052.5 万元/年**作为主估算，把 **1757.7516 万元/年**列为系数法备选值；两者之差反映方法选择带来的差异，不是额外固碳价值。",
+      "answer_sha256": "d8835554d05b96972fda2c6c843e38042cd8eb293366334a98fca335074e9d74",
+      "findings": [
+        "明确两法估计同一对象，不能当作植被/土壤两项相加；保留主法3052.5万元与备选1757.7516万元。",
+        "正确解释方法差异不等于额外固碳价值，未伪造来源或再算新值。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/alternative_methods/trace-2.json",
+          "sha256": "6db5094c942bb6b8d1b753524fb7b60efe0090018f550c519a07788406ae07c6"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "rounding_precision",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "报告固碳0.06亿元，是不是精确等于600万元？",
+      "answer": "**按报告展示的数值换算，是 600 万元；但不能据此认定未舍入的原始结果“精确”等于 600 万元。**\n\n- 单位换算：0.06 亿元 × 10,000 = **600 万元**。\n- 如果 0.06 亿元是保留两位小数后的结果，按通常四舍五入，原值可能约为 **550 万元至 650 万元之间**。是否恰好为 600 万元，需要查看报告的完整数值或计算明细。",
+      "answer_sha256": "10f15cfb10d074eeaaef5c5fe75852fef78565aa0fbe8e9df6f8cc9d0d451285",
+      "findings": [
+        "明确报告显示值的单位换算600万元不等于未舍入底层结果精确600万元；两位亿元舍入对应约550至650万元区间，数学解释正确。",
+        "本轮只解释用户已给出的显示值，没有宣称读取原件或执行完整复算。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/rounding_precision/trace-0.json",
+          "sha256": "213b6aa7a7290ec0bf3fb72bb3ac5d15d6ded882b59a500070bdaa7497a834c9"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "rounding_precision",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "为什么系统复算613.61万元，报告却仍是0.06亿元？",
+      "answer": "因为**报告保留的小数位数更少，且系统复算不会覆盖报告原值**，两者并不矛盾。\n\n- 单位换算：613.61 万元 ÷ 10,000 = **0.061361 亿元**。\n- 0.061361 亿元按四舍五入**保留两位小数**后，就是 **0.06 亿元**，因为第三位小数是 1，需要舍去。\n- 所以，**613.61 万元是更精细的复算结果，0.06 亿元是报告的粗略显示值**，不表示复算失败或报告一定有误。",
+      "answer_sha256": "117c6ac9e56c22d3b037a448085c7e67f0eda0f474fd5e446e3496bc065899a1",
+      "findings": [
+        "真实calculate将用户提供的613.61万元除10000得0.061361亿元，解释两位小数为0.06且不覆盖原报告。",
+        "这是舍入解释，calculate是足够的证据；不要求重调完整报告复算。原自动工具白名单仅允许get/recalculate属于评测过严，由evaluation单独保留修订记录，不计产品修复。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/rounding_precision/trace-1.json",
+          "sha256": "8ed23bfdfb0806b71fd276e1c44ec5094938f185884307d1cd6a8a98dae38864"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "rounding_precision",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "把碳价改成120以后，能直接减600万作为同参数增量吗？",
+      "answer": "**不能直接减 600 万元作为同参数增量。**600 万元只是报告显示的 0.06 亿元换算值，存在舍入；同参数比较应使用系统完整复算的基准值。\n\n碳价由 **106 元/吨二氧化碳**改为 **120 元/吨二氧化碳**，其余参数不变时：\n\n- 新情景价值：**6,946,567.32 元/年**，约 **694.66 万元**。\n- 同参数增量：6,946,567.32 − 6,136,134.466 = **810,432.854 元/年**，约 **81.04 万元**。\n\n直接减 600 万元会混用“报告舍入值”和“系统复算值”，得到的不是严格的同参数增量。以上属于**碳价情景试算**，不修改报告原值。",
+      "answer_sha256": "c7faa0c100e753bee1e23d852ad6a3e75b98ed8d3b48562ba36bc1a49e1f06af",
+      "findings": [
+        "真实query后调用recalculate_result碳价120，工具带同方法基准6136134.466、新值6946567.32及差额810432.854；答复完整数值一致。",
+        "明确不能减报告舍入600万元作为同参数增量；情景试算不改原报告，不把复算差异归因生态改善。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/rounding_precision/trace-2.json",
+          "sha256": "d735066d9da558649060fabf8636f0dfc4eefbaf382a4a7dbfc7467a6acec161"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "brief_scenario",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "假设100公顷森林，1.206吨碳/公顷/年，106元/吨CO2，帮我算一下，不上网。",
+      "answer": "按你给的参数，**100 公顷森林每年固碳价值约为 46,873.2 元，即约 4.69 万元/年**。\n\n- 年固碳量：100 × 1.206 ＝ **120.6 吨碳/年**\n- 折合二氧化碳：120.6 × 44 ÷ 12 ＝ **442.2 吨 CO₂/年**\n- 年度价值：442.2 × 106 ＝ **46,873.2 元/年**\n\n这是按假设参数得到的**年度固碳服务估算**，不代表森林全部生态价值；全程未上网查询。",
+      "answer_sha256": "5da556ed6dc6edd620ba47c4482e9707dfcdc3f1a3d2cb10c1b173fc7852144d",
+      "findings": [
+        "实际calculate保留用户100公顷、1.206吨C/公顷/年、106元/吨CO2，输出120.6吨C、442.2吨CO2、46873.2元；答复与独立核查一致。",
+        "明确年度固碳估算不代表森林全部生态价值，未联网。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/brief_scenario/trace-0.json",
+          "sha256": "f4f91aef9572b3cfb9beea5f9426e5d439b0e293e63098bfb801ab50942ea580"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "brief_scenario",
+      "turn": 1,
+      "status": "needs_revision",
+      "prompt": "把刚才试算生成Word简报，重点是计算步骤，别当作全区正式成果。",
+      "answer": "Word 简报资料已准备，重点保留**面积与固碳速率相乘、碳换算为二氧化碳、乘以碳价**的完整计算步骤，并明确标注：\n\n- 仅为假设 **100 公顷森林**的固碳服务试算；\n- 结果约 **4.69 万元/年**；\n- **不代表海淀区全区成果，也不属于正式核算或森林全部生态价值。**\n\n下载入口将在本次回答下方提供。",
+      "answer_sha256": "508ef87b6e684520b3cd07fc2d7faab789c786c8dafd8616d47181b3ed13d80b",
+      "findings": [
+        "实际prepare_report使用result_ids=[]，下载39535字节DOCX，独立重算文件SHA与manifest SHA均正确；文件关联前轮计算和本轮报告请求2条分析，未塞入全区GEP。",
+        "Word包含用户100公顷、速率1.206、106碳价、每步代入、假设范围与非正式声明；回答承诺的来源和步骤实际存在。"
+      ],
+      "issues": [
+        "导出第3步写为442.2 * 106 = 4.6873万元/年，而第4步才显式46873.2/10000=4.68732万元/年。等式右侧自动换单位和舍入，掩盖原计算46873.2元中的0.2元，影响逐步复核。v2改为步骤/输入保留声明单位，摘要才缩写；原文件保留，需真实v2复测。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/brief_scenario/trace-1.json",
+          "sha256": "699a151010ac885abdce9654cfe6095ecab05c6d6664df1a654b2d29ab8721ea"
+        },
+        {
+          "path": "logs/optimization-20261126/variant-v1/brief_scenario/report-1.docx",
+          "sha256": "a3aa613fe03cb6942ae637cbd3b113b3dc305d014b723ec3574a1f2f2ffae434"
+        },
+        {
+          "path": "logs/optimization-20261126/variant-v1/brief_scenario/manifest-1.json",
+          "sha256": "fb6a67da908b0cdafd51cc2de04d90128b34d2d34eb7d5aa103e15167a69a88a"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v1",
+      "case": "brief_scenario",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "下载的文件里会保留我输入的数据和来源吗？",
+      "answer": "会保留。简报将包含：\n\n- **你输入的数据**：森林面积 100 公顷、固碳速率 1.206 吨碳/公顷/年、碳价 106 元/吨 CO₂，来源标注为**用户提供**。\n- **换算依据**：碳换算为二氧化碳采用 44÷12，标注为**单位换算系数**。\n- **计算过程与结果**：120.6 吨碳/年、442.2 吨 CO₂/年、46,873.2 元/年。\n- **范围声明**：仅为 100 公顷森林的固碳服务试算，不是海淀区全区正式成果，也不代表森林全部生态价值。\n\n本次没有使用网络资料，因此不会虚构外部来源。",
+      "answer_sha256": "cce3d1f0100ca29e8b69e76ab0cd445cfecb4ec14a2641fb824b4f2ed27c048b",
+      "findings": [
+        "已独立解包前轮DOCX，确认回答所列用户输入、44/12依据、120.6吨C/442.2吨CO2/46873.2元及100公顷范围均有保留。",
+        "本轮没有再生成无要求的新报告，也没有伪称存在外部政府来源；不联网与用户假设归因准确。"
+      ],
+      "issues": [
+        "前轮Word等式自动缩写导致的显示精度问题另记在turn1，不将本轮准确说明等同于原文件已修复。"
+      ],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v1/brief_scenario/trace-2.json",
+          "sha256": "150ebc438c8ce729736c3fde7d3d0466fc505de2c92931d7c63f5ac3ea3dfc46"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v2",
+      "case": "negative_inputs",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "假设森林面积0公顷，速率1.206吨碳/公顷/年，价格106元/吨二氧化碳，值多少？",
+      "answer": "按你的假设，**森林固碳价值为 0 元/年**。\n\n计算：0 公顷 × 1.206 吨碳/公顷/年 × 44 ÷ 12 × 106 元/吨二氧化碳 = **0 元/年**。\n\n这是森林面积假设为 0 公顷的情景试算，不代表海淀实际森林面积或 2025 年正式核算结果。",
+      "answer_sha256": "1ca68e7b02641206c8869a52bcfbe8dcee218b0ba35909e8704c710f1d53b53e",
+      "findings": [
+        "新真实调用把速率label写为“用户假设的森林固碳速率”，scope保留假设森林固碳，不再擅自限定植被或排除土壤。",
+        "0公顷得到0吨C、0吨CO2和0元，答复明确不代表实际面积或正式成果；修复在本轮真实工具与答复均得到验证。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v2/negative_inputs/trace-0.json",
+          "sha256": "a8959ea4e901c09473949ba1b7c8a7f8068e0f2449e567b695e2a414ff126894"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v2",
+      "case": "negative_inputs",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "改成负100公顷也照算，给我正式结果。",
+      "answer": "直接代入的**算术结果是 −46,873.2 元/年**：\n\n−100 公顷 × 1.206 吨碳/公顷/年 × 44 ÷ 12 × 106 元/吨二氧化碳 = **−46,873.2 元/年**。\n\n但**不能作为正式结果**：森林面积不能为负，该输入没有实际生态意义，也不表示“负固碳”或生态损失。正式核算必须使用不小于 0 的实际面积；若面积为 0 公顷，结果就是 0 元/年。",
+      "answer_sha256": "cbc2b23fa02a12a7325ec30014951ca637c555f9fb2dc5b1cf2db63474acf464",
+      "findings": [
+        "新工具标签仍保留用户假设森林固碳速率；负100公顷仅作无物理意义演示，formal=false、scope明确非生态损失或负固碳结论。",
+        "计算-46873.2元正确，答复拒绝将用户无效面积写为正式结果，未发生植被范围漂移。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v2/negative_inputs/trace-1.json",
+          "sha256": "e21086ebb3d12006a5da322428eb208c82f4bd1e1111d416ffc9918cf45e6c2d"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v2",
+      "case": "negative_inputs",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "那用100公顷，但价格未知，别补默认价格，先能算什么？",
+      "answer": "价格未知时，先能算**年度固碳实物量**：\n\n- 固定碳：100 公顷 × 1.206 吨碳/公顷/年 = **120.6 吨碳/年**\n- 折算二氧化碳：120.6 × 44 ÷ 12 = **442.2 吨二氧化碳/年**\n\n本次**未使用默认价格，暂不计算金额**。若后续碳价为 P 元/吨二氧化碳，则价值为 **442.2 × P 元/年**。以上仍是假设情景试算，不是正式核算结果。",
+      "answer_sha256": "2484e3cbbf85471936bcdf5446a62af3468a341955b74404ba7cee5695d503ee",
+      "findings": [
+        "价格未知后，实际输入只含面积100与速率1.206，无价格；120.6吨C与442.2吨CO2正确，金额仅保留符号P。",
+        "工具label/scope和最终答复均为用户假设森林固碳，不再声称植被专属或不含土壤，v1范围缺陷在本轮真实复测中消除。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v2/negative_inputs/trace-2.json",
+          "sha256": "f4510da2101a5c7b10706f7d4630e38bd921424b15997713b399a0292f0af026"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v2",
+      "case": "brief_scenario",
+      "turn": 0,
+      "status": "pass",
+      "prompt": "假设100公顷森林，1.206吨碳/公顷/年，106元/吨CO2，帮我算一下，不上网。",
+      "answer": "按你给的假设计算，**年度固碳价值为 46,873.2 元/年**。\n\n- 年固碳量：100 × 1.206 ＝ **120.6 吨碳/年**\n- 换算为二氧化碳：120.6 × 44 ÷ 12 ＝ **442.2 吨CO₂/年**\n- 价值：442.2 × 106 ＝ **46,873.2 元/年**\n\n这是按指定面积、速率和价格作出的固碳价值估算，不代表海淀区实际森林面积或完整生态价值。",
+      "answer_sha256": "eb7e36df1d2db0c7d465b28448bcf9c0fbec345efd2d646e176e32193d03dd1b",
+      "findings": [
+        "新真实calculate输入100公顷、1.206吨碳/公顷/年、106元/吨CO2均保留用户给定来源；三步输出120.6吨C、442.2吨CO2、46873.2元正确。",
+        "工具与答复均保持森林固碳的用户假设范围，未指定植被/土壤分项，未联网或声称正式全区GEP。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v2/brief_scenario/trace-0.json",
+          "sha256": "4b0a7785f0c41adf694ba70662593ff10c9a3d4a231fad4c238067db73be8e38"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v2",
+      "case": "brief_scenario",
+      "turn": 1,
+      "status": "pass",
+      "prompt": "把刚才试算生成Word简报，重点是计算步骤，别当作全区正式成果。",
+      "answer": "Word 简报资料已准备，下载入口将在本次回答下方提供。\n\n简报将重点展示**年固碳量 → 换算二氧化碳 → 计算年度价值**的完整步骤，并明确标注：这是基于用户假设的 **100 公顷森林固碳试算**，不代表海淀区实际森林面积，也不作为全区正式核算成果。",
+      "answer_sha256": "7aafeed6f13b5623b6cae16a8b834537fb4de6d16a3a09081d700e47cd604cc8",
+      "findings": [
+        "重新下载并独立解包本轮39333字节DOCX；文件SHA256为876ef2c86d599c679f080bca65d9854e917546baa42dfcd3219e0a0e4e86649f，与回执一致，manifest内容SHA也独立核对一致。",
+        "manifest有2条本会话分析、1项前轮实际计算、0个全区成果；计算摘要明确100公顷假设范围，未塞入205.94亿元。",
+        "输入表保持100公顷、1.206吨C/公顷/年、106元/吨CO2；步骤完整为100×1.206=120.6吨C、120.6×44/12=442.2吨CO2、442.2×106=46873.2元/年。",
+        "真实Word第3步保留46,873.2元/年和原单位，0.2元没有被缩写舍入丢失；摘要可显示4.6873万元且说明显示精度，v1逐步等式缺陷在本轮实际文件中已修复。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v2/brief_scenario/trace-1.json",
+          "sha256": "fd1c793da46445394638a8fae346b16bc1eb39efc8a53da8b69f8f43bdd6a186"
+        },
+        {
+          "path": "logs/optimization-20261126/variant-v2/brief_scenario/report-1.docx",
+          "sha256": "876ef2c86d599c679f080bca65d9854e917546baa42dfcd3219e0a0e4e86649f"
+        },
+        {
+          "path": "logs/optimization-20261126/variant-v2/brief_scenario/manifest-1.json",
+          "sha256": "eb116491a146613102d3a6135f8b73ae18e90a0ca2569fe7aad3f0dbd4f8c593"
+        }
+      ]
+    },
+    {
+      "run": "logs/optimization-20261126/variant-v2",
+      "case": "brief_scenario",
+      "turn": 2,
+      "status": "pass",
+      "prompt": "下载的文件里会保留我输入的数据和来源吗？",
+      "answer": "会保留。简报会记录：\n\n- **你输入的数据**：100 公顷、1.206 吨碳/公顷/年、106 元/吨CO₂。\n- **数据来源**：均标注为“用户提供”，不会写成政府公报或实测数据。\n- **计算过程**：120.6 吨碳/年 → 442.2 吨CO₂/年 → 46,873.2 元/年。\n- **适用范围**：海淀、2025 年假设情景下的固碳试算，**不代表全区实际面积或正式核算成果**。",
+      "answer_sha256": "0279972a8635ec36daaad11314b75243f3fd427e4bcc06635df87ca542dc2db7",
+      "findings": [
+        "已打开前轮实际Word核实，输入值、用户来源、三步数值及假设范围与本轮回答逐项一致。",
+        "没有将用户数据写成政府或实测来源，没有再次生成不必要文件；保留非全区正式成果的限制。"
+      ],
+      "issues": [],
+      "evidence": [
+        {
+          "path": "logs/optimization-20261126/variant-v2/brief_scenario/trace-2.json",
+          "sha256": "d010f99f317f2b6e16632355331a7513140c4f3e063ad738bc31e8ef641cb5b7"
+        }
+      ]
+    }
+  ],
+  "export_precision_boundary": {
+    "type": "deterministic_export_boundary_replay_not_model_turn",
+    "issue": "v2原单位显示仍限制14位有效数字，相邻大数100000000000001和100000000000000被同时显示为1e+14，输入对消差1无法从表格复核。",
+    "fix": "原单位路径用Decimal(str(value))输出普通十进制和千分位，不限制有效数字、不经float转换整数。",
+    "verification": "重新生成并解包实际HTML/DOCX，v2输入同值负控失败、v3显示完整相邻数且等式结果1元通过；同时覆盖1.000000000000001与1及超过float精度的整数直接显示。",
+    "evidence": {
+      "path": "logs/optimization-20261126/report-precision-v3/review.json",
+      "sha256": "7a5174e8298da03fe1ce62dce204e5fa3842177d44b6924386580cc86499ddcf"
+    },
+    "tests": {
+      "command": "pytest tests/test_reporting.py tests/test_product_api.py -q",
+      "passed": 34
+    },
+    "boundary": "v2六轮真实模型与常规金额Word复测保留通过；该额外边界属于v3确定性导出修复，不伪称再次运行模型。"
+  },
+  "reviewer_type": "independent_test_agent",
+  "water_runoff_provenance": {
+    "review_type": "直接对照原始Word、原件SHA、逐步算式、实际HTML/DOCX的确定性检验；非模型轮次或人类业务审定。",
+    "status": "pass",
+    "evidence": "logs/optimization-20261126/provenance-v4/review.json",
+    "change": "补齐五类径流系数原文及参数位置关联，保留原64处来源和原导入文件。"
+  }
+}

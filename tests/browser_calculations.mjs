@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("../third_party/nanobot/webui/node_modules/playwright");
 const root = fileURLToPath(new URL("../", import.meta.url));
 const base = process.argv[2] || "http://127.0.0.1:8780";
+const output = process.env.GEP_UI_TEST_OUTPUT || "logs";
 const python = process.env.GEP_PYTHON || "/data/heyuhang/gep_env/bin/python";
 
 // Importing mcp_server creates its service, so GEP_DATA must be set before import.
@@ -128,7 +129,7 @@ fixture.display.unshift({
   links: [{ title: "旧记录的来源", url: "https://example.org/forest" }],
 });
 
-await mkdir(new URL("../logs/", import.meta.url), { recursive: true });
+await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -205,13 +206,13 @@ try {
   assert.match(numericText(await project.locator(".calculation-steps").innerText()), /7853\.472/);
   await page.locator("#chat-input").focus();
   await project.evaluate((element) => element.scrollIntoView({ block: "start" }));
-  await page.screenshot({ path: "logs/ui-calculations.png" });
+  await page.screenshot({ path: `${output}/ui-calculations.png` });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await project.evaluate((element) => element.scrollIntoView({ block: "start" }));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.equal(await project.evaluate((element) => element.scrollWidth > element.clientWidth + 1), false);
-  await page.screenshot({ path: "logs/ui-calculations-mobile.png" });
+  await page.screenshot({ path: `${output}/ui-calculations-mobile.png` });
 
   currentEvents = fixture.boundary;
   await page.fill("#chat-input", "年降雨量乘面积再乘工程造价，可以当作生态价值吗？");
@@ -289,7 +290,7 @@ try {
   await unlabeled.locator(".calculation-formula summary").first().click();
   await page.locator("#chat-input").focus();
   await legacy.evaluate((element) => element.scrollIntoView({ block: "start" }));
-  await page.screenshot({ path: "logs/ui-calculations-readable.png" });
+  await page.screenshot({ path: `${output}/ui-calculations-readable.png` });
 
   await page.reload();
   await page.waitForSelector("#history button");
@@ -301,7 +302,7 @@ try {
   await legacy.evaluate((element) => element.scrollIntoView({ block: "start" }));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.equal(await legacy.evaluate((element) => element.scrollWidth > element.clientWidth + 1), false);
-  await page.screenshot({ path: "logs/ui-calculations-readable-mobile.png" });
+  await page.screenshot({ path: `${output}/ui-calculations-readable-mobile.png` });
   assert.deepEqual(subjectRequests, []);
   assert.deepEqual(errors, []);
   console.log("PASS: real trial/auxiliary calculations, numeric substitutions, readable labels/units, legacy precision and raw records, inputs and sources, partial/missing scope, diagnostic purpose, local history, keyboard toggles, mobile layout; no formal-data writes or model calls.");

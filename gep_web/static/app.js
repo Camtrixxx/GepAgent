@@ -1,6 +1,6 @@
 import { readEvents } from "./stream.mjs";
-import { calculationLabels, displayLabel, displayUnit, legacyCalculation, precise, readableExpression } from "./calculation.mjs";
-import { createResultsUI, comparisonHTML, reportLinkHTML } from "./results.mjs";
+import { applyCalculationUpdates, calculationLabels, calculationReviewNotice, displayLabel, displayUnit, legacyCalculation, precise, readableExpression } from "./calculation.mjs";
+import { createResultsUI, calculationSummaryHTML, comparisonHTML, reportLinkHTML, resultValue } from "./results.mjs";
 
 const $ = (s, root = document) => root.querySelector(s);
 const esc = (s) =>
@@ -351,7 +351,7 @@ function activityHTML(turn) {
   const events = turn.events || [],
     running = st.busy && st.chat?.turns.at(-1) === turn;
   if (!events.length && !running) return "";
-  return `<details class="activity" ${(turn.activityOpen ?? running) ? "open" : ""}><summary>${running ? '<span class="spinner"></span>' : icon("check")}<span>${running ? esc(turn.status || "正在查找资料…") : turn.error ? "查找过程 · 本次未完成" : `已完成 ${events.filter((e) => e.state === "done").length} 项查找与核对`}</span>${icon("chevron")}</summary><div class="activity-list">${events.map((e) => {
+  return `<details class="activity" ${(turn.activityOpen ?? running) ? "open" : ""}><summary>${running ? '<span class="spinner"></span>' : icon("check")}<span>${running ? esc(turn.status || "正在处理问题…") : turn.error ? "处理过程 · 本次未完成" : `已完成 ${events.filter((e) => e.state === "done").length} 项操作`}</span>${icon("chevron")}</summary><div class="activity-list">${events.map((e) => {
     const seconds = Number.isFinite(e.duration_seconds) && e.duration_seconds >= 0 ? Math.ceil(e.duration_seconds) : null;
     const duration = seconds === null ? "" : e.duration_seconds < 1 ? "不到1秒" : seconds < 60 ? `${seconds}秒` : `${Math.floor(seconds / 60)}分${seconds % 60}秒`;
     const stateLabel = e.state === "error" ? (e.kind === "search" ? " · 未取得结果" : " · 未完成") : e.state === "interrupted" ? " · 已中止" : "";
@@ -400,6 +400,8 @@ function calculationsHTML(turn) {
   if (!events.length) return "";
   return `<div class="conversation-calculations">${events.map((event, i) => {
     const c = event.calculation;
+    const superseded = c.review_status === "superseded";
+    const reviewNotice = calculationReviewNotice(c);
     const estimate = ["auxiliary", "trial", "scenario"].includes(c.kind);
     const notice = [estimate ? "这是本次分析的计算记录，不会自动替换区域成果。" : "", c.notice].filter(Boolean).join(" ");
     const open = turn.calculationsOpen?.[event.id] ?? i === events.length - 1;
@@ -408,9 +410,11 @@ function calculationsHTML(turn) {
     const inputHTML = (input) => `<div class="calculation-input"><div><strong>${esc(displayLabel(input, c.inputs.indexOf(input), true))}</strong><span>${precise(input.value, true)} ${esc(displayUnit(input.unit))}</span></div>
       ${input.basis ? `<p>${esc(input.basis)}</p>` : ""}</div>`;
     return `<details class="conversation-calculation" data-calculation="${esc(event.id)}" ${open ? "open" : ""}>
-      <summary>${icon("trace")}<span>查看计算过程<span class="calculation-caption">${esc(c.title)}</span></span>
-      ${c.kind !== "auxiliary" && c.result?.value != null ? `<span class="calculation-total">${money(c.result.value)} / 年</span>` : ""}${icon("chevron")}</summary>
+      <summary>${icon("trace")}<span>${superseded ? "已更正的计算过程" : "查看计算过程"}<span class="calculation-caption">${esc(c.title)}</span></span>
+      ${!superseded && c.kind !== "auxiliary" && c.result?.value != null ? `<span class="calculation-total">${c.kind==="statistical_aggregation"?esc(resultValue({...c.result,kind:c.kind})):`${money(c.result.value)} / 年`}</span>` : ""}${icon("chevron")}</summary>
       <div class="calculation-body">
+        ${reviewNotice ? `<p class="catalog-caution calculation-review" role="note">${esc(reviewNotice)}</p>` : ""}
+        ${calculationSummaryHTML(c)}
         ${c.purpose ? `<p class="calculation-purpose">${esc(c.purpose)}</p>` : ""}
         ${c.scope || c.method ? `<p class="calculation-meta">${esc([c.scope, c.method].filter(Boolean).join(" · "))}</p>` : ""}
         ${notice ? `<p class="calculation-notice">${esc(notice)}</p>` : ""}
@@ -446,14 +450,20 @@ function renderChat() {
     )
     .join("");
 }
-function updateTurn(turn, index) {
+function updateTurn(turn, index, answerOnly = false) {
   // Completion refreshes can finish after a user has opened another chat.
   if (st.chat?.turns[index] !== turn) return;
   const scroll = $("#conversation-scroll"),
     atBottom =
       scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 140;
   const node = $(`[data-turn="${index}"]`);
-  if (node) node.innerHTML = turnHTML(turn);
+  if (node) {
+    // Streaming words must not recreate maps, tables or a user's expanded
+    // calculation inputs on every chunk. Tool/status changes still repaint
+    // the complete turn so the visible activity remains accurate.
+    if (answerOnly) node.querySelector(".answer").innerHTML = markdown(turn.answer);
+    else node.innerHTML = turnHTML(turn);
+  }
   if (atBottom) scroll.scrollTop = scroll.scrollHeight;
 }
 function setBusy(busy) {
@@ -497,7 +507,13 @@ async function sendChat(text) {
   $("#conversation-scroll").scrollTop = $("#conversation-scroll").scrollHeight;
   st.controller = new AbortController();
   let finished = false,
-    lastPaint = 0;
+    lastPaint = 0,
+    paintTimer = null;
+  const paintAnswer = () => {
+    paintTimer = null;
+    updateTurn(turn, index, true);
+    lastPaint = Date.now();
+  };
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -519,6 +535,7 @@ async function sendChat(text) {
         const existing = turn.events.find((e) => e.id === event.id);
         if (existing) Object.assign(existing, event);
         else turn.events.push(event);
+        applyCalculationUpdates(turn.events, event.calculation_updates);
         turn.status =
           event.state === "running" ? `${event.label}…` : "正在整理资料…";
       }
@@ -534,12 +551,23 @@ async function sendChat(text) {
         finished = true;
         turn.inProgress = false;
         turn.error = event.message;
+        // A failed final model request can follow useful completed tools. The
+        // server still saves that analysis, so keep its trace reachable here.
+        if (event.analysis_id) turn.analysis_id = event.analysis_id;
       }
       if (event.type !== "heartbeat") scheduleChatSave();
-      if (
-        event.type !== "heartbeat" &&
-        (event.type !== "delta" || Date.now() - lastPaint > 65)
-      ) {
+      if (event.type === "delta") {
+        const remaining = Math.max(0, 65 - (Date.now() - lastPaint));
+        if (!remaining) {
+          clearTimeout(paintTimer);
+          paintAnswer();
+        } else if (paintTimer === null) {
+          // Paint even if the next network chunk takes seconds to arrive.
+          paintTimer = setTimeout(paintAnswer, remaining);
+        }
+      } else if (event.type !== "heartbeat") {
+        clearTimeout(paintTimer);
+        paintTimer = null;
         updateTurn(turn, index);
         lastPaint = Date.now();
       }
@@ -557,6 +585,7 @@ async function sendChat(text) {
         ? "已停止生成。已经完成的资料核对会保留。"
         : e.message;
   } finally {
+    clearTimeout(paintTimer);
     turn.inProgress = false;
     for (const e of turn.events)
       if (e.state === "running") e.state = "interrupted";
@@ -1177,7 +1206,8 @@ resultsUI = createResultsUI({
     closeDetail(); showView("chat"); $("#chat-input").value = text; $("#chat-input").focus();
   },
   renderCalculation(c) {
-    return `<ol class="calculation-steps">${calculationStepsHTML(c)}</ol>${c.inputs?.length ? `<details class="calculation-data"><summary>输入数据与依据 · ${c.inputs.length} 项</summary><div class="calculation-inputs">${c.inputs.map((p,i)=>`<div class="calculation-input"><div><strong>${esc(displayLabel(p,i,true))}</strong><span>${precise(p.value,true)} ${esc(displayUnit(p.unit))}</span></div><p>${esc(p.basis || "")}</p></div>`).join("")}</div></details>` : ""}`;
+    const reviewNotice = calculationReviewNotice(c);
+    return `${reviewNotice ? `<p class="catalog-caution calculation-review" role="note">${esc(reviewNotice)}</p>` : ""}<ol class="calculation-steps">${calculationStepsHTML(c)}</ol>${c.inputs?.length ? `<details class="calculation-data"><summary>输入数据与依据 · ${c.inputs.length} 项</summary><div class="calculation-inputs">${c.inputs.map((p,i)=>`<div class="calculation-input"><div><strong>${esc(displayLabel(p,i,true))}</strong><span>${precise(p.value,true)} ${esc(displayUnit(p.unit))}</span></div><p>${esc(p.basis || "")}</p></div>`).join("")}</div></details>` : ""}`;
   },
   renderRemote: remoteSensingHTML,
   renderMarkdown: markdown,

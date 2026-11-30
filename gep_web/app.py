@@ -16,6 +16,7 @@ import logging
 import re
 import sys
 import threading
+from copy import deepcopy
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
@@ -166,8 +167,17 @@ def xuannv_record(record_id: str, filename: str, request: Request):
 @app.get("/api/overview")
 @locked
 def overview(region: str = "海淀", year: int = 2025):
-    s = svc
     region = norm_region(region)
+    db = svc.store.db
+    # total_changes catches edits through this connection; data_version catches
+    # committed changes from the CLI/MCP or any other database connection.
+    revision = (db.total_changes, db.execute("PRAGMA data_version").fetchone()[0])
+    return deepcopy(_overview(svc, region, year, revision))
+
+
+@functools.lru_cache(maxsize=32)
+def _overview(s, region, year, revision):
+    """Reuse unchanged formal computations, never a visitor's chat or scenario."""
     rows, total, partial = [], 0.0, 0.0
     for code, reg in s.kb.meta["subjects"].items():
         m = s.kb.method_for(code, region)

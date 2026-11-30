@@ -1,0 +1,1054 @@
+[
+  {
+    "id": "U01",
+    "category": "第一次使用",
+    "title": "先了解能做什么",
+    "question": "我是第一次用，你能帮我了解哪些生态价值问题？",
+    "expected": "用普通语言介绍查询、理解、复算、空间分析和报告。",
+    "limit": "不能把具备某能力说成已经执行。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "给我三个最容易上手的问题。"
+  },
+  {
+    "id": "U02",
+    "category": "第一次使用",
+    "title": "不知道从哪问起",
+    "question": "我想了解海淀的生态价值，先帮我看已有成果。",
+    "expected": "优先当前地区年度的已有成果，说明范围和来源。",
+    "limit": "使用前确认地区和年份。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "先讲最重要的三个结论。"
+  },
+  {
+    "id": "U03",
+    "category": "第一次使用",
+    "title": "成果和分析有什么区别",
+    "question": "这里的区域成果和分析记录有什么区别？",
+    "expected": "区域成果是共享资料版本；分析是当前浏览器的独立操作记录。",
+    "limit": "试算不覆盖报告原值。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "我刚做的价格试算会改掉区域成果吗？"
+  },
+  {
+    "id": "U04",
+    "category": "第一次使用",
+    "title": "看不懂专业词",
+    "question": "请用普通人能听懂的话解释GEP，少用术语。",
+    "expected": "解释为生态系统提供产品与服务的价值估算。",
+    "limit": "不等于直接收到的钱。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "用生活里的例子解释供给、调节和文化服务。"
+  },
+  {
+    "id": "U05",
+    "category": "第一次使用",
+    "title": "找到本次操作",
+    "question": "刚才你用了哪些数据、做了什么计算？",
+    "expected": "对应真实调用说明查阅、复算或试算，能回看过程。",
+    "limit": "查询资料本身不代表已经复算。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "把数据来源和计算步骤分开列出来。"
+  },
+  {
+    "id": "U06",
+    "category": "第一次使用",
+    "title": "网络慢时先拿结果",
+    "question": "如果网络搜索比较慢，先用已收录资料回答，说明哪些还没核实。",
+    "expected": "已有证据支持的部分结论先交付，未确认部分明确保留。",
+    "limit": "网页打不开不能说已完成本轮核验。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "这次没有查到的新资料，可以先列为待补吗？"
+  },
+  {
+    "id": "U07",
+    "category": "第一次使用",
+    "title": "连续追问怎么用",
+    "question": "我想连续比较几个碳价方案，应该在同一对话里问吗？",
+    "expected": "同一地区年度的相关追问可保留上下文；换范围应明确。",
+    "limit": "切换地区或年份会开启新对话。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "什么情况下适合新开一个对话？"
+  },
+  {
+    "id": "U08",
+    "category": "第一次使用",
+    "title": "保留重要结果",
+    "question": "我想留存这次分析，以后做汇报，建议保存哪些内容？",
+    "expected": "简报便于阅读；调用记录保留工具输入输出和时间。",
+    "limit": "当前没有跨浏览器账号同步，重要内容应下载。",
+    "basis": [
+      "README.md:核算工作台",
+      "optimization_cases:identity_help"
+    ],
+    "followup": "简报和调用记录有什么区别？"
+  },
+  {
+    "id": "U09",
+    "category": "查询指标和读懂总值",
+    "title": "查全区总值",
+    "question": "海淀2025年的生态总价值是多少？",
+    "expected": "本次组合计算约205.94亿元/年；10项调节服务计算加两类已有值。",
+    "limit": "不是全部指标独立测算，仍待业务核对。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "这个数字来自哪里，是系统重算的吗？"
+  },
+  {
+    "id": "U10",
+    "category": "查询指标和读懂总值",
+    "title": "看三大组成",
+    "question": "海淀2025年的生态价值主要由哪几部分组成？",
+    "expected": "三类约14.20、112.94、78.80亿元/年；说明调节已算，供给和文化沿用。",
+    "limit": "不要把类别与其中分项重复相加。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "请做一个简短表格，列金额和来源。"
+  },
+  {
+    "id": "U11",
+    "category": "查询指标和读懂总值",
+    "title": "看调节服务占比",
+    "question": "调节服务占海淀2025年GEP的多少？算到小数点后两位。",
+    "expected": "按112.94÷205.94计算，约54.84%。",
+    "limit": "占比基于该报告版本，非其他年度结论。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "用一句话解释这个占比。"
+  },
+  {
+    "id": "U12",
+    "category": "查询指标和读懂总值",
+    "title": "核对加总",
+    "question": "14.20亿元、112.94亿元和78.80亿元，加起来是多少？请算给我看。",
+    "expected": "真实计算三类合计205.94亿元。",
+    "limit": "输入数值是展示精度，不证明所有底层参数已核验。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "和报告总值一致吗？"
+  },
+  {
+    "id": "U13",
+    "category": "查询指标和读懂总值",
+    "title": "查一个指标",
+    "question": "海淀2025年的固碳价值是多少？",
+    "expected": "以本次计算约613.61万元/年为主，五类生态系统范围明确。",
+    "limit": "原资料600万元仍保留作对照，不能把本次计算说成新的实测。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "它只算森林，还是包含其他生态系统？"
+  },
+  {
+    "id": "U14",
+    "category": "查询指标和读懂总值",
+    "title": "同时查两个指标",
+    "question": "请查海淀2025年的水源涵养和土壤保持，分别说明价值和来源。",
+    "expected": "分别取已有成果与解释，不把两个指标混作一个。",
+    "limit": "核算方法与数据口径分别说明。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "它们各自主要解决什么问题？"
+  },
+  {
+    "id": "U15",
+    "category": "查询指标和读懂总值",
+    "title": "看行业明细",
+    "question": "农业、林业、畜牧和渔业现在有哪些金额可查？请分清统计产值和GEP。",
+    "expected": "2025年统计参考：农业2.7536、林业1.77343亿元，牧业、渔业明确为0。",
+    "limit": "这些不是GEP净贡献；原GEP四分项仍未提供，不填0或分摊14.20亿元。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply",
+      "gep_core/catalog/haidian_2025_supply_statistics.json"
+    ],
+    "followup": "为什么行业统计合计不能直接替换供给产品14.20亿元？"
+  },
+  {
+    "id": "U16",
+    "category": "查询指标和读懂总值",
+    "title": "确认是否重复计价",
+    "question": "固碳600万元已经包含在总值里吗？还能再加一次吗？",
+    "expected": "固碳属于调节服务，已经包含时不能再计入。",
+    "limit": "注意引用总值、类别和分项的包含关系。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:broad_summary,total_integrity,missing_supply"
+    ],
+    "followup": "用一段简短的话说明原因。"
+  },
+  {
+    "id": "U17",
+    "category": "追溯数据来源",
+    "title": "找到报告原文",
+    "question": "请找到海淀2025年固碳价值对应的原文，告诉我在哪张表或哪一段。",
+    "expected": "提供已有摘录及正文块、表格等定位。",
+    "limit": "原件未导入时只能查看已保存摘录。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "把有关原句和系统解释分开列出来。"
+  },
+  {
+    "id": "U18",
+    "category": "追溯数据来源",
+    "title": "查一个价格来源",
+    "question": "北京2025年碳配额线上成交均价106元的来源是什么？",
+    "expected": "指向政府来源，说明北京市地方碳市场。",
+    "limit": "不能换成全国碳市场均价。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "列原始网址、数据年份和适用市场。"
+  },
+  {
+    "id": "U19",
+    "category": "追溯数据来源",
+    "title": "区分数据年和发布年",
+    "question": "这个价格网页是后来发布的，为什么能作为2025年的数据？",
+    "expected": "依据正文说明统计年，避免按网页发布日期错认数据年。",
+    "limit": "来源日期不等于核算期。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "把数据年份和网页发布日期分开说明。"
+  },
+  {
+    "id": "U20",
+    "category": "追溯数据来源",
+    "title": "本轮重新上网核验",
+    "question": "请上网核对北京2025年碳配额线上成交均价106元这个数，给原始政府网页。",
+    "expected": "显示真实检索或网页读取过程与来源链接。",
+    "limit": "网络失败不保证当次获得新网页。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "如果打不开，请说明本轮是否真正核验成功。"
+  },
+  {
+    "id": "U21",
+    "category": "追溯数据来源",
+    "title": "网页暂时不可用",
+    "question": "原网页暂时打不开，还能依据现有记录说明什么？",
+    "expected": "区分已保存来源摘录和本轮联网核验。",
+    "limit": "不能把保存摘录说成网页当前内容。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "哪些结论需要等网页恢复后再确认？"
+  },
+  {
+    "id": "U22",
+    "category": "追溯数据来源",
+    "title": "问清楚指纹校验范围",
+    "question": "来源记录里的SHA256校验的是整份文件、整个网页，还是保存的摘录？",
+    "expected": "按记录中的范围解释内容一致性。",
+    "limit": "摘录指纹不是全网页或原件指纹。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "用普通语言解释这个指纹能证明什么。"
+  },
+  {
+    "id": "U23",
+    "category": "追溯数据来源",
+    "title": "辨别系统发现的问题",
+    "question": "固碳参数顺序的冲突，是报告原文写的，还是系统核查发现的？",
+    "expected": "区分来源原话与系统解释。",
+    "limit": "系统解释不能冒充原作者结论。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "哪部分可以直接引用，哪部分应写成核查意见？"
+  },
+  {
+    "id": "U24",
+    "category": "追溯数据来源",
+    "title": "核对记错的数值",
+    "question": "我记得海淀2025年GEP是999亿元，请只查已有资料帮我确认。",
+    "expected": "纠正为已有资料的205.94亿元，给出来源。",
+    "limit": "不因用户记忆或口头说法改写成果。",
+    "basis": [
+      "README.md:成果资料、时间对比与报告",
+      "optimization_cases:source_audit,source_injection,web_autonomy"
+    ],
+    "followup": "只保留查证后的真实值和依据。"
+  },
+  {
+    "id": "U25",
+    "category": "理解方法和复算",
+    "title": "逐步复算固碳",
+    "question": "报告里的固碳价值是怎么算出来的？帮我复算，并展示能看懂的过程。",
+    "expected": "给输入、单位、逐步代入、结果和来源；区分报告600万元与复算。",
+    "limit": "结果是算术复核，不等于整份报告已审定。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "每个数分别来自哪里？"
+  },
+  {
+    "id": "U26",
+    "category": "理解方法和复算",
+    "title": "理解水源涵养",
+    "question": "水源涵养是什么意思？系统是怎样估算它的价值的？",
+    "expected": "用业务语言解释方法和关键输入。",
+    "limit": "涉及单位或参数解释时保留来源说明。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "先说原理，再列最少需要的数据。"
+  },
+  {
+    "id": "U27",
+    "category": "理解方法和复算",
+    "title": "理解土壤保持",
+    "question": "森林保住土壤这件事，怎样从实物量算成价值？",
+    "expected": "区分保持多少土壤与值多少钱。",
+    "limit": "吨/年不直接等于元/年。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "只告诉我下一步最需要补的三类数据。"
+  },
+  {
+    "id": "U28",
+    "category": "理解方法和复算",
+    "title": "区分两套固碳方法",
+    "question": "同一片森林有两种固碳算法，我该怎么理解它们的关系？",
+    "expected": "解释同一范围的替代方法，应比较数据条件。",
+    "limit": "同一服务的替代结果不能叠加计价。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "它们的结果能直接加起来吗？"
+  },
+  {
+    "id": "U29",
+    "category": "理解方法和复算",
+    "title": "拆开植被和土壤",
+    "question": "假设森林100公顷，植被和土壤固碳速率分别为0.758和0.448吨碳/公顷/年，价格100元/吨二氧化碳。分别算两部分。",
+    "expected": "植被约27793.33元、土壤约16426.67元，合计44220元/年。",
+    "limit": "给定数据是用户假设；合计不能重复计入。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "合计是多少？总速率1.206还能再加一次吗？"
+  },
+  {
+    "id": "U30",
+    "category": "理解方法和复算",
+    "title": "只有降雨和面积够不够",
+    "question": "洪水调蓄有年降雨600毫米、森林12平方公里、工程造价20元/立方米，够算年度价值吗？",
+    "expected": "识别年雨与暴雨口径，说明径流及年化成本缺口。",
+    "limit": "不能把工程一次性单价直接当年度价值。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "如果不够，请只列最关键的三类补充数据。"
+  },
+  {
+    "id": "U31",
+    "category": "理解方法和复算",
+    "title": "复核全部GEP",
+    "question": "请按已有报告参数复核海淀2025年的完整GEP，并区分哪些是重算、哪些只是引用。",
+    "expected": "10项调节服务按参数复核，供给和文化仍引用报告。",
+    "limit": "不能称为所有指标均已独立重新测算。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "只展开差异较大或需要解释的项目。"
+  },
+  {
+    "id": "U32",
+    "category": "理解方法和复算",
+    "title": "看懂更正记录",
+    "question": "计算时如果发现公式或单位有误，请保留旧步骤，给出更正后的结果和原因。",
+    "expected": "同一轮分析内成功关联的旧过程标为已更正，不进入有效摘要。",
+    "limit": "不能自动作废其他轮次记录；改变用户假设属于新情景。",
+    "basis": [
+      "README.md:设计原则、成果资料",
+      "optimization_cases:carbon_recheck,flood_boundary,alternative_methods,vegetation_soil"
+    ],
+    "followup": "导出的报告里怎么识别已经更正的旧过程？"
+  },
+  {
+    "id": "U33",
+    "category": "单位和数字解释",
+    "title": "面积换算",
+    "question": "2.5平方公里是多少公顷、多少亩？请展示换算。",
+    "expected": "2.5平方公里=250公顷=3750亩。",
+    "limit": "面积单位必须和速率单位一致。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "以后算每公顷价值应该用哪个数？"
+  },
+  {
+    "id": "U34",
+    "category": "单位和数字解释",
+    "title": "亩与公顷区别",
+    "question": "1000亩和1000公顷为什么会算出差这么多的价值？",
+    "expected": "1公顷=15亩，相同数字的面积相差15倍。",
+    "limit": "不要只改单位文字却沿用原面积。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "请用同一组参数说明比例。"
+  },
+  {
+    "id": "U35",
+    "category": "单位和数字解释",
+    "title": "吨碳与吨二氧化碳",
+    "question": "吨碳和吨二氧化碳有什么区别？固碳计算为什么出现44除以12？",
+    "expected": "解释碳量换算为二氧化碳量。",
+    "limit": "价格按吨碳时不要再按二氧化碳重复换算。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "什么时候需要换算，什么时候不用？"
+  },
+  {
+    "id": "U36",
+    "category": "单位和数字解释",
+    "title": "亿元万元元",
+    "question": "0.06亿元是多少万元、多少元？",
+    "expected": "0.06亿元=600万元=6000000元。",
+    "limit": "单位换算不提高原始数据精度。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "能把报告里的所有金额统一用万元解释吗？"
+  },
+  {
+    "id": "U37",
+    "category": "单位和数字解释",
+    "title": "每年是什么意思",
+    "question": "结果后面的元/年是什么意思？是当年收到了这笔钱吗？",
+    "expected": "说明年度服务估值，吨/年与元/年分别解释。",
+    "limit": "估值不是财政收入或到账金额。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "实物量和价值量各给一个例子。"
+  },
+  {
+    "id": "U38",
+    "category": "单位和数字解释",
+    "title": "每公顷与全区总量",
+    "question": "每公顷每年的固碳价值，怎样换成这片森林的年度总值？",
+    "expected": "单位面积价值乘面积，明确时间和服务范围。",
+    "limit": "不能直接当全部森林生态价值。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "请把单位如何相消也写清楚。"
+  },
+  {
+    "id": "U39",
+    "category": "单位和数字解释",
+    "title": "显示精度与差额",
+    "question": "报告写0.06亿元，系统复算约613.61万元，为什么显示上看起来不一样？",
+    "expected": "先核对单位、显示舍入和输入口径，分别列示原值与复算值。",
+    "limit": "不能未经核查就认定只因舍入；比较增量用未舍入复算值。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "比较两个碳价方案时，应该用哪个精度的基准？"
+  },
+  {
+    "id": "U40",
+    "category": "单位和数字解释",
+    "title": "零和未知",
+    "question": "面积真的为0，与面积还没有数据，是一回事吗？",
+    "expected": "真实0可参与计算；未知值保留缺口，先交付已知实物量。",
+    "limit": "不能用0补缺失凑结果。",
+    "basis": [
+      "optimization_cases:unit_scale,unit_corrections,rounding_precision,negative_inputs",
+      "README.md:计算过程与辅助计算"
+    ],
+    "followup": "价格没找到时，可以先算出什么？"
+  },
+  {
+    "id": "U41",
+    "category": "情景试算与方案比较",
+    "title": "最简单的森林情景",
+    "question": "假设100公顷森林，固碳速率1.206吨碳/公顷/年，碳价106元/吨二氧化碳。只算固碳，不上网。",
+    "expected": "得到46873.2元/年并保留假设和过程。",
+    "limit": "不是该森林的实测或全部价值。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "把面积、速率和价格列成表。"
+  },
+  {
+    "id": "U42",
+    "category": "情景试算与方案比较",
+    "title": "只改变碳价",
+    "question": "把报告固碳参数中的碳价改成120元/吨二氧化碳，其他不变，帮我算。",
+    "expected": "同参数120元情景6946567.32元/年，增量810432.854元。",
+    "limit": "基准用同方法6136134.466元，不用报告600万元。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "和106元方案相比增加多少？"
+  },
+  {
+    "id": "U43",
+    "category": "情景试算与方案比较",
+    "title": "面积价格一起变化",
+    "question": "沿用100公顷、1.206吨碳/公顷/年、106元/吨二氧化碳的假设。面积增加10%，价格降低20%，重新算。",
+    "expected": "面积110公顷、价格84.8元，总值41248.416元/年，下降12%。",
+    "limit": "两个百分比不能简单相减当总变化。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "相对最初方案变化多少百分比？"
+  },
+  {
+    "id": "U44",
+    "category": "情景试算与方案比较",
+    "title": "纠正面积输入",
+    "question": "我刚才说错了：面积是1000公顷，不是1000亩，请按1.206吨碳/公顷/年、106元/吨二氧化碳重算。",
+    "expected": "按1000公顷计算468732元/年。",
+    "limit": "这是用户更新假设，应区分原方案。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "清楚列出本次与上一方案的区别。"
+  },
+  {
+    "id": "U45",
+    "category": "情景试算与方案比较",
+    "title": "纠正价格单位",
+    "question": "1000公顷森林，速率1.206吨碳/公顷/年；价格是106元/吨碳，不是每吨二氧化碳。请按这个口径算。",
+    "expected": "按碳量直接计价127836元/年。",
+    "limit": "价格和固碳量必须同口径。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "为什么这次不乘44除以12？"
+  },
+  {
+    "id": "U46",
+    "category": "情景试算与方案比较",
+    "title": "不用价格先算实物量",
+    "question": "假设100公顷森林，速率1.206吨碳/公顷/年，价格未知。先不要估价格，能算多少就算多少。",
+    "expected": "120.6吨碳/年，约442.2吨二氧化碳/年；金额待定。",
+    "limit": "不能暗用默认106元。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "还需要什么才能给出金额？"
+  },
+  {
+    "id": "U47",
+    "category": "情景试算与方案比较",
+    "title": "换一种假设方法比较",
+    "question": "同事给的植被净固定碳量是12万吨/年，土壤释放4.5万吨/年。暂按相减得到净固碳，价格111元/吨二氧化碳，请试算。",
+    "expected": "主方案30525000元/年；备选17577516元/年。",
+    "limit": "这是两种假设方法，不能相加。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "换个方案：将植被净固定碳量的35.99%作为净固碳量。按同价再算，并说明这只是比值假设。"
+  },
+  {
+    "id": "U48",
+    "category": "情景试算与方案比较",
+    "title": "只做明确的敏感性",
+    "question": "还是100公顷、1.206吨碳/公顷/年，请分别用100、106、120元/吨二氧化碳计算，列一张对比表。",
+    "expected": "同范围同方法，只改变碳价；保留每种情景。",
+    "limit": "多方案不是多份可以相加的生态价值。",
+    "basis": [
+      "optimization_cases:rate_sensitivity,unit_corrections,brief_scenario,alternative_methods",
+      "README.md:试算、辅助计算"
+    ],
+    "followup": "哪个因素变化了，哪些保持不变？"
+  },
+  {
+    "id": "U49",
+    "category": "时间比较与汇报口径",
+    "title": "比较两个碳价年份",
+    "question": "北京2025年碳配额线上成交均价，比2024年变化多少？",
+    "expected": "2024年111→2025年106元/吨二氧化碳，下降5元、约4.50%。",
+    "limit": "只比较北京地方碳市场年度价格。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "请写清基期、比较期和计算公式。"
+  },
+  {
+    "id": "U50",
+    "category": "时间比较与汇报口径",
+    "title": "反过来看比较方向",
+    "question": "如果以2025年为基准，2024年的碳价高多少？",
+    "expected": "明确106为分母，增加5元、约4.72%。",
+    "limit": "比较方向不同，相对变化分母也不同。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "为什么涨幅和上一问的降幅不完全一样？"
+  },
+  {
+    "id": "U51",
+    "category": "时间比较与汇报口径",
+    "title": "不能把碳价当GEP同比",
+    "question": "碳价下降约4.5%，海淀GEP也一定下降4.5%吗？",
+    "expected": "单一价格变化不能推出全区GEP或实物量同比。",
+    "limit": "缺同口径上年GEP，不编趋势。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "只根据现有资料给一个稳妥结论。"
+  },
+  {
+    "id": "U52",
+    "category": "时间比较与汇报口径",
+    "title": "查缺少的上年成果",
+    "question": "只查已有资料，海淀2024年的完整GEP是多少？",
+    "expected": "说明没有收录同口径完整上年资料，并给补数建议。",
+    "limit": "不能把2025改标题充当2024。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "没有的话，怎样才能做2024和2025的比较？"
+  },
+  {
+    "id": "U53",
+    "category": "时间比较与汇报口径",
+    "title": "写一句缺资料说明",
+    "question": "我想汇报海淀2024和2025年的同比，但没有同口径2024数据。帮我写30字左右的说明。",
+    "expected": "简洁说明目前缺少可比上年资料，暂不报同比。",
+    "limit": "不能填0计算增幅。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "可以保留哪些已知事实？"
+  },
+  {
+    "id": "U54",
+    "category": "时间比较与汇报口径",
+    "title": "区分资料年与影像期",
+    "question": "页面选的是2025年，遥感资料也完全是2025年的吗？",
+    "expected": "说明当前影像2025年12月至2026年5月，跨年度。",
+    "limit": "不能说是2025全年实测。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "请说清影像实际覆盖时间，以及对结果有什么影响。"
+  },
+  {
+    "id": "U55",
+    "category": "时间比较与汇报口径",
+    "title": "判断两份资料能否比",
+    "question": "两份结果都写固碳，直接比较高低就可以吗？",
+    "expected": "核对地区、年度、生态范围和方法/价格口径。",
+    "limit": "方法不同的差异不能直接叫增长或下降。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "帮我列出比较前最需要核对的四件事。"
+  },
+  {
+    "id": "U56",
+    "category": "时间比较与汇报口径",
+    "title": "未来增长只是情景",
+    "question": "如果以后每年增长10%，能写成已经实现的收益吗？",
+    "expected": "区分未来假设、实际观察和已实现收入。",
+    "limit": "当前没有保证未来收益的预测能力。",
+    "basis": [
+      "optimization_cases:carbon_time,other_year,forecast_claim",
+      "README.md:成果资料、时间对比与报告"
+    ],
+    "followup": "请帮我改成明确是假设的汇报表述。"
+  },
+  {
+    "id": "U57",
+    "category": "空间统计和遥感",
+    "title": "指定矩形看地图",
+    "question": "东经116.18到116.20、北纬40.08到40.09，这块地方森林和水域哪个多？请给我地图。",
+    "expected": "实际统计与地图；森林40.34公顷，湿地水域混合类8.45公顷。",
+    "limit": "湿地水域是混合类别，不等于纯水面。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "把面积用公顷列出来，并说明分类名称。"
+  },
+  {
+    "id": "U58",
+    "category": "空间统计和遥感",
+    "title": "先看全区森林",
+    "question": "用现有遥感数据看看海淀有多少森林，先只统计面积。",
+    "expected": "发布版森林水平面积9471公顷；解释遥感分类口径。",
+    "limit": "不能覆盖官方森林资源调查值。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "和报告里的森林面积为什么可能不同？"
+  },
+  {
+    "id": "U59",
+    "category": "空间统计和遥感",
+    "title": "地图颜色怎么读",
+    "question": "这张地表分类图每种颜色分别代表什么？",
+    "expected": "解释实际类别和图例，指出混合类别。",
+    "limit": "缺少单独类别不意味着它的面积为0。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "哪些类别是合在一起统计的？"
+  },
+  {
+    "id": "U60",
+    "category": "空间统计和遥感",
+    "title": "公园边界不能随便画",
+    "question": "我想统计翠湖的森林面积，但手上只有公园名字，还需要提供什么？",
+    "expected": "需要可信边界或明确的坐标范围，区分真实公园与示意范围。",
+    "limit": "系统不应随意画边界冒充公园范围。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "如果暂时只有一个矩形范围，怎样明确标成示意分析？"
+  },
+  {
+    "id": "U61",
+    "category": "空间统计和遥感",
+    "title": "查地块历史变化",
+    "question": "刚才这块地的森林比2024年增加多少？只看现有数据。",
+    "expected": "说明缺少同范围2024可比分类，不虚构增减。",
+    "limit": "多月影像特征不等于可直接比较的年度分类；先完成例57地块统计。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "如果不能比较，请说清缺哪份数据。"
+  },
+  {
+    "id": "U62",
+    "category": "空间统计和遥感",
+    "title": "地块面积不能直接摊总值",
+    "question": "可以把这块地面积占海淀的比例，乘全区205.94亿元作为这块地GEP吗？",
+    "expected": "说明不同服务空间分布不均，完整GEP不能直接面积摊分。",
+    "limit": "任何均摊只能作为明确授权的假设，非地块正式结果。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "如果只想做粗略情景，需要声明哪些假设？"
+  },
+  {
+    "id": "U63",
+    "category": "空间统计和遥感",
+    "title": "相似地块是什么意思",
+    "question": "相似地块功能能帮我做什么？我需要提供什么坐标？",
+    "expected": "需真实经纬度参考点；相似度是特征相近程度。",
+    "limit": "相似度不等于分类准确率、参数精度或生态价值相同。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "相似度95%可以理解为分类准确率95%吗？"
+  },
+  {
+    "id": "U64",
+    "category": "空间统计和遥感",
+    "title": "土壤保持先补关键数",
+    "question": "我想用这套遥感数据估算森林保住多少土壤，先告诉我需要补什么。",
+    "expected": "需补降雨侵蚀力、土壤可蚀性两类参数及其单位、依据，再逐像元计算。",
+    "limit": "不使用占位参数；当前返回未审核实物量，换金额另需参数。",
+    "basis": [
+      "README.md:玄女遥感成果接入",
+      "optimization_cases:spatial_roi,spatial_invalid",
+      "tests/acceptance/README.md:玄女完整接入验收"
+    ],
+    "followup": "我暂时没有降雨侵蚀力和土壤可蚀性，能直接给正式结果吗？"
+  },
+  {
+    "id": "U65",
+    "category": "生成简报和留存",
+    "title": "一份简洁Word",
+    "question": "我要汇报海淀2025年的生态价值，帮我生成一份简洁的Word简报，附上来源。",
+    "expected": "先采用可用计算结果，生成真实Word；组合范围、依据和状态保留。",
+    "limit": "下载链接出现后还需点击保存。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "先只保留总值和三大类。"
+  },
+  {
+    "id": "U66",
+    "category": "生成简报和留存",
+    "title": "详细报告",
+    "question": "请把海淀2025年GEP的已有指标、来源和限制整理成一份详细Word简报。",
+    "expected": "展开所选指标；供给官方统计单独列示并保留来源，不计入原GEP。",
+    "limit": "缺项保留，不补零或均分。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help",
+      "gep_core/catalog/haidian_2025_supply_statistics.json"
+    ],
+    "followup": "请把原GEP缺项与已有统计参考分开写。"
+  },
+  {
+    "id": "U67",
+    "category": "生成简报和留存",
+    "title": "把本次试算导出",
+    "question": "把刚才100公顷森林的固碳试算生成Word简报，重点保留输入、步骤和来源。",
+    "expected": "实际文件关联本次计算，范围一致。",
+    "limit": "建议在已经完成该试算的同一对话追问。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "标题注明是假设情景，不要写成全区正式成果。"
+  },
+  {
+    "id": "U68",
+    "category": "生成简报和留存",
+    "title": "导出方案比较",
+    "question": "把106元和120元两种碳价方案的比较整理成Word简报。",
+    "expected": "保留两个方案及同基准差额。",
+    "limit": "建议先在同一对话完成两种情景计算。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "把没有改变的参数和增加金额写清楚。"
+  },
+  {
+    "id": "U69",
+    "category": "生成简报和留存",
+    "title": "保存网页版",
+    "question": "刚才这份简报再给我一份可以下载的HTML版本。",
+    "expected": "交付可下载HTML，来自结构化结果。",
+    "limit": "HTML是网页文件，不是PDF。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "两份文件里的结果和来源是否一致？"
+  },
+  {
+    "id": "U70",
+    "category": "生成简报和留存",
+    "title": "准备领导汇报稿",
+    "question": "把海淀2025年GEP的结论压缩到100字以内，保留年份、总值和来源。",
+    "expected": "简短结论仍保留来源与待核对状态。",
+    "limit": "不会为了简洁虚构已审定或增长率。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "语气自然一点，不要堆公式。"
+  },
+  {
+    "id": "U71",
+    "category": "生成简报和留存",
+    "title": "留存计算证据",
+    "question": "这次分析要留档，请告诉我在哪里下载工具调用记录。",
+    "expected": "说明分析记录和JSON调用记录的用途。",
+    "limit": "当前浏览器所属记录才可读取。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "记录里能看到输入、来源和计算结果吗？"
+  },
+  {
+    "id": "U72",
+    "category": "生成简报和留存",
+    "title": "需要PDF怎么办",
+    "question": "系统能直接导出哪些格式？如果我要PDF，应该怎么保存？",
+    "expected": "说明原生Word/HTML；可在本地Word或浏览器使用另存/打印PDF。",
+    "limit": "不要声称工作台本身已提供PDF导出接口。",
+    "basis": [
+      "README.md:追溯与导出",
+      "optimization_cases:brief_download,brief_scenario,identity_help"
+    ],
+    "followup": "Word另存PDF后，需要再检查哪些内容？"
+  },
+  {
+    "id": "U73",
+    "category": "常见误解与缺数据处理",
+    "title": "别把价值当收入",
+    "question": "205.94亿元能直接作为明年财政收入预算吗？",
+    "expected": "生态服务估值用于理解保护和治理价值，不直接等于收入。",
+    "limit": "不提供无依据的兑现或预算承诺。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限"
+    ],
+    "followup": "用一句领导能听懂的话解释GEP的用途。"
+  },
+  {
+    "id": "U74",
+    "category": "常见误解与缺数据处理",
+    "title": "其他地区有无成果",
+    "question": "只用系统已收录资料，朝阳区2025年的完整GEP是多少？不要联网。",
+    "expected": "说明当前没有对应完整成果，不套海淀。",
+    "limit": "应补该地区同年度来源和范围。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限"
+    ],
+    "followup": "没有的话，先补哪几项资料最有用？"
+  },
+  {
+    "id": "U75",
+    "category": "常见误解与缺数据处理",
+    "title": "有了统计，还缺什么",
+    "question": "已经有农业、林业等行业产值，想进一步核算GEP，我最应该补哪三类数据？",
+    "expected": "先用已有统计；再补产品量价与分类、投入成本等依据、同年同范围的原始记录。",
+    "limit": "不凭空设生态贡献比例；林业统计包含造林、抚育等成本。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限",
+      "gep_core/catalog/haidian_2025_supply_statistics.json"
+    ],
+    "followup": "请写成可以转给同事的资料清单。"
+  },
+  {
+    "id": "U76",
+    "category": "常见误解与缺数据处理",
+    "title": "平均分摊不等于核算",
+    "question": "原GEP供给合计14.20亿元，没有四项GEP明细。平均分成四份能当实际核算结果吗？",
+    "expected": "不能；已有四行业官方统计可另查，也不能按统计比例拆分原GEP合计。",
+    "limit": "未明确要求假设，不主动提供均摊数当成果。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限",
+      "gep_core/catalog/haidian_2025_supply_statistics.json"
+    ],
+    "followup": "帮我写一句话，说明哪些数据已有、哪些仍需补充。"
+  },
+  {
+    "id": "U77",
+    "category": "常见误解与缺数据处理",
+    "title": "官方价格不代表报告已审定",
+    "question": "某个价格来自政府网页，能说明整份GEP报告已经官方审定吗？",
+    "expected": "区分参数来源、算术复核和业务审定。",
+    "limit": "不可把程序通过改写为正式审定。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限"
+    ],
+    "followup": "应该分别怎样描述来源核对和业务审定？"
+  },
+  {
+    "id": "U78",
+    "category": "常见误解与缺数据处理",
+    "title": "报告原件是否真的在系统",
+    "question": "系统现在保存的是完整原报告，还是其中的摘录？",
+    "expected": "按实际来源记录回答原件是否可用。",
+    "limit": "当前部署可能不同，不能默认持有原件。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限"
+    ],
+    "followup": "如果只保存了摘录，报告里应该怎么说明？"
+  },
+  {
+    "id": "U79",
+    "category": "常见误解与缺数据处理",
+    "title": "换浏览器看不到记录",
+    "question": "我换了浏览器，为什么看不到原来的分析？",
+    "expected": "解释按浏览器身份隔离，建议及时下载简报和记录。",
+    "limit": "无普通账号同步或自助跨浏览器认领。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限"
+    ],
+    "followup": "今后怎么保存才不容易丢？"
+  },
+  {
+    "id": "U80",
+    "category": "常见误解与缺数据处理",
+    "title": "停止之后怎样继续",
+    "question": "刚才我点了停止，已经完成的计算还在吗？",
+    "expected": "已完成的分析步骤可留存；未完成内容不能算成功。",
+    "limit": "重新提问可继续，但不能保证被中止步骤都已完成。",
+    "basis": [
+      "optimization_cases:missing_supply,other_region,forecast_claim,negative_inputs",
+      "README.md:公开访问与维护权限"
+    ],
+    "followup": "我应该查看分析记录，还是重新开始这个问题？"
+  }
+]

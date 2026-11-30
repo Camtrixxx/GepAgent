@@ -166,7 +166,7 @@ def calculate(inputs: dict, steps: list[dict], purpose: str, scope: str) -> dict
                           "inputs": used, "value": value, "value_text": _number_text(value),
                           "unit": step["unit"], **_label(step)})
             values[name] = value
-        origins = {"source": "公开资料", "user": "用户提供", "assumption": "估算假设"}
+        origins = {"source": "来源资料/记录", "user": "用户提供", "assumption": "估算假设"}
         lines = [f"{v.get('label', f'输入{i}')}：{_number_text(v['value'], exact=bool(precise_steps))} {_unit_text(v['unit'])}；"
                  f"{origins[v['origin']]}：{v['basis']}" for i, v in enumerate(declared.values(), 1)]
         lines += [f"{s.get('label', f'步骤{i}')}：{_expression_text(s['substituted'], exact=s['name'] in precise_steps)} = "

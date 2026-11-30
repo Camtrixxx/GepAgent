@@ -1,5 +1,40 @@
 # 智能体综合验收用例
 
+## 供给产品统计补充（2026-11-30）
+
+[8组16轮用例](supply_cases.json)覆盖四行业数据、统计零值与原报告缺项、跨年、统计分类、原GEP对照、真实求和及Word交付。新增资料用于补齐可用统计参照，不能把行业总产值当成已扣人工投入的GEP净贡献。
+
+[本轮数据与验收说明](SUPPLY_DATA_RESULTS.md)列出原始官方表格、单元格、核算边界及19次真实问答尝试；[最终证据矩阵](supply_verification.json)保留2024搜索不可用的安全未交付和历史轻微问题，不计为全部回答通过。程序732项、前端26项及生产真实浏览器8组检查通过，原GEP和正式核算数据保持不变。
+
+## 计算优先的回答与交付（2026-11-30）
+
+[本轮验收说明](CALCULATION_FIRST_RESULTS.md)记录默认数值问题实际执行计算、结果优先呈现、来源保留以及Word/HTML摘要顺序。[12组24轮用例](calculation_first_cases.json)同时验证明确查原值、纯来源、缺失供给明细等不应强行计算的场景；[修改前独立核查](calculation_first_baseline_review.json)保留原来的引用式回答。原资料、计算与情景分开，不能用改变措辞代替实际计算。
+
+已部署并执行41次真实问答尝试（含基线、复测和生产验收）。[逐轮证据矩阵](calculation_first_verification.json)中原24轮最新证据通过，明确保留不同版本及历史失败；[生产核查](calculation_first_production_review.json)验证真实计算、浏览器和Word交付。[机器可读汇总](calculation_first_results.json)列出705项Python、22项前端逻辑检查及其他验收范围和证据。
+
+## 系统优化与大规模用户模拟（2026-11-26）
+
+[系统优化验收](OPTIMIZATION_RESULTS.md)记录本轮响应时间、回答质量、数值与来源核查、失败修复和部署验证。[72个问题](optimization_cases.json)覆盖24组连续对话；[性能对照问题](optimization_latency_cases.json)用于旧版与新版相邻随机交错测试。原始失败保留，修复后的新记录单独保存；语义复审分见 `optimization_semantic_root.json`、`optimization_semantic_evaluation.json`、`optimization_semantic_review.json`。
+
+本轮已部署v7，累计244次真实问答尝试（含基线、重试及服务端中断）。[最终逐题矩阵](optimization_verification_matrix.json)为71通过、1项来源措辞轻微问题；[v7来源聚焦复核](optimization_source_scope_review.json)通过但不冒充原题全上下文复测。[最终耗时与失败记录](optimization_final_measurements.json)、[生产浏览器核查](optimization_production_review.json)和[机器可读汇总](optimization_results.json)给出样本、版本和证据边界。另有[整份GEP核查](optimization_final_gep_review.json)及[同轮更正链演练](optimization_correction_review.json)，保留原错误过程及修复后的Word实物核查。
+
+真实模型评测从指定代码目录启动独立HTTP服务、独立数据库与浏览器身份，只读复用遥感资产，不写生产核算表。先按README加载模型环境变量，再使用全新的输出目录：
+
+```bash
+GEP_RUN_LIVE_PRODUCT=1 /data/heyuhang/gep_env/bin/python scripts/benchmark_agent.py \
+  --output logs/optimization-new-run --suite full --workers 2
+
+# 只读重新核查已有记录，不再调用模型、不改写最初的检查结论。
+/data/heyuhang/gep_env/bin/python scripts/benchmark_agent.py \
+  --output logs/optimization-new-run --recheck
+
+# 独立测试服务上的真实并发复算、Word交付与用户隔离；不调用模型。
+/data/heyuhang/gep_env/bin/python tests/load_product_http.py \
+  --base http://127.0.0.1:8783 --output logs/optimization-new-load.json
+```
+
+runner保存SSE、真实工具输入输出、答案、文件/manifest指纹及正式表前后全值指纹；自动检查失败或用例未完成会非零退出。`--recheck`仅补充独立检查文件，不覆盖旧失败。`--ab-source`与`--source`可指定旧/新冻结源码，配合`--workers 1 --ab-repeats 2 --cases tests/acceptance/optimization_latency_cases.json`运行配对对照；上游失败与重试同样保留，不计作成功提速。
+
 ## 成果问答产品验收（2026-11-25）
 
 [产品验收记录](PRODUCT_VERIFICATION.md)覆盖指标查询、空间统计、时间对比、来源、方法、单位、限制和报告生成八类问题：26轮真实模型问答、6轮真实HTTP复测、2轮真实浏览器对话、1轮最终生产复测，共35轮。[整体验收汇总](product_delivery_results.json)另记录558项不同Python测试、16项前端逻辑测试、8组浏览器回归及部署检查。独立问答记录包含完整问题与答复、实际调用、独立金额和像元核对、Word下载指纹及私有记录访问检查。

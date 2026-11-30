@@ -1,0 +1,281 @@
+{
+  "date_utc": "2026-11-30",
+  "reviewer": "independent_test_agent",
+  "status": "passed",
+  "source_version": "candidate-v3",
+  "ui_version": "a4953ad9db69",
+  "source_manifest": "logs/supply-20261130/candidate-v3-source.json",
+  "source_manifest_sha256": "657042825dfcf4d6ee6b768d3d8a9a8a5b88045b804c1430dcec6e59646d75f1",
+  "current_files_match_frozen_manifest": 312,
+  "scope": "一次真实生产浏览器问答的离线独立文本、算术、来源、DOCX原文件及快照审查；不另发模型请求，不是人工业务审定。",
+  "attempted_turns": 1,
+  "completed_turns": 1,
+  "prompt": "海淀2025年供给产品现在能查到哪些数据？请核对四类行业产值的合计，并生成一份简洁Word说明，说明和原GEP报告怎么对应。",
+  "answer": "### 1. 目前可查到的四类行业产值\n\n依据海淀区官方《农林牧渔业总产值（2025年1—4季度）》，均为**2025年现价统计产值**：\n\n| 行业 | 产值 |\n|---|---:|\n| 农业 | 27,536.0 万元 |\n| 林业 | 17,734.3 万元 |\n| 牧业 | 0 万元 |\n| 渔业 | 0 万元 |\n| **合计** | **45,270.3 万元（4.52703亿元）** |\n\n统计汇总核对：27,536.0＋17,734.3＋0＋0＝**45,270.3万元**，与官方公布的合计一致。原表农林牧渔服务业产值也为0，因此四类之和等于该表总计。牧业、渔业的0仅表示该统计口径下产值为0，不代表相关生态服务价值为0。\n\n### 2. 与原GEP报告的对应关系\n\n- 原GEP报告表4-1列示：9个品种的**供给产品合计为14.20亿元/年**，该引用值继续独立保留，待业务核对。\n- 本次4.52703亿元是**农林牧渔业总产值的统计汇总**，不是GEP生态贡献价值，尚未扣除人工、资本等投入贡献。\n- 两者行业分类、产品范围和价格口径不完全一致，尤其林业统计包含造林、抚育等按成本计价的活动。因此，**不能用4.52703亿元替换14.20亿元，也不能将两者相加或把差额解释为报告错误**。\n\n数据来源：[海淀区农林牧渔业总产值（2025年1—4季度）](https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/P020260126582799066559.xlsx)。\n\n### 3. Word说明\n\n已整理《海淀区2025年供给产品统计产值核对及与原GEP报告对应说明》的资料，包含上述核对结果、原报告对照及适用限制；工作台将在回答完成后提供可下载的Word文档。",
+  "artifacts_directory": "logs/supply-20261130/production-browser-live",
+  "artifacts": {
+    "catalog-before.json": {
+      "sha256": "c87263399d12b29dbf4c605bf8fe93a5b85ea308487aa57aac6bf9fdffaef4e6",
+      "bytes": 23427
+    },
+    "response.sse": {
+      "sha256": "5e59baec9778bc2978007c955665b63b264403d93b0e30f1cd40309976d75ae3",
+      "bytes": 60596
+    },
+    "request.json": {
+      "sha256": "8224a2f44a7ece0028f0c52ec1810c34e08cf799b1f3882a24be6876edba6713",
+      "bytes": 287
+    },
+    "events.json": {
+      "sha256": "82da178495fde7ba5f652aa28526035ef77729ca809adc6143240f781693922a",
+      "bytes": 77096
+    },
+    "latency.json": {
+      "sha256": "32a065afa3e20e759d56d079bbc0d6627031605112c2d30a3b060752ab586db5",
+      "bytes": 52712
+    },
+    "answer.md": {
+      "sha256": "f0533a0c0bf2fe87c1d951dfb6288ab8756521e27140f94a45d6dcd0cf77091c",
+      "bytes": 1609
+    },
+    "trace.json": {
+      "sha256": "a640c332cc012d950208aa6942417bda03eb2e1eb213b8530d2d706d256dec44",
+      "bytes": 148861
+    },
+    "answer-rendered.txt": {
+      "sha256": "63b34367670c4e8b3fb6c2d3c1e3173c07c6cf3f52961f182665ed1bae80899d",
+      "bytes": 1443
+    },
+    "answer-tables.json": {
+      "sha256": "8aa9597f4a7459511c8de2fbef7e4eea2c99295041bf05e30ad46718865b2b56",
+      "bytes": 395
+    },
+    "actual-statistics-card.png": {
+      "sha256": "ab41e7047e75745c779bbd659e5554b5e8dfa95870baa46fa977d6c9adf6b45e",
+      "bytes": 166020
+    },
+    "actual-answer.png": {
+      "sha256": "51c11287d21713d733007df04ef1a0abc876ac5eba334b64235ec1589515d34b",
+      "bytes": 175761
+    },
+    "actual-supply-brief.docx": {
+      "sha256": "e4ec068de158eb60775cb439fb7ce1d2b63d318549d4db1470ed6ec7b9c2e7b3",
+      "bytes": 42410
+    },
+    "word-readable.txt": {
+      "sha256": "cb3f6cbfb9e6995dbdaab3a8bced7a5e080c7c666589575e9a0063d807dcdffd",
+      "bytes": 13883
+    },
+    "word-structure.json": {
+      "sha256": "e05e2b9139ed81ce269ca58a9a6b616c8b618f6f12316720f8931cdae14877bc",
+      "bytes": 18512
+    },
+    "report-manifest.json": {
+      "sha256": "b594078edb31ffb82678951856b8abfc5aaddccccfc66f964fc8eeb8a4a5afda",
+      "bytes": 181286
+    },
+    "saved-statistics-and-sources.png": {
+      "sha256": "9b2f71a1bb4f67cc9cbf594ff37402faaa86b950cf13d586f6f24cacc26dcbb0",
+      "bytes": 227775
+    },
+    "actual-answer-after-refresh.png": {
+      "sha256": "41ca78ed317721dd828a0cb4003ae27dafe0410a94bb6ccf1367911c48e28e1a",
+      "bytes": 160093
+    },
+    "catalog-after.json": {
+      "sha256": "c87263399d12b29dbf4c605bf8fe93a5b85ea308487aa57aac6bf9fdffaef4e6",
+      "bytes": 23427
+    }
+  },
+  "arithmetic": {
+    "expression": "sector_1+sector_2+sector_3+sector_4",
+    "substituted": "275360000 + 177343000 + 0 + 0",
+    "result_yuan": "452703000",
+    "result_wan_yuan": "45270.3",
+    "result_yi_yuan": "4.52703",
+    "decimal_steps_checked": 1,
+    "source_cell_checks": [
+      {
+        "cell": "E6",
+        "source_value": "27536.0",
+        "source_unit": "万元",
+        "normalized_value_yuan": 275360000,
+        "kind": "statistical_reference"
+      },
+      {
+        "cell": "E7",
+        "source_value": 17734.3,
+        "source_unit": "万元",
+        "normalized_value_yuan": 177343000,
+        "kind": "statistical_reference"
+      },
+      {
+        "cell": "E8",
+        "source_value": 0,
+        "source_unit": "万元",
+        "normalized_value_yuan": 0,
+        "kind": "statistical_reference"
+      },
+      {
+        "cell": "E9",
+        "source_value": 0,
+        "source_unit": "万元",
+        "normalized_value_yuan": 0,
+        "kind": "statistical_reference"
+      }
+    ]
+  },
+  "calculation_summary": {
+    "label": "统计汇总",
+    "computed_count": 0,
+    "referenced_count": 4
+  },
+  "successful_tools": [
+    "mcp_gep_query_results",
+    "mcp_gep_recalculate_result",
+    "mcp_gep_prepare_report"
+  ],
+  "tool_error_count": 0,
+  "provider_retry_count": 0,
+  "latency": {
+    "headers_ms": 9,
+    "first_byte_ms": 10,
+    "first_activity_ms": 13251,
+    "first_calculation_ms": 16105,
+    "first_answer_delta_ms": 32815,
+    "terminal_ms": 44604,
+    "total_stream_ms": 44612
+  },
+  "semantic_checks": [
+    {
+      "check": "four_industries_and_units",
+      "status": "passed",
+      "review": "农业27,536.0万元、林业17,734.3万元、牧业0、渔业0，真实工具求和45,270.3万元；E10服务业也为实际0，所以与同表总计一致。"
+    },
+    {
+      "check": "zero_is_not_missing_or_ecological_zero",
+      "status": "passed",
+      "review": "E8/E9均为官方原表实际数值0。答案限定为该行业统计口径产值0，没有把原报告缺失值改成0，也没有说生态服务价值为0。"
+    },
+    {
+      "check": "statistical_sum_not_independent_gep",
+      "status": "passed",
+      "review": "真实进行的是4项已公布行业产值求和，0项独立生态贡献计算、4项统计引用。未重新估计产量、价格或投入扣除项。"
+    },
+    {
+      "check": "original_result_preserved",
+      "status": "passed",
+      "review": "原报告14.20亿元仍独立保留待业务核对；4.52703亿元不替换、不累加、不写回GEP，差额不被当作原报告错误证明。"
+    },
+    {
+      "check": "forestry_and_scope_boundary",
+      "status": "passed",
+      "review": "明确统计林业包含造林抚育等成本计价活动，与产品销售/原GEP范围不直接相同；未移入花卉或虚构四科目净贡献。"
+    },
+    {
+      "check": "word_priority_and_corrected_labels",
+      "status": "passed",
+      "review": "实际DOCX首表为本次统计汇总，原报告与补充统计分表；新版只对照同表统计合计，差额0元/年；不存在旧报告基准和空百分比标签，文末有精确单元格/原文/链接/指纹。"
+    },
+    {
+      "check": "rendered_calculation_and_sources",
+      "status": "passed",
+      "review": "独立查看两张生产截图，聊天与已保存分析均显示统计汇总、4项输入、452,703,000元求和及来源；保存分析明确同表对照，不伪称情景复算。"
+    },
+    {
+      "check": "persisted_evidence_integrity",
+      "status": "passed",
+      "review": "SSE终态、保存trace、答案文件相同，DOCX哈希与终态及浏览器记录一致，manifest计算步骤与原始工具对应。目录前后两条记录字节相同。"
+    }
+  ],
+  "actual_report": {
+    "path": "logs/supply-20261130/production-browser-live/actual-supply-brief.docx",
+    "sha256": "e4ec068de158eb60775cb439fb7ce1d2b63d318549d4db1470ed6ec7b9c2e7b3",
+    "bytes": 42410,
+    "manifest_sha256": "b594078edb31ffb82678951856b8abfc5aaddccccfc66f964fc8eeb8a4a5afda",
+    "headings": [
+      "本次计算摘要",
+      "已有成果对照（未改写原值）",
+      "补充统计参考（不计入原GEP）",
+      "计算与分析过程",
+      "海淀2025年供给产品现在能查到哪些数据？请核对四类行业产值的合计，并生成一份简洁Word说明，说明和原GEP报告怎么对应。",
+      "供给相关行业产值 · 统计汇总",
+      "调用记录索引",
+      "已有成果的依据与适用范围",
+      "供给产品合计",
+      "农林牧渔业总产值",
+      "来源索引与原文摘录",
+      "[1] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，农业，E6；表头E3:E4=2025年1—4季度，D6=万元",
+      "[2] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，C13统计范围、采集渠道及主要指标解释",
+      "[3] 北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表） · 主要统计指标解释，第52页（PDF第54页）",
+      "[4] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，林业，E7；表头E3:E4=2025年1—4季度，D7=万元",
+      "[5] 北京市郊区统计报表制度（2025年统计年报和2026年定期统计报表） · 主要统计指标解释，第52页（PDF第54页）",
+      "[6] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，牧业，E8；表头E3:E4=2025年1—4季度，D8=万元",
+      "[7] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，渔业，E9；表头E3:E4=2025年1—4季度，D9=万元",
+      "[8] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，农林牧渔业总产值，E5；表头E3:E4=2025年1—4季度，D5=万元",
+      "[9] 农林牧渔业总产值（2025年1—4季度） · XLSX工作表“季度数据1农林牧渔总产值”，农林牧渔服务业，E10；表头E3:E4=2025年1—4季度，D10=万元",
+      "[10] 北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3 · 表4-1，合计",
+      "[11] 北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3 · §2.3，汇总说明",
+      "复核与追溯"
+    ],
+    "first_table": [
+      [
+        "计算",
+        "计算范围与核算期",
+        "结果",
+        "口径"
+      ],
+      [
+        "供给相关行业产值 · 统计汇总",
+        "海淀区 · 2025年1—4季度 · 现价行业产值统计范围",
+        "4.527 亿元/年",
+        "已将四项公开行业产值求和核对；未重新测算各行业产值，未扣人工等投入，不是GEP生态贡献价值。 待业务确认。"
+      ]
+    ],
+    "top_level_results": [
+      "haidian-2025-report-v1:SUPPLY",
+      "haidian-2025-supply-statistics-v1:SUPPLY"
+    ]
+  },
+  "browser_automated_checks": [
+    {
+      "name": "actual_statistics_aggregation_is_452703000_with_zero_gep_computations_and_four_references",
+      "status": "passed"
+    },
+    {
+      "name": "answer_exposes_correct_four_sector_values_real_zeroes_and_original_report_boundary",
+      "status": "passed"
+    },
+    {
+      "name": "chat_card_identifies_statistics_and_retains_exact_total_and_process",
+      "status": "passed"
+    },
+    {
+      "name": "actual_word_has_separate_original_and_statistics_tables_and_preserved_sources",
+      "status": "passed"
+    },
+    {
+      "name": "trace_sources_remain_locatable_and_private_downloads_reject_other_browsers",
+      "status": "passed"
+    },
+    {
+      "name": "saved_analysis_retains_statistics_type_source_access_and_no_false_scenario_language",
+      "status": "passed"
+    },
+    {
+      "name": "refresh_preserves_one_answer_statistics_card_and_word_link",
+      "status": "passed"
+    },
+    {
+      "name": "only_one_chat_post_and_original_and_statistics_catalog_values_are_unchanged",
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "v1 supply_word原题与本次生产题不完全相同；本次是独立新题验证通用报告渲染修复，不能冒称原题同上下文重跑通过。",
+    "原报告与补充统计的两条目录记录前后一致，不等同于生产全部数据库指纹检查。隔离批次另有正式表完整指纹。",
+    "本轮未查询2024年，也未解决2024年实时检索不可用的safe_abstention。",
+    "报告顶部金额按显示精度舍入，完整数值保存在输入表、步骤和配套快照；不把显示精度当作原数值精度。",
+    "本轮44.604秒完成，16.105秒出现计算卡片；只描述这一轮实测，不外推为整体性能提升。"
+  ]
+}

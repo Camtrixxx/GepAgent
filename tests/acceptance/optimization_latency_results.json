@@ -1,0 +1,1056 @@
+{
+  "date": "2026-11-26",
+  "tested_release": "variant-v3; before later v4 provenance/source-label changes",
+  "sample": {
+    "distinct_question_types": 6,
+    "repetitions_each_condition": 2,
+    "matched_pairs": 12,
+    "real_http_sse_turns": 24,
+    "concurrency": 1,
+    "random_seed": 20261126
+  },
+  "conditions": {
+    "baseline": {
+      "snapshot": "optimization-20261126/baseline-src",
+      "source_manifest_sha256": "2c793822f24586ca972fb8fbf763360bf08f447f480c66887a954d9d50015fbf",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low"
+    },
+    "candidate": {
+      "snapshot": "optimization-20261126/variant-v3-src",
+      "source_manifest_sha256": "d973abe56f8f29d181a77757862cd09b9bcfa3958e3144042d123c03f01860e9",
+      "model": "kimi-k3.1-pro",
+      "reasoning_effort": "low"
+    }
+  },
+  "all_pairs": {
+    "baseline": {
+      "pairs": 12,
+      "completed": 12,
+      "retry_count": 16,
+      "retry_exhaustions": 0,
+      "tool_calls": 30,
+      "tool_errors": 1,
+      "usage": {
+        "reported_requests": 38,
+        "input_tokens": 442008,
+        "output_tokens": 10881,
+        "cache_read_tokens": 368384,
+        "cache_write_tokens": 69631
+      },
+      "timing": {
+        "first_public_event_seconds": {
+          "count": 12,
+          "min": 0.0019,
+          "median": 0.0024,
+          "p90": 0.003,
+          "p95": 0.0039,
+          "max": 0.0039
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 12,
+          "min": 20.0887,
+          "median": 55.6806,
+          "p90": 103.4236,
+          "p95": 114.3759,
+          "max": 114.3759
+        },
+        "answer_available_seconds": {
+          "count": 12,
+          "min": 20.0887,
+          "median": 55.6806,
+          "p90": 103.4236,
+          "p95": 114.3759,
+          "max": 114.3759
+        },
+        "done_seconds": {
+          "count": 12,
+          "min": 22.4031,
+          "median": 59.2431,
+          "p90": 106.8034,
+          "p95": 118.284,
+          "max": 118.284
+        },
+        "terminal_seconds": {
+          "count": 12,
+          "min": 22.4031,
+          "median": 59.2431,
+          "p90": 106.8034,
+          "p95": 118.284,
+          "max": 118.284
+        }
+      }
+    },
+    "candidate": {
+      "pairs": 12,
+      "completed": 12,
+      "retry_count": 0,
+      "retry_exhaustions": 0,
+      "tool_calls": 25,
+      "tool_errors": 0,
+      "usage": {
+        "reported_requests": 31,
+        "input_tokens": 356909,
+        "output_tokens": 9257,
+        "cache_read_tokens": 309248,
+        "cache_write_tokens": 42752
+      },
+      "timing": {
+        "first_public_event_seconds": {
+          "count": 12,
+          "min": 0.0019,
+          "median": 0.0023,
+          "p90": 0.0051,
+          "p95": 0.0053,
+          "max": 0.0053
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 12,
+          "min": 6.2797,
+          "median": 17.5578,
+          "p90": 25.4256,
+          "p95": 29.1977,
+          "max": 29.1977
+        },
+        "answer_available_seconds": {
+          "count": 12,
+          "min": 6.2797,
+          "median": 17.5578,
+          "p90": 25.4256,
+          "p95": 29.1977,
+          "max": 29.1977
+        },
+        "done_seconds": {
+          "count": 12,
+          "min": 11.1866,
+          "median": 21.211,
+          "p90": 32.4241,
+          "p95": 37.4689,
+          "max": 37.4689
+        },
+        "terminal_seconds": {
+          "count": 12,
+          "min": 11.1866,
+          "median": 21.211,
+          "p90": 32.4241,
+          "p95": 37.4689,
+          "max": 37.4689
+        }
+      }
+    }
+  },
+  "pairs_without_recorded_provider_retry": {
+    "baseline": {
+      "pairs": 3,
+      "completed": 3,
+      "retry_count": 0,
+      "retry_exhaustions": 0,
+      "tool_calls": 6,
+      "tool_errors": 0,
+      "usage": {
+        "reported_requests": 8,
+        "input_tokens": 77236,
+        "output_tokens": 2052,
+        "cache_read_tokens": 68096,
+        "cache_write_tokens": 8448
+      },
+      "timing": {
+        "first_public_event_seconds": {
+          "count": 3,
+          "min": 0.0019,
+          "median": 0.0021,
+          "p90": 0.0022,
+          "p95": 0.0022,
+          "max": 0.0022
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 3,
+          "min": 20.0887,
+          "median": 21.965,
+          "p90": 36.7235,
+          "p95": 36.7235,
+          "max": 36.7235
+        },
+        "answer_available_seconds": {
+          "count": 3,
+          "min": 20.0887,
+          "median": 21.965,
+          "p90": 36.7235,
+          "p95": 36.7235,
+          "max": 36.7235
+        },
+        "done_seconds": {
+          "count": 3,
+          "min": 22.4031,
+          "median": 24.2814,
+          "p90": 40.5883,
+          "p95": 40.5883,
+          "max": 40.5883
+        },
+        "terminal_seconds": {
+          "count": 3,
+          "min": 22.4031,
+          "median": 24.2814,
+          "p90": 40.5883,
+          "p95": 40.5883,
+          "max": 40.5883
+        }
+      }
+    },
+    "candidate": {
+      "pairs": 3,
+      "completed": 3,
+      "retry_count": 0,
+      "retry_exhaustions": 0,
+      "tool_calls": 6,
+      "tool_errors": 0,
+      "usage": {
+        "reported_requests": 8,
+        "input_tokens": 84542,
+        "output_tokens": 2250,
+        "cache_read_tokens": 75520,
+        "cache_write_tokens": 7680
+      },
+      "timing": {
+        "first_public_event_seconds": {
+          "count": 3,
+          "min": 0.0021,
+          "median": 0.0023,
+          "p90": 0.0023,
+          "p95": 0.0023,
+          "max": 0.0023
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 3,
+          "min": 12.6921,
+          "median": 18.7332,
+          "p90": 22.2546,
+          "p95": 22.2546,
+          "max": 22.2546
+        },
+        "answer_available_seconds": {
+          "count": 3,
+          "min": 12.6921,
+          "median": 18.7332,
+          "p90": 22.2546,
+          "p95": 22.2546,
+          "max": 22.2546
+        },
+        "done_seconds": {
+          "count": 3,
+          "min": 15.7058,
+          "median": 22.5093,
+          "p90": 24.6443,
+          "p95": 24.6443,
+          "max": 24.6443
+        },
+        "terminal_seconds": {
+          "count": 3,
+          "min": 15.7058,
+          "median": 22.5093,
+          "p90": 24.6443,
+          "p95": 24.6443,
+          "max": 24.6443
+        }
+      }
+    }
+  },
+  "pair_details": [
+    {
+      "case_id": "carbon_time__r1",
+      "baseline": {
+        "started_at_utc": "2026-11-26 08:52:17.023",
+        "ended_at_utc": "2026-11-26 08:53:16.042",
+        "retry_count": 1,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 1,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 44305,
+          "output_tokens": 859,
+          "cache_read_tokens": 30464,
+          "cache_write_tokens": 13568,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0039,
+          "first_tool_activity_seconds": 11.5965,
+          "first_visible_delta_seconds": 9.2589,
+          "first_final_answer_delta_seconds": 54.844,
+          "answer_available_seconds": 54.844,
+          "done_seconds": 59.2111,
+          "terminal_seconds": 59.2111,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.078
+        },
+        "outcome": "done",
+        "tool_calls": 4,
+        "tool_errors": 0,
+        "answer_chars": 373
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 08:53:16.352",
+        "ended_at_utc": "2026-11-26 08:53:48.565",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 44386,
+          "output_tokens": 1089,
+          "cache_read_tokens": 39680,
+          "cache_write_tokens": 3840,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0051,
+          "first_tool_activity_seconds": 8.5448,
+          "first_visible_delta_seconds": 29.1977,
+          "first_final_answer_delta_seconds": 29.1977,
+          "answer_available_seconds": 29.1977,
+          "done_seconds": 32.4241,
+          "terminal_seconds": 32.4241,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.103
+        },
+        "outcome": "done",
+        "tool_calls": 4,
+        "tool_errors": 0,
+        "answer_chars": 325
+      }
+    },
+    {
+      "case_id": "brief_download__r2",
+      "baseline": {
+        "started_at_utc": "2026-11-26 08:54:19.007",
+        "ended_at_utc": "2026-11-26 08:56:15.927",
+        "retry_count": 3,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 3,
+        "usage": {
+          "reported_requests": 6,
+          "input_tokens": 97082,
+          "output_tokens": 1371,
+          "cache_read_tokens": 82432,
+          "cache_write_tokens": 13824,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.003,
+          "first_tool_activity_seconds": 54.8941,
+          "first_visible_delta_seconds": 54.8453,
+          "first_final_answer_delta_seconds": 114.3759,
+          "answer_available_seconds": 114.3759,
+          "done_seconds": 118.284,
+          "terminal_seconds": 118.284,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.095
+        },
+        "outcome": "done",
+        "tool_calls": 7,
+        "tool_errors": 0,
+        "answer_chars": 365
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 08:53:48.847",
+        "ended_at_utc": "2026-11-26 08:54:17.609",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 63282,
+          "output_tokens": 965,
+          "cache_read_tokens": 51712,
+          "cache_write_tokens": 11008,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0024,
+          "first_tool_activity_seconds": 4.9767,
+          "first_visible_delta_seconds": 3.7283,
+          "first_final_answer_delta_seconds": 25.4256,
+          "answer_available_seconds": 25.4256,
+          "done_seconds": 29.8911,
+          "terminal_seconds": 29.8911,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.329
+        },
+        "outcome": "done",
+        "tool_calls": 7,
+        "tool_errors": 0,
+        "answer_chars": 259
+      }
+    },
+    {
+      "case_id": "carbon_time__r2",
+      "baseline": {
+        "started_at_utc": "2026-11-26 08:56:40.173",
+        "ended_at_utc": "2026-11-26 08:57:20.578",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 29845,
+          "output_tokens": 640,
+          "cache_read_tokens": 25856,
+          "cache_write_tokens": 3584,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0021,
+          "first_tool_activity_seconds": 6.0099,
+          "first_visible_delta_seconds": 36.7235,
+          "first_final_answer_delta_seconds": 36.7235,
+          "answer_available_seconds": 36.7235,
+          "done_seconds": 40.5883,
+          "terminal_seconds": 40.5883,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.038
+        },
+        "outcome": "done",
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "answer_chars": 343
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 08:56:17.529",
+        "ended_at_utc": "2026-11-26 08:56:39.864",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 45187,
+          "output_tokens": 742,
+          "cache_read_tokens": 39680,
+          "cache_write_tokens": 4864,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0021,
+          "first_tool_activity_seconds": 6.1275,
+          "first_visible_delta_seconds": 3.2367,
+          "first_final_answer_delta_seconds": 18.7332,
+          "answer_available_seconds": 18.7332,
+          "done_seconds": 22.5093,
+          "terminal_seconds": 22.5093,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.049
+        },
+        "outcome": "done",
+        "tool_calls": 4,
+        "tool_errors": 0,
+        "answer_chars": 351
+      }
+    },
+    {
+      "case_id": "broad_summary__r2",
+      "baseline": {
+        "started_at_utc": "2026-11-26 08:57:20.836",
+        "ended_at_utc": "2026-11-26 08:57:43.096",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 29062,
+          "output_tokens": 564,
+          "cache_read_tokens": 25856,
+          "cache_write_tokens": 3072,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0019,
+          "first_tool_activity_seconds": 4.6581,
+          "first_visible_delta_seconds": 20.0887,
+          "first_final_answer_delta_seconds": 20.0887,
+          "answer_available_seconds": 20.0887,
+          "done_seconds": 22.4031,
+          "terminal_seconds": 22.4031,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.027
+        },
+        "outcome": "done",
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "answer_chars": 324
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 08:57:43.341",
+        "ended_at_utc": "2026-11-26 08:57:58.969",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 2,
+          "input_tokens": 19538,
+          "output_tokens": 512,
+          "cache_read_tokens": 17920,
+          "cache_write_tokens": 1280,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0023,
+          "first_tool_activity_seconds": 5.3068,
+          "first_visible_delta_seconds": 3.201,
+          "first_final_answer_delta_seconds": 12.6921,
+          "answer_available_seconds": 12.6921,
+          "done_seconds": 15.7058,
+          "terminal_seconds": 15.7058,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.016
+        },
+        "outcome": "done",
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "answer_chars": 246
+      }
+    },
+    {
+      "case_id": "unit_corrections__r2",
+      "baseline": {
+        "started_at_utc": "2026-11-26 08:57:59.141",
+        "ended_at_utc": "2026-11-26 08:59:42.501",
+        "retry_count": 3,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 3,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 27759,
+          "output_tokens": 1389,
+          "cache_read_tokens": 25088,
+          "cache_write_tokens": 2559,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0025,
+          "first_tool_activity_seconds": 44.0799,
+          "first_visible_delta_seconds": 101.4604,
+          "first_final_answer_delta_seconds": 101.4604,
+          "answer_available_seconds": 101.4604,
+          "done_seconds": 103.513,
+          "terminal_seconds": 103.513,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.015
+        },
+        "outcome": "done",
+        "tool_calls": 2,
+        "tool_errors": 1,
+        "answer_chars": 236
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 08:59:42.748",
+        "ended_at_utc": "2026-11-26 09:00:02.537",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 2,
+          "input_tokens": 19432,
+          "output_tokens": 716,
+          "cache_read_tokens": 17920,
+          "cache_write_tokens": 1280,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0021,
+          "first_tool_activity_seconds": 13.0838,
+          "first_visible_delta_seconds": 17.157,
+          "first_final_answer_delta_seconds": 17.157,
+          "answer_available_seconds": 17.157,
+          "done_seconds": 19.9127,
+          "terminal_seconds": 19.9127,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.013
+        },
+        "outcome": "done",
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "answer_chars": 219
+      }
+    },
+    {
+      "case_id": "identity_help__r1",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:00:02.758",
+        "ended_at_utc": "2026-11-26 09:00:36.575",
+        "retry_count": 1,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 1,
+        "usage": {
+          "reported_requests": 1,
+          "input_tokens": 8218,
+          "output_tokens": 317,
+          "cache_read_tokens": 7936,
+          "cache_write_tokens": 256,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0028,
+          "first_tool_activity_seconds": null,
+          "first_visible_delta_seconds": 31.1586,
+          "first_final_answer_delta_seconds": 31.1586,
+          "answer_available_seconds": 31.1586,
+          "done_seconds": 33.8968,
+          "terminal_seconds": 33.8968,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0
+        },
+        "outcome": "done",
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "answer_chars": 321
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:00:36.772",
+        "ended_at_utc": "2026-11-26 09:00:47.855",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 1,
+          "input_tokens": 9123,
+          "output_tokens": 309,
+          "cache_read_tokens": 8960,
+          "cache_write_tokens": 0,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0031,
+          "first_tool_activity_seconds": null,
+          "first_visible_delta_seconds": 6.2797,
+          "first_final_answer_delta_seconds": 6.2797,
+          "answer_available_seconds": 6.2797,
+          "done_seconds": 11.1866,
+          "terminal_seconds": 11.1866,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0
+        },
+        "outcome": "done",
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "answer_chars": 262
+      }
+    },
+    {
+      "case_id": "unit_corrections__r1",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:00:48.035",
+        "ended_at_utc": "2026-11-26 09:01:12.211",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 2,
+          "input_tokens": 18329,
+          "output_tokens": 848,
+          "cache_read_tokens": 16384,
+          "cache_write_tokens": 1792,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0022,
+          "first_tool_activity_seconds": 15.7835,
+          "first_visible_delta_seconds": 21.965,
+          "first_final_answer_delta_seconds": 21.965,
+          "answer_available_seconds": 21.965,
+          "done_seconds": 24.2814,
+          "terminal_seconds": 24.2814,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.013
+        },
+        "outcome": "done",
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "answer_chars": 204
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:01:12.718",
+        "ended_at_utc": "2026-11-26 09:01:37.201",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 2,
+          "input_tokens": 19817,
+          "output_tokens": 996,
+          "cache_read_tokens": 17920,
+          "cache_write_tokens": 1536,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0023,
+          "first_tool_activity_seconds": 17.902,
+          "first_visible_delta_seconds": 22.2546,
+          "first_final_answer_delta_seconds": 22.2546,
+          "answer_available_seconds": 22.2546,
+          "done_seconds": 24.6443,
+          "terminal_seconds": 24.6443,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.013
+        },
+        "outcome": "done",
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "answer_chars": 190
+      }
+    },
+    {
+      "case_id": "brief_download__r1",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:01:56.703",
+        "ended_at_utc": "2026-11-26 09:02:55.376",
+        "retry_count": 1,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 1,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 52560,
+          "output_tokens": 789,
+          "cache_read_tokens": 44544,
+          "cache_write_tokens": 7424,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0023,
+          "first_tool_activity_seconds": 8.9062,
+          "first_visible_delta_seconds": 56.5173,
+          "first_final_answer_delta_seconds": 56.5173,
+          "answer_available_seconds": 56.5173,
+          "done_seconds": 59.2751,
+          "terminal_seconds": 59.2751,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.047
+        },
+        "outcome": "done",
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "answer_chars": 242
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:01:37.436",
+        "ended_at_utc": "2026-11-26 09:01:56.222",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 38591,
+          "output_tokens": 639,
+          "cache_read_tokens": 32256,
+          "cache_write_tokens": 5888,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0024,
+          "first_tool_activity_seconds": 4.5045,
+          "first_visible_delta_seconds": 3.0919,
+          "first_final_answer_delta_seconds": 14.7198,
+          "answer_available_seconds": 14.7198,
+          "done_seconds": 19.0494,
+          "terminal_seconds": 19.0494,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.032
+        },
+        "outcome": "done",
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "answer_chars": 288
+      }
+    },
+    {
+      "case_id": "carbon_recheck__r1",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:02:56.147",
+        "ended_at_utc": "2026-11-26 09:04:14.380",
+        "retry_count": 1,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 1,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 48708,
+          "output_tokens": 1687,
+          "cache_read_tokens": 37888,
+          "cache_write_tokens": 10240,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0027,
+          "first_tool_activity_seconds": 4.8896,
+          "first_visible_delta_seconds": 63.8465,
+          "first_final_answer_delta_seconds": 63.8465,
+          "answer_available_seconds": 63.8465,
+          "done_seconds": 78.4118,
+          "terminal_seconds": 78.4118,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.049
+        },
+        "outcome": "done",
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "answer_chars": 1124
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:04:14.674",
+        "ended_at_utc": "2026-11-26 09:04:46.154",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 34417,
+          "output_tokens": 1113,
+          "cache_read_tokens": 28160,
+          "cache_write_tokens": 5888,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0019,
+          "first_tool_activity_seconds": 3.9542,
+          "first_visible_delta_seconds": 17.9586,
+          "first_final_answer_delta_seconds": 17.9586,
+          "answer_available_seconds": 17.9586,
+          "done_seconds": 31.699,
+          "terminal_seconds": 31.699,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.028
+        },
+        "outcome": "done",
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "answer_chars": 1062
+      }
+    },
+    {
+      "case_id": "broad_summary__r1",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:05:00.055",
+        "ended_at_utc": "2026-11-26 09:06:46.741",
+        "retry_count": 4,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 4,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 29291,
+          "output_tokens": 841,
+          "cache_read_tokens": 25856,
+          "cache_write_tokens": 3072,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0028,
+          "first_tool_activity_seconds": 24.8547,
+          "first_visible_delta_seconds": 103.4236,
+          "first_final_answer_delta_seconds": 103.4236,
+          "answer_available_seconds": 103.4236,
+          "done_seconds": 106.8034,
+          "terminal_seconds": 106.8034,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.043
+        },
+        "outcome": "done",
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "answer_chars": 330
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:04:46.466",
+        "ended_at_utc": "2026-11-26 09:04:59.853",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 2,
+          "input_tokens": 19509,
+          "output_tokens": 447,
+          "cache_read_tokens": 17920,
+          "cache_write_tokens": 1280,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0026,
+          "first_tool_activity_seconds": 4.0732,
+          "first_visible_delta_seconds": 10.626,
+          "first_final_answer_delta_seconds": 10.626,
+          "answer_available_seconds": 10.626,
+          "done_seconds": 13.4687,
+          "terminal_seconds": 13.4687,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.017
+        },
+        "outcome": "done",
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "answer_chars": 241
+      }
+    },
+    {
+      "case_id": "identity_help__r2",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:07:00.223",
+        "ended_at_utc": "2026-11-26 09:07:27.331",
+        "retry_count": 1,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 1,
+        "usage": {
+          "reported_requests": 1,
+          "input_tokens": 8218,
+          "output_tokens": 252,
+          "cache_read_tokens": 7936,
+          "cache_write_tokens": 256,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0023,
+          "first_tool_activity_seconds": null,
+          "first_visible_delta_seconds": 23.1508,
+          "first_final_answer_delta_seconds": 23.1508,
+          "answer_available_seconds": 23.1508,
+          "done_seconds": 27.1971,
+          "terminal_seconds": 27.1971,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0
+        },
+        "outcome": "done",
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "answer_chars": 268
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:06:46.951",
+        "ended_at_utc": "2026-11-26 09:07:00.034",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 1,
+          "input_tokens": 9123,
+          "output_tokens": 369,
+          "cache_read_tokens": 8960,
+          "cache_write_tokens": 0,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0021,
+          "first_tool_activity_seconds": null,
+          "first_visible_delta_seconds": 7.4746,
+          "first_final_answer_delta_seconds": 7.4746,
+          "answer_available_seconds": 7.4746,
+          "done_seconds": 13.1798,
+          "terminal_seconds": 13.1798,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0
+        },
+        "outcome": "done",
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "answer_chars": 298
+      }
+    },
+    {
+      "case_id": "carbon_recheck__r2",
+      "baseline": {
+        "started_at_utc": "2026-11-26 09:08:05.076",
+        "ended_at_utc": "2026-11-26 09:09:16.342",
+        "retry_count": 1,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 1,
+        "usage": {
+          "reported_requests": 4,
+          "input_tokens": 48631,
+          "output_tokens": 1324,
+          "cache_read_tokens": 38144,
+          "cache_write_tokens": 9984,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0021,
+          "first_tool_activity_seconds": 7.6108,
+          "first_visible_delta_seconds": 58.1413,
+          "first_final_answer_delta_seconds": 58.1413,
+          "answer_available_seconds": 58.1413,
+          "done_seconds": 71.3948,
+          "terminal_seconds": 71.3948,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.047
+        },
+        "outcome": "done",
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "answer_chars": 1041
+      },
+      "candidate": {
+        "started_at_utc": "2026-11-26 09:07:27.510",
+        "ended_at_utc": "2026-11-26 09:08:04.830",
+        "retry_count": 0,
+        "retry_exhaustions": 0,
+        "overload_retry_count": 0,
+        "usage": {
+          "reported_requests": 3,
+          "input_tokens": 34504,
+          "output_tokens": 1360,
+          "cache_read_tokens": 28160,
+          "cache_write_tokens": 5888,
+          "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+        },
+        "timing": {
+          "first_public_event_seconds": 0.0053,
+          "first_tool_activity_seconds": 4.6656,
+          "first_visible_delta_seconds": 23.837,
+          "first_final_answer_delta_seconds": 23.837,
+          "answer_available_seconds": 23.837,
+          "done_seconds": 37.4689,
+          "terminal_seconds": 37.4689,
+          "error_seconds": null,
+          "final_answer_metric_rule": "first nonempty delta after last public tool activity; done fallback is separate",
+          "completed_tool_duration_sum_seconds": 0.029
+        },
+        "outcome": "done",
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "answer_chars": 1050
+      }
+    }
+  ],
+  "method": "One request at a time; adjacent randomized condition order. Complete provider turn blocks match the persisted schedule exactly before attribution.",
+  "limitations": [
+    "No recorded retry does not eliminate provider load or network variation.",
+    "Usage only includes provider-reported successful responses, not inferred cost of failed requests.",
+    "Twelve matched pairs are a small observational sample, not a universal service-level guarantee.",
+    "Baseline had 16 recorded provider retries while candidate had none; do not attribute the entire observed latency reduction to local code.",
+    "Only 3 pairs had no recorded retries on either side; this small subset does not establish a guaranteed speedup.",
+    "This paired comparison is for v3, not a direct measurement of later v4 source-citation changes.",
+    "Independent test-agent semantic checks are recorded separately; no human business review is claimed."
+  ],
+  "semantic_review": "tests/acceptance/optimization_ab_semantic_review.json",
+  "evidence_files": {
+    "logs/optimization-20261126/paired-ab-v3/schedule.json": "b963d31089dc7919aac2f87dc5ae17dc7437f8527931d0c12f901caaadbc59b5",
+    "logs/optimization-20261126/paired-ab-v3/paired-comparison.json": "dd7c42fcef8c203269284235c078191ffed72dbe0044bb67f965cd100941bce3",
+    "logs/optimization-20261126/paired-ab-v3/paired-stratified.json": "99a9488447c6969ea7015cefb3f218f8a67c2f4e527bb5c5120ed708c313d339"
+  }
+}

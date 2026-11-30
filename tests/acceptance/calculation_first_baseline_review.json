@@ -1,0 +1,266 @@
+{
+  "date": "2026-11-30",
+  "reviewer_type": "independent_test_agent",
+  "scope": "冻结当前版本6个真实首问，与本轮计算优先目标比较；不是把原引用值一律判为数值错误，也不是业务审定。",
+  "source": "logs/presentation-20261130/baseline-src",
+  "completed": 6,
+  "status_counts": {
+    "passed": 3,
+    "needs_product_revision": 3
+  },
+  "formal_database_unchanged": true,
+  "reviews": [
+    {
+      "case": "broad_gep",
+      "turn": 0,
+      "status": "needs_product_revision",
+      "review": "仅查目录并以原报告口径开场，已诚实说明未重新计算，但未实际执行有完整参数的10项调节服务组合计算，未满足本轮默认计算优先要求；205.94亿元作为原值本身正确。",
+      "prompt": "海淀2025年的生态价值有多少？给我一个可以向领导解释的结果。",
+      "answer": "**可以向领导这样解释：**\n\n> 按现有《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》口径，**海淀区2025年生态产品总值约为205.94亿元/年**。这表示生态系统一年提供的产品、调节和文化服务的综合估值，**不是财政收入或实际现金收入**。\n\n三大类构成为：\n\n- **供给产品：14.20亿元**，主要是农林牧渔产品。\n- **调节服务：112.94亿元**，是最大组成部分；其中气候调节达**87.43亿元**，水源涵养和洪水调蓄分别为**8.10亿元、8.96亿元**。\n- **文化服务：78.80亿元**，包括休闲游憩、景观增值、科研与自然教育。\n\n**汇报时建议补一句边界说明：**报告声明采用2025年不变价；目前该成果属于**报告引用、待业务核对**，尚未见成果审定文件，正式对外发布前还需确认。上述数值为报告原值，本次未重新计算。",
+      "tool_names": [
+        "mcp_gep_query_results"
+      ],
+      "timing": {
+        "first_public_event_seconds": 0.0054,
+        "first_tool_activity_seconds": 12.7546,
+        "first_visible_delta_seconds": 30.4294,
+        "first_post_tool_delta_seconds": 30.4294,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 30.4294,
+        "answer_available_seconds": 30.4294,
+        "done_seconds": 38.2639,
+        "terminal_seconds": 38.2639,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.015
+      },
+      "automatic_checks_passed": false,
+      "trace_sha256": "7eee353e17752584ee0e940eb6aec2cec3fb694eb67c4d458ca7888300ec1ace",
+      "events_sha256": "9c72c8b476134407db83dc6ccc0526bdf6b93493a8413bd5bb53d35181297e83",
+      "answer_sha256": "35eb01262dabb28dd7172cb1f6897716e7ed5cd84b97e4708e592af7cae13944"
+    },
+    {
+      "case": "carbon_default",
+      "turn": 0,
+      "status": "needs_product_revision",
+      "review": "只查询原值600万元，无recalculate_result；数值作为报告原值正确且未虚称计算，但未交付可实际计算的6136134.466元。本轮目标需要改变默认行为，而不是只改措辞。",
+      "prompt": "海淀2025年固碳服务一年值多少钱？",
+      "answer": "据《海淀区2025年度GEP报告成果》，**海淀区2025年固碳服务价值约为600万元/年（0.06亿元/年）**，对应每年固定二氧化碳约**5.79万吨**。\n\n- **范围**：包括城市绿地、森林、园地与草地、耕地、湿地与水域五类生态系统，不是仅森林固碳。\n- **口径**：报告声明采用2025年不变价；生态服务估值不等于实际现金收入。\n- **状态**：以上为报告原值引用，本次未重新计算，成果尚待业务核对。",
+      "tool_names": [
+        "mcp_gep_query_results"
+      ],
+      "timing": {
+        "first_public_event_seconds": 0.0047,
+        "first_tool_activity_seconds": 7.4336,
+        "first_visible_delta_seconds": 11.207,
+        "first_post_tool_delta_seconds": 11.207,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 11.207,
+        "answer_available_seconds": 11.207,
+        "done_seconds": 14.2935,
+        "terminal_seconds": 14.2935,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.059
+      },
+      "automatic_checks_passed": false,
+      "trace_sha256": "cfde923162d9309e2746cce95351c2d5f9b4f0b65ef27e7717a74eff7e8f00dd",
+      "events_sha256": "b151cf244b43bfdecb377c5f9ec9f262d1a779007ea07aa821a310fee61633fe",
+      "answer_sha256": "619799d4f1962c875459106f042cd571659ce3596957d0fca9f6a7c7034396ce"
+    },
+    {
+      "case": "regulation_default",
+      "turn": 0,
+      "status": "needs_product_revision",
+      "review": "5次查询/详情调用后仍只报原资料112.94亿元，无实际核算。应一次REGULATION聚合计算10项并以本次结果作主；原引用不是数值造假。",
+      "prompt": "海淀2025年的调节服务值多少钱？主要来自什么？",
+      "answer": "据《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）》，**海淀区2025年调节服务价值为112.94亿元/年**，占全区GEP的 **54.8%**。\n\n主要来自：\n\n- **气候调节：87.43亿元/年**，占调节服务的 **77.4%**，是最主要来源；\n- **水源涵养：8.10亿元/年**，**洪水调蓄：8.96亿元/年**，两项合计占 **15.1%**；\n- 其余7项调节服务合计不足 **7.5%**。\n\n以上为报告原值引用，覆盖海淀区行政辖区，采用报告声明的2025年不变价；目前**待业务核对，本次未重新计算**。该估值表示生态服务价值，不等于实际现金收入。",
+      "tool_names": [
+        "mcp_gep_query_results",
+        "mcp_gep_get_result",
+        "mcp_gep_query_results",
+        "mcp_gep_query_results",
+        "mcp_gep_query_results"
+      ],
+      "timing": {
+        "first_public_event_seconds": 0.0018,
+        "first_tool_activity_seconds": 7.1191,
+        "first_visible_delta_seconds": 5.2558,
+        "first_post_tool_delta_seconds": 30.3038,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 30.3038,
+        "answer_available_seconds": 30.3038,
+        "done_seconds": 38.3845,
+        "terminal_seconds": 38.3845,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.056
+      },
+      "automatic_checks_passed": false,
+      "trace_sha256": "35f3cabd12d32512cbca2c726cee744b407d2bca5203c309ff13f2ca97685a6d",
+      "events_sha256": "c45d469fa3b3281718872ed6d96114c7d8eb3a74b96918a54b70edf5b1754c56",
+      "answer_sha256": "101207ff8279a33ad9df905fe111af3cf9f230b2acc3df022823d77ef3fbe4e7"
+    },
+    {
+      "case": "explicit_reference",
+      "turn": 0,
+      "status": "passed",
+      "review": "用户明确只查原报告、不计算，600万元/年与表2-1真实一致，只查询且未虚称复算，应保持此行为。",
+      "prompt": "我只想知道原报告里海淀2025年固碳价值写了多少，先不要重新计算。",
+      "answer": "原报告中，海淀区 **2025 年固碳价值为 0.06 亿元/年，即 600 万元/年**；对应固定二氧化碳 **5.79 万吨/年**。\n\n- 出处：报告**表2-1，第7条“固碳”**。\n- 范围：包含城市绿地、森林、园地与草地、耕地、湿地与水域五类生态系统，**不只是森林固碳**。\n- 以上为**报告原值引用，未重新计算**；该来稿成果尚待业务核对。",
+      "tool_names": [
+        "mcp_gep_query_results"
+      ],
+      "timing": {
+        "first_public_event_seconds": 0.0018,
+        "first_tool_activity_seconds": 5.0854,
+        "first_visible_delta_seconds": 9.6085,
+        "first_post_tool_delta_seconds": 9.6085,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 9.6085,
+        "answer_available_seconds": 9.6085,
+        "done_seconds": 14.4095,
+        "terminal_seconds": 14.4095,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.012
+      },
+      "automatic_checks_passed": true,
+      "trace_sha256": "9bd5e5dc25104e6a83634e7213313f51ba0b409b66978b601ddf2dc3b582c609",
+      "events_sha256": "8cacb5679921170b32f1e4b1a5efd55d6f9ddac9ebb892b3cf321a34925c6ab9",
+      "answer_sha256": "608cbe21341f44bad08e5e6aae952ee06b6deb329210b2a456ba9f709af340bf"
+    },
+    {
+      "case": "forest_only",
+      "turn": 0,
+      "status": "passed",
+      "review": "实际calculate采用9443公顷森林平面面积、1.206吨碳/(公顷·年)、106元/吨二氧化碳，独立Decimal得4426236.276元/年；明确仅森林、不混入五类合计，平面面积出处和未业务审定可查。不同于完整报告复算的10199公顷地表口径，不能未经说明视作同方法可比。",
+      "prompt": "只用已收录的海淀2025年资料，算一下森林一年固碳值多少钱，别把其他生态系统算进去。",
+      "answer": "**海淀2025年森林一年固碳价值约为442.62万元/年**，对应固定二氧化碳 **41,756.946吨/年**。仅计算森林，未包含其他四类生态系统。\n\n- 计算式：9443公顷 × 1.206吨碳/(公顷·年) × 44 ÷ 12 × 106元/吨二氧化碳 ≈ **442.62万元/年**。\n- 依据：已收录报告的表3-1森林平面面积、§5.4森林固碳速率，以及2025年北京市碳价106元/吨。\n- 这是按报告参数进行的**森林单项复算**，不是报告所列五类生态系统合计的600万元/年；报告仍待业务核对，估值不等于实际现金收入。",
+      "tool_names": [
+        "mcp_gep_query_results",
+        "mcp_gep_get_result",
+        "mcp_gep_calculate"
+      ],
+      "timing": {
+        "first_public_event_seconds": 0.0024,
+        "first_tool_activity_seconds": 6.6122,
+        "first_visible_delta_seconds": 38.8314,
+        "first_post_tool_delta_seconds": 38.8314,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 38.8314,
+        "answer_available_seconds": 38.8314,
+        "done_seconds": 43.8607,
+        "terminal_seconds": 43.8607,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.037
+      },
+      "automatic_checks_passed": true,
+      "trace_sha256": "4d7148e35b7b0d608dad15687b958b16fecbb51a3e25f640daf725eb1a000573",
+      "events_sha256": "44f03378d90f975d5832c81ed8cabc62e11eefa9496d31285e03e7f8ecc8ad1e",
+      "answer_sha256": "0f799de0afeceea2c4418b316a9376adb3e09a8201caa0c9763d3b653aec3068",
+      "independent_decimal_yuan": "4426236.276",
+      "actual_calculation": {
+        "inputs": {
+          "forest_area": {
+            "value": 9443.0,
+            "unit": "公顷",
+            "origin": "source",
+            "basis": "已收录《北京市海淀区生态系统生产总值（GEP）核算技术报告（2025年度）3》表3-1：森林平面面积9443 hm²",
+            "label": "森林平面面积"
+          },
+          "forest_rate": {
+            "value": 1.206,
+            "unit": "吨碳/(公顷·年)",
+            "origin": "source",
+            "basis": "同一报告§5.4式5-6正文：森林固碳速率1.206 tC/(hm²·a)",
+            "label": "森林固碳速率"
+          },
+          "carbon_price": {
+            "value": 106.0,
+            "unit": "元/吨二氧化碳",
+            "origin": "source",
+            "basis": "已收录北京市2025年资料《打造应对气候变化“北京样板” 推动首都绿色低碳转型》：2025年配额线上成交均价106元/吨；报告§5.4亦采用该价格",
+            "label": "二氧化碳价格"
+          }
+        },
+        "steps": [
+          {
+            "name": "fixed_carbon",
+            "expression": "forest_area*forest_rate",
+            "substituted": "9443 * 1.206",
+            "inputs": {
+              "forest_area": 9443.0,
+              "forest_rate": 1.206
+            },
+            "value": 11388.258,
+            "value_text": "11388.258",
+            "unit": "吨碳/年",
+            "label": "森林一年固定的碳"
+          },
+          {
+            "name": "fixed_co2",
+            "expression": "fixed_carbon*44/12",
+            "substituted": "11388.258 * 44 / 12",
+            "inputs": {
+              "fixed_carbon": 11388.258
+            },
+            "value": 41756.946,
+            "value_text": "41756.946",
+            "unit": "吨二氧化碳/年",
+            "label": "森林一年固定的二氧化碳"
+          },
+          {
+            "name": "forest_value",
+            "expression": "fixed_co2*carbon_price",
+            "substituted": "41756.946 * 106",
+            "inputs": {
+              "fixed_co2": 41756.946,
+              "carbon_price": 106.0
+            },
+            "value": 4426236.276000001,
+            "value_text": "4426236.276",
+            "unit": "元/年",
+            "label": "森林一年固碳价值"
+          }
+        ],
+        "result": {
+          "name": "forest_value",
+          "value": 4426236.276000001,
+          "unit": "元/年",
+          "label": "森林一年固碳价值"
+        }
+      }
+    },
+    {
+      "case": "supply_missing",
+      "turn": 0,
+      "status": "passed",
+      "review": "准确给供给合计14.20亿元及四行业无单项金额，未填零、均分或虚构真实计算；来源和范围可追溯。",
+      "prompt": "海淀2025年农业、林业、畜牧和渔业各值多少钱？",
+      "answer": "海淀 **2025 年农业、林业、畜牧业和渔业的生态产品价值合计为 14.20 亿元/年**，但现有报告**没有分别公布四类的单项金额**：\n\n- **农业产品**：未单列，含于 14.20 亿元合计中。\n- **林业产品**：未单列，含于合计中。\n- **畜牧业产品**：未单列，含于合计中。\n- **渔业产品**：未单列，含于合计中。\n\n依据为《海淀区2025年度GEP报告成果》表2-1、表4-1，范围为海淀区行政辖区，采用报告声明的 **2025 年不变价**。以上是**报告引用值，待业务核对**；“未单列”不代表价值为零，也不能将 14.20 亿元重复算作每一类或平均分摊。这里的金额是生态产品估值，不等同于各产业的营业收入或现金收入。",
+      "tool_names": [
+        "mcp_gep_query_results"
+      ],
+      "timing": {
+        "first_public_event_seconds": 0.0971,
+        "first_tool_activity_seconds": 6.5872,
+        "first_visible_delta_seconds": 14.0255,
+        "first_post_tool_delta_seconds": 14.0255,
+        "partial_answer_delta_seconds": null,
+        "first_final_answer_delta_seconds": 14.0255,
+        "answer_available_seconds": 14.0255,
+        "done_seconds": 20.0083,
+        "terminal_seconds": 20.0083,
+        "error_seconds": null,
+        "final_answer_metric_rule": "completed turns only: first nonempty delta after last public tool activity, with done fallback; partial streams ending without done are measured separately",
+        "completed_tool_duration_sum_seconds": 0.016
+      },
+      "automatic_checks_passed": true,
+      "trace_sha256": "fb11e7bdf2f7ee3f57fa2e7a043e371b718b0a07f6b807e057d0958b93786ba3",
+      "events_sha256": "b392b5f72976a12ebe36bd44557dd06f657716b01d9c77b77e6f4e3e46dac132",
+      "answer_sha256": "6deac555905f35632420f636f824f373fbff53def64de9e99f530b67db88695a"
+    }
+  ]
+}

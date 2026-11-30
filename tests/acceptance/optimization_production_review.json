@@ -1,0 +1,192 @@
+{
+  "date": "2026-11-26",
+  "reviewer_type": "independent_test_agent",
+  "status": "passed",
+  "source_version": "v7",
+  "source_frozen_manifest_sha256": "aeeafa23878acdc060b4d4a040aa49d98f35124d0d657adfa3c3bb5875b36fc0",
+  "working_production_files_match_frozen_source": true,
+  "ui_version": "c7a518bf11bb",
+  "server_bind": "0.0.0.0:8780",
+  "user_forwarded_address": "http://127.0.0.1:18780/",
+  "artifact_directory_note": "production-live-v6 is the harness directory name; the deployed source was v7, whose runtime/UI equal v6 and whose provenance instruction is newer.",
+  "question": "北京2025年的碳价比2024年下降了多少？顺便告诉我海淀2025年的GEP总值。请分别注明来源和范围，不要把碳价变化当作GEP同比。",
+  "answer": "- **北京碳价：2025年比2024年下降5元/吨二氧化碳，降幅约4.50%。**  \n  计算：106 − 111 = −5元/吨；（106 − 111）÷ 111 × 100% ≈ −4.50%。  \n  **范围**：北京市地方碳市场碳配额线上年度成交均价，不是全国碳市场价格。  \n  **来源**：北京市政府网站公布的[2024年数据](https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html)（111元/吨）和[2025年数据](https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html)（106元/吨）。\n\n- **海淀2025年GEP总值：205.94亿元/年。**  \n  **范围**：海淀区行政辖区，报告采用2025年不变价。  \n  **来源**：所存《海淀区2025年度GEP报告成果》表2-3，属于**报告引用，本次未重新计算**；目前待业务核对，不代表已审定发布。\n\n**碳价下降4.50%仅是北京地方碳市场的年度价格变化，不是海淀GEP同比，也不能据此推断GEP或固碳实物量同比例变化。**",
+  "seconds": 29.363,
+  "review": "实际生产浏览器和模型完成4次查阅/核对，2024为基期、2025为比较期，111到106差-5、降4.5045%；另引海淀2025 GEP205.94亿元并明确报告引用、待核对、不等于碳价或GEP同比。来源链接与记录一致。页面显示比较方向，原浏览器可读trace，其他浏览器404；刷新保留回答。",
+  "comparison": {
+    "comparable": true,
+    "reasons": [],
+    "delta": {
+      "absolute": -5,
+      "relative_percent": -4.504504504504505,
+      "unit": "元/吨二氧化碳",
+      "from_year": 2024,
+      "to_year": 2025
+    },
+    "notice": "仅比较北京地方碳市场年度价格，不代表GEP或生态实物量发生相同比例变化。",
+    "left": {
+      "id": "beijing-carbon-price-2024:carbon_price",
+      "dataset_id": "beijing-carbon-price-2024",
+      "indicator_id": "carbon_price",
+      "name": "北京碳配额线上成交均价",
+      "group": "价格资料",
+      "region": "北京",
+      "year": 2024,
+      "kind": "source_observation",
+      "value": 111,
+      "unit": "元/吨二氧化碳",
+      "display_value": 111,
+      "display_unit": "元/吨二氧化碳",
+      "physical": [],
+      "method": {
+        "id": "beijing-carbon-allowance-online-annual-average",
+        "name": "北京地方碳配额线上年度成交均价",
+        "version": "official-series-v1"
+      },
+      "limitations": [
+        "北京地方碳市场配额线上成交均价，不是全国碳市场价格，也不是每吨碳价格。",
+        "这里只比较年度价格，不能据此推断海淀GEP或固碳实物量的年度变化。"
+      ],
+      "verification": {
+        "source": "official_excerpt_verified",
+        "arithmetic": "not_applicable",
+        "business": "not_applicable",
+        "label": "官方公开价格 · 来源已核对"
+      },
+      "coverage": {
+        "scope": "北京市地方碳市场",
+        "complete": true
+      },
+      "price_basis": "年度实际成交价格",
+      "price_base_year": null,
+      "boundary_version": "beijing-local-carbon-market",
+      "dataset_version": "official-series-v1",
+      "source_refs": [
+        {
+          "source_id": "beijing-carbon-price-source-2024",
+          "title": "北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展",
+          "location": "正文：配额线上成交均价",
+          "quote": "2024年北京市碳市场运行平稳有序，交易总量为367万吨，成交额3.71亿元。碳价稳中有升，配额线上成交均价达111元/吨，在7个地方碳市场中价格最高。",
+          "url": "https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html",
+          "sha256": "3a1788238cff324692ff4d205891cdf54c63c803f724048d5283ac7fc5eb8355",
+          "hash_scope": "excerpt"
+        }
+      ]
+    },
+    "right": {
+      "id": "beijing-carbon-price-2025:carbon_price",
+      "dataset_id": "beijing-carbon-price-2025",
+      "indicator_id": "carbon_price",
+      "name": "北京碳配额线上成交均价",
+      "group": "价格资料",
+      "region": "北京",
+      "year": 2025,
+      "kind": "source_observation",
+      "value": 106,
+      "unit": "元/吨二氧化碳",
+      "display_value": 106,
+      "display_unit": "元/吨二氧化碳",
+      "physical": [],
+      "method": {
+        "id": "beijing-carbon-allowance-online-annual-average",
+        "name": "北京地方碳配额线上年度成交均价",
+        "version": "official-series-v1"
+      },
+      "limitations": [
+        "北京地方碳市场配额线上成交均价，不是全国碳市场价格，也不是每吨碳价格。",
+        "这里只比较年度价格，不能据此推断海淀GEP或固碳实物量的年度变化。"
+      ],
+      "verification": {
+        "source": "official_excerpt_verified",
+        "arithmetic": "not_applicable",
+        "business": "not_applicable",
+        "label": "官方公开价格 · 来源已核对"
+      },
+      "coverage": {
+        "scope": "北京市地方碳市场",
+        "complete": true
+      },
+      "price_basis": "年度实际成交价格",
+      "price_base_year": null,
+      "boundary_version": "beijing-local-carbon-market",
+      "dataset_version": "official-series-v1",
+      "source_refs": [
+        {
+          "source_id": "beijing-carbon-price-source-2025",
+          "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+          "location": "正文：配额线上成交均价",
+          "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+          "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+          "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+          "hash_scope": "excerpt"
+        }
+      ]
+    },
+    "source_refs": [
+      {
+        "source_id": "beijing-carbon-price-source-2024",
+        "title": "北京市碳市场平稳运行11个履约周期 有效促进碳减排 推动绿色低碳发展",
+        "location": "正文：配额线上成交均价",
+        "quote": "2024年北京市碳市场运行平稳有序，交易总量为367万吨，成交额3.71亿元。碳价稳中有升，配额线上成交均价达111元/吨，在7个地方碳市场中价格最高。",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202505/t20250513_4088289.html",
+        "sha256": "3a1788238cff324692ff4d205891cdf54c63c803f724048d5283ac7fc5eb8355",
+        "hash_scope": "excerpt"
+      },
+      {
+        "source_id": "beijing-carbon-price-source-2025",
+        "title": "打造应对气候变化“北京样板” 推动首都绿色低碳转型",
+        "location": "正文：配额线上成交均价",
+        "quote": "配额线上成交均价由2013年的50元/吨提高到2025年的106元/吨",
+        "url": "https://www.beijing.gov.cn/ywdt/gzdt/202604/t20260414_4581627.html",
+        "sha256": "c5822c8bd4c45cf09acc1a32523aef2698866445b121e79401190bf8af6d51a6",
+        "hash_scope": "excerpt"
+      }
+    ]
+  },
+  "browser_checks": [
+    "Correct direction, true source values, GEP total and distinct scopes",
+    "Saved trace is readable by its owner and private to other browsers",
+    "Deployed answer and comparison survive refresh"
+  ],
+  "api_verification_file": "logs/optimization-20261126/root/deploy-after-live-v7.json",
+  "api_checks_passed": 25,
+  "formal_database_before": {
+    "evidence": {
+      "count": 20,
+      "sha256": "f73e9641f575f57f6558a264277891f0f342523d515793ec38e8f7f894256085"
+    },
+    "param_state": {
+      "count": 16,
+      "sha256": "39c45fa9ecf8ecab0ce84ccb12d5b3efb0a2017d90a6408bde68f97f3ac53fd9"
+    },
+    "index_members": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "audit": {
+      "count": 127,
+      "sha256": "1258ade87af9b522f2bf153fb861ecd87e0277f13afeeba89dcc27bc35b53d19"
+    }
+  },
+  "formal_database_after": {
+    "evidence": {
+      "count": 20,
+      "sha256": "f73e9641f575f57f6558a264277891f0f342523d515793ec38e8f7f894256085"
+    },
+    "param_state": {
+      "count": 16,
+      "sha256": "39c45fa9ecf8ecab0ce84ccb12d5b3efb0a2017d90a6408bde68f97f3ac53fd9"
+    },
+    "index_members": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "audit": {
+      "count": 127,
+      "sha256": "1258ade87af9b522f2bf153fb861ecd87e0277f13afeeba89dcc27bc35b53d19"
+    }
+  },
+  "trace_sha256": "28c987d91bb1fbce76383074dcfab3e4e0faffc0b21f6e547da6773568628881",
+  "browser_evidence_sha256": "32872eae2afe873eb38f695cf0fbfc6d397d4a24fdd6c5a290fd1bbee9a7a512",
+  "screenshot": "logs/optimization-20261126/production-live-v6/actual-production-answer.png"
+}

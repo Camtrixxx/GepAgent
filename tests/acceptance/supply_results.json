@@ -1,0 +1,222 @@
+{
+  "date": "2026-11-30",
+  "status": "completed_and_deployed",
+  "scope": "补齐2025供给产品的官方统计参考、真实统计求和及来源；不将总产值改称生态净贡献。",
+  "release": {
+    "candidate": "candidate-v3",
+    "frozen_source_matches": true,
+    "files": 312,
+    "bind": "0.0.0.0:8780",
+    "vscode_forward": "http://127.0.0.1:18780/",
+    "ui_version": "a4953ad9db69",
+    "v2_change": "仅修统计报告对照措辞",
+    "v3_change": "仅补标准方法追溯规则"
+  },
+  "data": {
+    "year": 2025,
+    "published_at": "2026-01-26",
+    "kind": "statistical_reference",
+    "source_url": "https://zyk.bjhd.gov.cn/sjkf/jdsj/202601/t20260126_4803285.shtml",
+    "xlsx_sha256": "0369c0ca8700866d35a246011f67576eeeba3a58c140c64b814afa4a2eab7116",
+    "values_yuan": {
+      "MP-1": 275360000,
+      "MP-2": 177343000,
+      "MP-3": 0,
+      "MP-4": 0,
+      "SUPPLY": 452703000
+    },
+    "vegetables_and_mushrooms_tonnes": 26651,
+    "zero_is_explicit_source_value": true,
+    "original_report_supply_yuan_unchanged": 1420000000,
+    "aggregate_kind": "statistical_aggregation",
+    "independent_gep_calculations": 0,
+    "referenced_industry_values": 4
+  },
+  "tests": {
+    "python_passed": 732,
+    "optional_spatial_modules_skipped": 2,
+    "node_passed": 26,
+    "new_actual_api_browser_checks": 9,
+    "existing_product_browser_checks": 11,
+    "existing_edge_browser_checks": 7,
+    "production_real_model_browser_groups": 8,
+    "final_read_only_deployment_checks": 28,
+    "scope_note": "Python与最终渲染代码对应v2；v3仅改提示规则。界面回归无模型，生产浏览器为1轮真实模型。"
+  },
+  "live_model": {
+    "total_attempts": 19,
+    "breakdown": {
+      "candidate_v1": 16,
+      "candidate_v3_method": 2,
+      "production": 1
+    },
+    "v1_automatic_pass": 15,
+    "v1_semantic": {
+      "passed": 13,
+      "safe_abstention": 1,
+      "minor_issue": 2
+    },
+    "v3_semantic": {
+      "passed": 2
+    },
+    "production": "passed",
+    "production_latency_ms": {
+      "headers_ms": 9,
+      "first_byte_ms": 10,
+      "first_activity_ms": 13251,
+      "first_calculation_ms": 16105,
+      "first_answer_delta_ms": 32815,
+      "terminal_ms": 44604,
+      "total_stream_ms": 44612
+    },
+    "production_extra_calculation_flags": [],
+    "limitations": [
+      "2024问题网页搜索不可用，安全未交付，不计为完整回答通过。",
+      "v1报告措辞和方法追溯minor保留；方法同题重跑，报告由新版生产不同汇报题验证，不冒充原题全上下文重跑。",
+      "v3两轮方法题有模型限流等待，未承诺提速。独立代理审核不等于业务专家审定。"
+    ]
+  },
+  "formal_data": {
+    "unchanged": true,
+    "before_and_after": {
+      "evidence": {
+        "count": 20,
+        "sha256": "f73e9641f575f57f6558a264277891f0f342523d515793ec38e8f7f894256085"
+      },
+      "param_state": {
+        "count": 16,
+        "sha256": "39c45fa9ecf8ecab0ce84ccb12d5b3efb0a2017d90a6408bde68f97f3ac53fd9"
+      },
+      "index_members": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audit": {
+        "count": 127,
+        "sha256": "1258ade87af9b522f2bf153fb861ecd87e0277f13afeeba89dcc27bc35b53d19"
+      }
+    },
+    "note": "私有分析与导出按请求真实创建；原报告文件与GEP目录未覆盖。"
+  },
+  "manual": {
+    "version": "v1.2",
+    "pages": 34,
+    "cases": 80,
+    "followups": 80,
+    "pdf": {
+      "path": "docs/GEP生态价值助手_使用说明.pdf",
+      "sha256": "9c21c0fa644a47ba0feafba5dd57d65d5f93a08ce7bc9eca7bc3b90cd564c702"
+    },
+    "note": "手册80个问法未逐条调用真实模型，不计入19轮实测。"
+  },
+  "preserved_observations": [
+    "初次全套API检查按indicator_id折叠跨版本数据；改为完整id/数据集断言，保留原失败。",
+    "新增目录超16K模型边界；压缩重复投影而保留全记录、数值和原文，不改完整审计。",
+    "统计Word原对照措辞/空变化率已修复；独立审查与真实文件负控通过。",
+    "浏览器两次等待/手机菜单操作检查错误已修正，历史截图保留。",
+    "最初部署检查早于运行时预热，runtime_ready失败，后续ready和生产后检查通过。",
+    "手册初次第8页页脚间距未过，缩短说明后通过，失败版面保留。"
+  ],
+  "evidence": [
+    {
+      "path": "logs/supply-20261130/baseline-source.json",
+      "sha256": "81079eabfdf4041c2040ba5ea847f0d0ca71877cc42ece3c7e80235232d92672"
+    },
+    {
+      "path": "logs/supply-20261130/candidate-v1-source.json",
+      "sha256": "deddd6a48c69fa2b21c4b2a28a450cfd4aa1a3dbc433512704ea639de5ff1a74"
+    },
+    {
+      "path": "logs/supply-20261130/candidate-v2-source.json",
+      "sha256": "a42c09ff26fc604d9e0ba8d4da953eb81bd6def9e06c8a38253ec76dbe6be37d"
+    },
+    {
+      "path": "logs/supply-20261130/candidate-v3-source.json",
+      "sha256": "657042825dfcf4d6ee6b768d3d8a9a8a5b88045b804c1430dcec6e59646d75f1"
+    },
+    {
+      "path": "logs/supply-20261130/research/research_review.json",
+      "sha256": "dfa00af20dbadbad6155d6196a29f8650f9386e733475b97ad740c3ecb50de4b"
+    },
+    {
+      "path": "logs/supply-20261130/research/manifest_validation.json",
+      "sha256": "94c465a395ecb1b3aa440ac0fe6d0180a2b8bd4a071c529cab293d2ac7225c3b"
+    },
+    {
+      "path": "logs/supply-20261130/audit/supply_audit.json",
+      "sha256": "0c01881690f3520a2280c3e25453c8bf7cacbcb52e3e4dbc238ca59aeeac3129"
+    },
+    {
+      "path": "logs/supply-20261130/review.json",
+      "sha256": "a7007efb0ddbbd113d4d5dc234854a52e15f6e19bba2163c9b79b8b717a3e771"
+    },
+    {
+      "path": "logs/supply-20261130/frontend-review.json",
+      "sha256": "372ee10647b77fdf3b30e296dfa135559fd83630faccf4d271c132362236a8c1"
+    },
+    {
+      "path": "logs/supply-20261130/pytest-main-final.log",
+      "sha256": "b0db3960f20dc782829a98232c0c7b0598e2d99e97a55c8a94a5e96eb46fcd0a"
+    },
+    {
+      "path": "logs/supply-20261130/deploy-final.json",
+      "sha256": "13ec15b2a1cb52e8774b15dce4c76058e3496fe3acc346565a47fecd35d9fae0"
+    },
+    {
+      "path": "logs/supply-20261130/deploy-v3-ready.json",
+      "sha256": "adf435056b36935fb87b996e13635b69c852b3784b14e8e70a4477d28405cbeb"
+    },
+    {
+      "path": "logs/supply-20261130/deploy-after-live.json",
+      "sha256": "b7776ac406f477990c2643919fbb36479f19ea825f2a66f9e1c87d4ab3785dee"
+    },
+    {
+      "path": "logs/supply-20261130/production-before.json",
+      "sha256": "d04d575778504eeb63ba9654bed1ad394bbd328ddc5e142f1811b8cc6d577a4b"
+    },
+    {
+      "path": "logs/supply-20261130/manual/review.json",
+      "sha256": "474e7eb7607abe6fd5f3a3dba6820a554b613b7be824da7a1ef0c3e9ac880017"
+    },
+    {
+      "path": "logs/supply-20261130/production-browser-live/results.json",
+      "sha256": "d8752880cabe62d13cc283f8e5fa4aa5f5f5c6f8d68f7c09a3a74c3d4f32e035"
+    },
+    {
+      "path": "logs/supply-20261130/production-browser-live/trace.json",
+      "sha256": "a640c332cc012d950208aa6942417bda03eb2e1eb213b8530d2d706d256dec44"
+    },
+    {
+      "path": "tests/acceptance/supply_cases.json",
+      "sha256": "1d504090b2b371d5c3963c551233614d544c38984dcc9479d7a7408204d41ed5"
+    },
+    {
+      "path": "tests/acceptance/supply_review_v1.json",
+      "sha256": "75a2425cc6baec51d35982ff742c604b99a400b6f76c1a4c193724c79dff44de"
+    },
+    {
+      "path": "tests/acceptance/supply_review_v3.json",
+      "sha256": "3c5096dd6dd7e73aaeb1863986c05457b179bdc265a3f0596db22ae4a3938dae"
+    },
+    {
+      "path": "tests/acceptance/supply_production_review.json",
+      "sha256": "77e5f6d43556224ce42b6c5b399e69c93cea03d08f23b81d8fc2fe14dce6d4a3"
+    },
+    {
+      "path": "tests/acceptance/supply_verification.json",
+      "sha256": "854948f0061d1ca076097cc1c455848aa2ba6cc8da101fc7c60df13d1fd6cca1"
+    },
+    {
+      "path": "scripts/build_supply_statistics.py",
+      "sha256": "c8ba653fa00f79990e4b1463c73d1fd5db15f2f3404116bb37d8fd45b209947b"
+    },
+    {
+      "path": "gep_core/catalog/haidian_2025_supply_statistics.json",
+      "sha256": "9f24f18ab8108778d7899b498933190e7b6b46aaa2775a393dfa5a012721f4b8"
+    },
+    {
+      "path": "docs/GEP生态价值助手_使用说明.pdf",
+      "sha256": "9c21c0fa644a47ba0feafba5dd57d65d5f93a08ce7bc9eca7bc3b90cd564c702"
+    }
+  ]
+}

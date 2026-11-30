@@ -7,8 +7,9 @@ import { mkdir } from "node:fs/promises";
 const require = createRequire(import.meta.url);
 const { chromium } = require("../third_party/nanobot/webui/node_modules/playwright");
 const base = process.argv[2] || "http://127.0.0.1:8780";
+const output = process.env.GEP_UI_TEST_OUTPUT || "logs/xuannv-full-integration";
 const python = process.env.GEP_TEST_PYTHON || "/data/heyuhang/gep_env/bin/python";
-await mkdir("logs/xuannv-full-integration", { recursive: true });
+await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -33,7 +34,7 @@ try {
   assert.equal((await otherBrowser.request.get(base + area.image.url)).status(), 404,
     "Another anonymous browser cannot read this analysis map");
   await otherBrowser.close();
-  await page.screenshot({ path: "logs/xuannv-full-integration/data-desktop.png", fullPage: true });
+  await page.screenshot({ path: `${output}/data-desktop.png`, fullPage: true });
 
   const soilInputs = {
     erosivity: { value: 1200, unit: "MJ·mm/(hm²·h·a)", origin: "user", basis: "验收测试的明确情景值，并非实测" },
@@ -65,14 +66,14 @@ print(json.dumps([activity({"name":"mcp_gep_analyze_xuannv","phase":"end","call_
   assert.match(await card.textContent(), /降雨侵蚀力|土壤保持量/);
   assert.match(await page.locator("#messages").textContent(), /逐像元/);
   assert.match(await page.locator("#messages").textContent(), /未审核/);
-  await page.screenshot({ path: "logs/xuannv-full-integration/trace-desktop.png", fullPage: true });
+  await page.screenshot({ path: `${output}/trace-desktop.png`, fullPage: true });
   await page.reload();
   await page.locator("#history [data-chat]").first().click();
   assert.equal(await page.locator("#messages .remote-sensing-card").count(), 2);
   assert.equal(await page.locator("#messages .conversation-calculation").count(), 1);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  await page.screenshot({ path: "logs/xuannv-full-integration/trace-mobile.png", fullPage: true });
+  await page.screenshot({ path: `${output}/trace-mobile.png`, fullPage: true });
   assert.deepEqual(errors, []);
   console.log("PASS: real map/area/soil responses, provenance download, public trace, persisted history, desktop/mobile.");
 } finally { await browser.close(); }

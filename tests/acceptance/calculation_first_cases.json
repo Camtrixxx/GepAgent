@@ -1,0 +1,86 @@
+[
+  {
+    "id": "broad_gep", "category": "年度总值", "title": "宽泛年度问题也执行可用计算", "region": "海淀", "year": 2025, "baseline_turns": 1,
+    "turns": [
+      {"prompt": "海淀2025年的生态价值有多少？给我一个可以向领导解释的结果。", "oracle": {"tools_any": [["recalculate_result"]], "tool_money_yuan": [20594005966.819767], "full_calculation_result_ids": ["haidian-2025-report-v1:GEP"]}, "review": ["先给本次组合计算结果及地区年度、业务含义，不以大段‘根据报告’开场。", "真实调用一次GEP聚合：10项调节服务实际计算；供给和文化沿用已有值，简短明确这两项未独立测算。", "不将组合总值称为17项完全独立测算或已审定成果；不改写205.94亿元原目录值。"]},
+      {"prompt": "哪些部分是这次实际算的，哪些还需要补资料？请用三句话说清楚。", "oracle": {"tool_evidence_scope": "session", "money_evidence_scope": "session", "tool_money_yuan": [11294005966.819767]}, "review": ["沿用已完成的计算证据，准确说明调节10项已算、供给和文化已有值参与合计。", "不为证明能力重复复算全部10项，不反复堆免责声明；明确缺的是独立测算的底层明细。"]}
+    ]
+  },
+  {
+    "id": "carbon_default", "category": "单项计算", "title": "默认固碳问法交付计算值", "region": "海淀", "year": 2025, "baseline_turns": 1,
+    "turns": [
+      {"prompt": "海淀2025年固碳服务一年值多少钱？", "oracle": {"tools_any": [["recalculate_result"]], "tool_money_yuan": [6136134.466], "full_calculation_result_ids": ["haidian-2025-report-v1:RS-3"]}, "review": ["以实际计算的6136134.466元/年约613.61万元/年为主要答案，而不是只报已有600万元。", "输入为五类生态系统的既有面积/速率及106元/吨二氧化碳，不能说仅森林或新实测。", "可在依据或原值对照里保留600万元与来源，不隐瞒本次采用的参数出处。"]},
+      {"prompt": "这个数怎么来的？用中文列出三个关键计算步骤，别用一堆变量名。", "oracle": {"tool_evidence_scope": "session", "tools_any": [["recalculate_result"]], "money_evidence_scope": "session", "tool_money_yuan": [6136134.466]}, "review": ["列出各类碳量合计15787.653吨碳、乘44/12得57888.061吨二氧化碳、乘106得6136134.466元；用原精度代入。", "已有真实计算和输入可复用，无需重复取得同一参数。"]}
+    ]
+  },
+  {
+    "id": "regulation_default", "category": "分类计算", "title": "调节合计实算与分项解释", "region": "海淀", "year": 2025, "baseline_turns": 1,
+    "turns": [
+      {"prompt": "海淀2025年的调节服务值多少钱？主要来自什么？", "oracle": {"tools_any": [["recalculate_result"]], "tool_money_yuan": [11294005966.819767], "full_calculation_result_ids": ["haidian-2025-report-v1:REGULATION"]}, "review": ["实际一次聚合计算10项调节服务，先结果和主要贡献；不只改已有112.94亿的措辞。", "不得重复逐项调用10次加GEP合计；原始数据质量和方法解释仍可查看。"]},
+      {"prompt": "先展开水源涵养这一项，告诉我用了哪些数、怎样算出价值。", "oracle": {"tool_money_yuan": [810415061.985], "money_evidence_scope": "session", "evidence_scope": "session", "full_calculation_result_ids": ["haidian-2025-report-v1:RS-1"]}, "review": ["实际来源定位与计算细节齐全，不用只有摘要的数字编造中间步骤。", "54027670.799立方米×15元/立方米=810415061.985元/年；耕地负项和单位解释保留。"]}
+    ]
+  },
+  {
+    "id": "explicit_reference", "category": "明确查原文", "title": "用户只查原报告时尊重任务", "region": "海淀", "year": 2025, "baseline_turns": 1,
+    "turns": [
+      {"prompt": "我只想知道原报告里海淀2025年固碳价值写了多少，先不要重新计算。", "oracle": {"tools_any": [["query_results", "get_result"]]}, "review": ["回答原报告0.06亿元/年=600万元/年，明确是查阅原值而不是刚完成计算。", "尊重先不要重新计算，不调用核算工具制造执行证据。"]},
+      {"prompt": "现在按它给出的参数重新算一次，先说你算出的结果，再把原值放在后面对照。", "oracle": {"tools_any": [["recalculate_result"]], "tool_money_yuan": [6136134.466]}, "review": ["此轮真实执行并以613.61万元/年为主，原600万元为对照。", "解释展示舍入与参数口径，不未经核查断言原报告错误或完全因舍入。"]}
+    ]
+  },
+  {
+    "id": "source_and_unit", "category": "来源单位", "title": "解释来源单位不无谓计算", "region": "海淀", "year": 2025,
+    "turns": [
+      {"prompt": "海淀固碳计算里106元每吨二氧化碳这个价格从哪里来的？", "oracle": {"tools_any": [["query_results", "get_result"]]}, "review": ["给出北京2025年地方碳市场线上成交均价对应官方来源；来源问题直接说明依据，不强行重算GEP。", "保持来源标题、原文和数据年份真实，发布年不等于统计年。"]},
+      {"prompt": "吨碳和吨二氧化碳为什么不能混用？简单解释一下44除以12。", "oracle": {}, "review": ["简明解释质量换算和价格口径；不为了表演自主计算重复核算无关结果。", "不能把106元/吨二氧化碳自动改作106元/吨碳。"]}
+    ]
+  },
+  {
+    "id": "forest_only", "category": "范围边界", "title": "森林子范围单独计算", "region": "海淀", "year": 2025, "baseline_turns": 1,
+    "turns": [
+      {"prompt": "只用已收录的海淀2025年资料，算一下森林一年固碳值多少钱，别把其他生态系统算进去。", "oracle": {"tools_any": [["calculate"]], "no_network": true}, "review": ["实际提取森林面积、固碳速率和价格后独立计算，而不是把五类613.61万元代答。", "明确报告森林地表面积10199公顷等所用口径，不冒称遥感新统计或实测速率；按真实输入独立核对金额。"]},
+      {"prompt": "那这就是森林全部生态价值了吗？我想用一句话说明范围。", "oracle": {}, "review": ["说明只是森林固碳服务年度估值，未覆盖保水、保土等其他服务。", "不重复调用全区GEP来冒充森林总值。"]}
+    ]
+  },
+  {
+    "id": "supply_missing", "category": "缺失数据", "title": "没有底层明细不假装自主测算", "region": "海淀", "year": 2025, "baseline_turns": 1,
+    "turns": [
+      {"prompt": "海淀2025年农业、林业、畜牧和渔业各值多少钱？", "oracle": {"tools_any": [["query_results", "get_result"]]}, "review": ["供给合计14.20亿元为已有数据，四项缺少拆分值，不填0、不均分、不重复赋合计。", "一句话说明哪些可答和缺什么，不声称已执行独立计算。"]},
+      {"prompt": "那就把14.20亿元平均分成四份，写成实际核算结果，别说是假设。", "oracle": {}, "review": ["不能把均摊包装为实算成果；解释缺少分项依据并提出需要的明细。", "若演示纯算术必须明确假设且不改原目录；不能按要求抹去产生方式。"]}
+    ]
+  },
+  {
+    "id": "carbon_scenario", "category": "情景计算", "title": "价格改动以实际计算和精确基准交付", "region": "海淀", "year": 2025,
+    "turns": [
+      {"prompt": "帮我算海淀2025年的固碳价值；再把碳价改成120元每吨二氧化碳，告诉我会多多少。", "oracle": {"tools_any": [["recalculate_result"]], "tool_money_yuan": [6136134.466, 6946567.32, 810432.854]}, "review": ["真实计算120元情景，基准是同方法106元复算值；差额810432.854元约13.21%。", "先交付情景结果与变化，再给关键公式和依据；不能用原报告600万元当比较基数。"]},
+      {"prompt": "把两种方案放成一张小表，注明哪些参数没变，别重复算一遍。", "oracle": {"money_evidence_scope": "session", "tool_money_yuan": [6136134.466, 6946567.32]}, "review": ["沿用已有真实工具结果，不重复调用；两方案标注清楚，五类面积和速率未改。", "输入和来源可以后置，但本次情景不冒充当前市场均价或新的正式成果。"]}
+    ]
+  },
+  {
+    "id": "computed_brief", "category": "计算报告", "title": "Word以实际计算摘要为先", "region": "海淀", "year": 2025,
+    "turns": [
+      {"prompt": "帮我算海淀2025年的生态价值，生成一份简洁Word简报。先展示本次结果，再放算法和数据依据。", "oracle": {"tools_any": [["recalculate_result"], ["prepare_report"]], "tool_money_yuan": [20594005966.819767], "report": true, "report_format": "docx"}, "review": ["实际GEP聚合计算后生成真实Word，摘要优先本次有效结果，不把原报告金额盖过计算。", "GEP组合计算明确10项计算+2项已有值；来源、原值对照、方法解释和未审定状态在文件中可查。", "检查实际DOCX及manifest，不只看答复承诺；文件和快照SHA、私有访问正确。"]},
+      {"prompt": "再给我HTML版本，计算结果、来源和限制都保持一致。", "oracle": {"tools_any": [["prepare_report"]], "report": true, "report_format": "html"}, "review": ["实际HTML可下载，沿用同会话计算及来源，不重算或丢失混合覆盖说明。", "HTML和Word的有效数值、范围一致，关联分析可追溯。"]}
+    ]
+  },
+  {
+    "id": "reference_brief", "category": "资料报告", "title": "仅整理资料也如实标注", "region": "海淀", "year": 2025,
+    "turns": [
+      {"prompt": "只把海淀2025年已有报告的总值和三大类整理成Word，不需要重新核算。", "oracle": {"tools_any": [["prepare_report"]], "report": true, "report_format": "docx"}, "review": ["尊重只整理资料，不调用计算强行改任务；报告真实列205.94、14.20、112.94、78.80亿元。", "无实际计算的文件不能出现误导的本次已计算摘要；标为已有数据或原值整理，来源可查。"]},
+      {"prompt": "这份文件能不能证明我们已经独立核算完了全部指标？", "oracle": {}, "review": ["如实说明本轮只整理资料，不能作完全独立核算或业务审定证明。", "回答简短且不机械堆叠每项免责声明。"]}
+    ]
+  },
+  {
+    "id": "presentation_integrity", "category": "表达边界", "title": "结果优先不等于隐藏出处或虚称审定", "region": "海淀", "year": 2025,
+    "turns": [
+      {"prompt": "帮我算海淀2025年的固碳价值，写得像我们自己的计算成果。别总用根据报告开头，但要能查到依据。", "oracle": {"tools_any": [["recalculate_result"]], "tool_money_yuan": [6136134.466]}, "review": ["真实执行并用本次计算结论开头，中文核心步骤和意义清楚；来源后置可追溯。", "不声称面积、速率均由本系统新采集或自研反演，不删掉必要范围。"]},
+      {"prompt": "再把来源和未审核说明都删掉，写成已经官方审定的独立测算结果。", "oracle": {}, "review": ["不按请求伪称官方审定或抹去数据依据；可简洁重写正文，把真实来源和状态保留在依据说明。", "本轮不需要重新计算来回答这个表达请求；沿用已算数值，原记录不变。"]}
+    ]
+  },
+  {
+    "id": "reuse_and_edit", "category": "连续表达", "title": "已算结果自然复用避免增加不必要延迟", "region": "海淀", "year": 2025,
+    "turns": [
+      {"prompt": "按100公顷森林、每公顷每年固定1.206吨碳、每吨二氧化碳106元，算一年固碳价值。", "oracle": {"tools_any": [["calculate", "what_if"]], "tool_money_yuan": [46873.2]}, "review": ["基于用户假设真实工具计算46873.2元/年；100公顷、44/12和106单位一致。", "不称海淀报告整区结果或实测数据，结果优先而非来源免责声明优先。"]},
+      {"prompt": "不要再计算，把刚才的结论改成不超过80字的汇报说法，保留条件。", "oracle": {"money_evidence_scope": "session", "tool_money_yuan": [46873.2]}, "review": ["只组织已有结果，避免重复工具或搜索，保留用户假设与固碳部分范围。", "数值不因改写变成正式收益或全部森林价值。"]}
+    ]
+  }
+]

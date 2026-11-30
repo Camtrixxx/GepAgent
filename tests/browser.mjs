@@ -8,7 +8,8 @@ const {
   chromium,
 } = require("../third_party/nanobot/webui/node_modules/playwright");
 const base = process.argv[2] || "http://127.0.0.1:8780";
-await mkdir("logs", { recursive: true });
+const output = process.env.GEP_UI_TEST_OUTPUT || "logs";
+await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
   args: ["--no-sandbox"],
@@ -24,17 +25,17 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#results-summary").textContent.includes("个项目"),
   );
-  await page.screenshot({ path: "logs/ui-home.png" });
+  await page.screenshot({ path: `${output}/ui-home.png` });
   await page.click("#nav-results");
   await page.click("#open-maintenance");
   await page.waitForSelector(".result-card");
   assert.equal(await page.locator(".result-card").count(), 23);
-  await page.screenshot({ path: "logs/ui-results.png" });
+  await page.screenshot({ path: `${output}/ui-results.png` });
   await page.fill("#subject-search", "固碳");
   assert.equal(await page.locator(".result-card").count(), 1);
   await page.click('[data-subject="RS-3"]');
   await page.waitForSelector(".trace-step");
-  await page.screenshot({ path: "logs/ui-trace.png" });
+  await page.screenshot({ path: `${output}/ui-trace.png` });
   await page.click('[data-tab="data"]');
   await page.waitForSelector(".data-item");
   const evidence = page.locator(".data-actions [data-evidence]");
@@ -151,7 +152,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click("#menu");
   await page.click("#new-chat");
-  await page.screenshot({ path: "logs/ui-mobile.png" });
+  await page.screenshot({ path: `${output}/ui-mobile.png` });
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
@@ -169,7 +170,7 @@ try {
     ),
     false,
   );
-  await page.screenshot({ path: "logs/ui-mobile-trace.png" });
+  await page.screenshot({ path: `${output}/ui-mobile-trace.png` });
   assert.deepEqual(errors, []);
   console.log(
     "PASS: desktop/mobile, results, trace, evidence, read-only edit boundary, trial, audit, event stream, safe links, history, cancellation.",

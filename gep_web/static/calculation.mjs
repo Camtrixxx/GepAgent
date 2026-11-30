@@ -36,6 +36,56 @@ export function calculationLabels(calculation) {
   ].filter(([key]) => key));
 }
 
+// The server validates correction links within this turn. Updates carry review
+// metadata only; the original inputs, arithmetic and amounts remain untouched.
+export function applyCalculationUpdates(events, updates) {
+  if (!Array.isArray(updates)) return;
+  const fields = ["review_status", "superseded_by", "correction_reason", "applied_correction_reason",
+    "correction_notice", "notice", "supersedes_calculation_id"];
+  for (const update of updates) {
+    const event = events.find(e => e.id === update.event_id);
+    const calculation = event?.calculation;
+    if (!calculation || !update.calculation_id || calculation.calculation_id !== update.calculation_id) continue;
+    for (const field of fields) {
+      if (update[field] === null) delete calculation[field];
+      else if (typeof update[field] === "string") calculation[field] = update[field];
+    }
+  }
+}
+
+export function calculationReviewNotice(calculation) {
+  const status = calculation.review_status;
+  const reason = status === "superseded" ? calculation.correction_reason
+    : calculation.applied_correction_reason || calculation.correction_reason;
+  const text = status === "superseded" ? "已更正：原过程仅供核查，不作为本次结论。"
+    : status === "corrected" ? "这是对前次计算的更正，仍待业务核对。"
+    : status === "unresolved_correction" ? "更正关联未确认：尚未替换原计算，请核对。" : "";
+  return text ? text + (reason ? ` 更正原因：${reason}` : "") : "";
+}
+
+// Coverage is attached only to an executed calculation, never inferred from a
+// catalogue's ability to calculate. Old records simply keep their old detail.
+export function calculationCoverage(calculation) {
+  const summary = calculation?.calculation_summary;
+  const unfinished = ["error", "failed", "running", "interrupted"];
+  if (!summary || calculation.error || calculation.review_status === "superseded"
+      || ["report_reference", "report_quotation", "source_observation", "statistical_reference"].includes(calculation.kind)
+      || unfinished.includes(calculation.state) || unfinished.includes(calculation.status)
+      || !Array.isArray(calculation.steps) || !calculation.steps.length
+      || typeof calculation.result?.value !== "number" || !Number.isFinite(calculation.result.value)) return null;
+  const computed = summary.computed_count, referenced = summary.referenced_count;
+  const statistics=calculation.kind === "statistical_aggregation";
+  if (!Number.isInteger(computed) || computed < 0 || !Number.isInteger(referenced) || referenced < 0
+      || (statistics ? computed!==0 || referenced<1 : computed<1)
+      || !Array.isArray(summary.computed_items) || summary.computed_items.length !== computed
+      || !Array.isArray(summary.referenced_items) || summary.referenced_items.length !== referenced) return null;
+  if(statistics)return {label:"统计汇总",detail:`已核对 ${referenced} 项官方统计值并求和`,
+    notice:typeof summary.notice === "string" ? summary.notice : "",computed,referenced};
+  const label = calculation.kind === "scenario" ? "情景计算" : referenced ? "组合计算" : "本次计算";
+  return {label, detail: `已计算 ${computed} 项${referenced ? `，另有 ${referenced} 项沿用已有数据` : ""}`,
+    notice: typeof summary.notice === "string" ? summary.notice : "", computed, referenced};
+}
+
 // Compatibility for the old public calculate log, never an expression evaluator.
 // In particular, rounded old inputs cannot be used to reconstruct precise results.
 export function legacyCalculation(detail, title) {

@@ -26,6 +26,7 @@ from .calculator import calculate
 CATALOG = Path(__file__).with_name("catalog")
 REPORT_DATASET = "haidian-2025-report-v1"
 REPORT_SOURCE = "haidian-report-2025"
+SUPPLY_STATISTICS = "haidian-2025-supply-statistics-v1"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 AREAS = {"urban": ("城市绿地", 6132), "forest": ("森林", 10199),
          "garden": ("园地与草地", 1633), "crop": ("耕地", 1492),
@@ -41,7 +42,33 @@ INTERPRETATIONS = {
 
 def _region(value: str) -> str:
     value = re.sub(r"\s+", "", unicodedata.normalize("NFKC", value or ""))
-    return {"北京市海淀区": "海淀", "海淀区": "海淀", "北京市": "北京"}.get(value, value)
+    return {"北京市海淀区": "海淀", "北京海淀区": "海淀", "北京市海淀": "海淀",
+            "北京海淀": "海淀", "海淀区": "海淀", "北京市": "北京"}.get(value, value)
+
+
+def _result_names(item: dict) -> list[str]:
+    names = [item["name"], *item.get("aliases", [])]
+    supply_names = {"农业产品": ["农业"], "林业产品": ["林业"],
+                    "畜牧业产品": ["畜牧业", "畜牧"], "渔业产品": ["渔业"]}
+    names.extend(supply_names.get(item["name"], []))
+    if item.get("role") == "aggregate":
+        base = item["name"].removesuffix("合计")
+        names.extend([base, base + "总值"])
+        if item["indicator_id"] == "SUPPLY":
+            names.extend(["供给服务", "供给服务总值"])
+    return names
+
+
+def _matches_result(term: str, item: dict) -> bool:
+    """Match names freely, but never treat RS-1 as a prefix of RS-10/RS-11."""
+    if not term:
+        return True
+    indicator = item["indicator_id"].casefold()
+    if re.search(r"(?<![a-z0-9_])" + re.escape(indicator) + r"(?![a-z0-9_])", term):
+        return True
+    names = _result_names(item)
+    return any(term in name.casefold() or name.casefold() in term
+               for name in names if name.casefold() != indicator)
 
 
 def _atomic(path: Path, content: bytes) -> None:
@@ -132,6 +159,16 @@ class ResultCatalog:
                                                        not math.isfinite(result["value"])):
                     raise ValueError("结果必须为有限数值或空值")
                 self._results[result["id"]] = result
+        self._supplements = {}
+        for result in self._results.values():
+            target = result.get("supplements_result_id")
+            if not target:
+                continue
+            original = self._results.get(target)
+            if (original is None or original.get("supplements_result_id")
+                    or any(result.get(k) != original.get(k) for k in ("region", "year", "indicator_id"))):
+                raise ValueError("补充资料须关联同地区、同年度、同指标的原成果，不支持循环关联")
+            self._supplements.setdefault(target, []).append(result["id"])
 
     def get_source(self, source_id: str) -> dict:
         if source_id not in self._sources:
@@ -180,7 +217,7 @@ class ResultCatalog:
 
     def _brief(self, dataset: dict) -> dict:
         fields = ("id", "title", "region", "region_label", "year", "version", "kind", "verification",
-                  "coverage", "limitations", "summary", "price_basis")
+                  "coverage", "limitations", "summary", "price_basis", "is_supplement")
         return {key: deepcopy(dataset[key]) for key in fields if key in dataset}
 
     def list_datasets(self, region: str | None = None, year: int | None = None) -> dict:
@@ -194,6 +231,9 @@ class ResultCatalog:
             raise KeyError("成果版本不存在")
         data = deepcopy(self._datasets[dataset_id])
         data["sources"] = [self.get_source(s["id"]) for s in data.get("sources", [])]
+        for result in data["results"]:
+            if result["id"] in self._supplements:
+                result["supplementary_results"] = [self.get_result(key) for key in self._supplements[result["id"]]]
         return data
 
     def get_result(self, result_id: str) -> dict:
@@ -202,19 +242,22 @@ class ResultCatalog:
         result = deepcopy(self._results[result_id])
         sources = {ref["source_id"] for ref in result.get("source_refs", [])}
         result["sources"] = [self.get_source(key) for key in sorted(sources)]
+        if result_id in self._supplements:
+            result["supplementary_results"] = [self.get_result(key) for key in self._supplements[result_id]]
         return result
 
     def query(self, region: str, year: int, query: str = "") -> dict:
         region = _region(region)
         term = unicodedata.normalize("NFKC", query or "").strip().casefold()
         datasets = [d for d in self._datasets.values() if d["region"] == region and d["year"] == year]
+        exact_ids = {item["id"] for data in datasets for item in data["results"]
+                     if term and term in [name.casefold() for name in [item["indicator_id"], *_result_names(item)]]}
         results = []
         for data in datasets:
             for item in data["results"]:
                 if term in {"碳价", "碳价格", "碳交易价格", "配额价格", "carbon_price"} and item["indicator_id"] != "carbon_price":
                     continue
-                names = [item["name"], item["indicator_id"], *item.get("aliases", [])]
-                if term and not any(term in name.casefold() or name.casefold() in term for name in names):
+                if (exact_ids and item["id"] not in exact_ids) or not _matches_result(term, item):
                     continue
                 result = deepcopy(item)
                 # Listing is concise; get_result retains all formula and source excerpts.
@@ -222,6 +265,8 @@ class ResultCatalog:
                 result["limitations"] = [x for x in result.get("limitations", [])
                                          if x not in data.get("limitations", [])]
                 result["details_available"] = True
+                if item["id"] in self._supplements:
+                    result["supplementary_results"] = [self.get_result(key) for key in self._supplements[item["id"]]]
                 results.append(result)
         spatial = [d["spatial_reference"] for d in datasets if term and "spatial_reference" in d and
                    any(v["name"] in term or term in v["name"] for v in d["spatial_reference"]["values"])]
@@ -308,6 +353,10 @@ class ResultCatalog:
     def recalculate(self, result_id: str, overrides: dict | None = None) -> dict:
         baseline = self.get_result(result_id)
         code = baseline["indicator_id"]
+        if baseline["dataset_id"] == SUPPLY_STATISTICS and code == "SUPPLY" and baseline.get("can_recalculate"):
+            if overrides is not None and (not isinstance(overrides, dict) or overrides):
+                raise ValueError("统计汇总仅核对已公布的四行业产值，不支持修改统计原值或套用碳价")
+            return self._aggregate_supply_statistics(baseline)
         if baseline["dataset_id"] != REPORT_DATASET or not baseline.get("can_recalculate"):
             raise ValueError("该成果只支持报告引用，尚缺完整计算输入或已实现的方法")
         if overrides is None:
@@ -332,6 +381,43 @@ class ResultCatalog:
                                     "unit": "元/年", "notice": "与同方法未修改参数的复算值比较，不与报告舍入值混比。"}
         return output
 
+    def _aggregate_supply_statistics(self, baseline):
+        """Reconcile published sector totals, without claiming ecosystem valuation."""
+        items = [self.get_result(f"{SUPPLY_STATISTICS}:MP-{n}") for n in range(1, 5)]
+        inputs = {}
+        for n, item in enumerate(items, 1):
+            if (item["kind"] != "statistical_reference" or item["value"] is None
+                    or any(item[k] != baseline[k] for k in ("region", "year", "unit"))):
+                raise ValueError("统计分项缺失或口径不一致，不能按零补齐或跨口径相加")
+            inputs[f"sector_{n}"] = {"label": item["name"], "value": item["value"], "unit": item["unit"],
+                                     "origin": "source", "basis": item["source_refs"][0]["location"] + "；已公布行业产值，非独立生态贡献计算。"}
+        computation = calculate(inputs, [{"name": "statistical_total", "label": "四行业统计产值之和",
+                                 "expression": "+".join(inputs), "unit": baseline["unit"]}],
+                                "核对已公布四行业产值合计", "海淀区 · 2025年1—4季度 · 现价行业产值统计范围")
+        if computation.get("error"):
+            raise ValueError(computation["message"])
+        refs = []
+        for item in [baseline, *items]:
+            for ref in item["source_refs"]:
+                if ref not in refs:
+                    refs.append(deepcopy(ref))
+        delta = float(Decimal(str(computation["result"]["value"])) - Decimal(str(baseline["value"])))
+        return {"kind": "statistical_aggregation", "formal": False, "result_id": baseline["id"],
+                "baseline": baseline, "title": "供给相关行业产值 · 统计汇总",
+                "purpose": computation["purpose"], "scope": computation["scope"],
+                "region": baseline["region"], "year": baseline["year"], "method": baseline["method"],
+                "inputs": [dict(name=k, **v) for k, v in computation["inputs"].items()],
+                "steps": computation["steps"], "result": computation["result"], "source_refs": refs,
+                "overrides": {}, "interpretations": [], "limitations": deepcopy(baseline["limitations"]),
+                "verification": {"source": "official_statistics", "arithmetic": "reproduced",
+                                 "business": "not_gep_valuation", "label": "统计求和已核对 · 非GEP净贡献"},
+                "comparison": {"published_statistical_value": baseline["value"], "absolute": delta,
+                               "unit": baseline["unit"], "notice": "只与同表已公布合计核对，不与原GEP供给14.20亿元作同口径差额。"},
+                "calculation_summary": {"label": "统计汇总", "computed_count": 0, "referenced_count": 4,
+                    "computed_items": [], "referenced_items": [self._calculation_item(item) for item in items],
+                    "notice": "已将四项公开行业产值求和核对；未重新测算各行业产值，未扣人工等投入，不是GEP生态贡献价值。"},
+                "notice": "统计参考与原GEP报告分别保留，不互相替换或累加。", "trace_text": computation["trace_text"]}
+
     def _finish(self, baseline, computation, overrides, interpretations, refs=None):
         if computation.get("error"):
             raise ValueError(computation["message"])
@@ -341,8 +427,15 @@ class ResultCatalog:
             step["ref"] = baseline["method"].get("reference", "本报告分项计算与汇总")
         prefix = "系统复核说明（非报告原文）："
         interpretations = [text if text.startswith(prefix) else prefix + text for text in dict.fromkeys(interpretations)]
+        label = "情景计算" if overrides else "本次计算"
+        summary = {
+            "label": label, "computed_count": 1, "referenced_count": 0,
+            "computed_items": [self._calculation_item(baseline, computation["result"])],
+            "referenced_items": [],
+            "notice": "已执行输入代入与逐步计算；参数来源和适用范围见计算依据。",
+        }
         return {"kind": "scenario" if overrides else "system_calculation", "formal": False,
-                "result_id": baseline["id"], "baseline": baseline, "title": baseline["name"] + " · " + ("情景估算" if overrides else "算术复核"),
+                "result_id": baseline["id"], "baseline": baseline, "title": baseline["name"] + " · " + label,
                 "purpose": computation["purpose"], "scope": computation["scope"],
                 "region": baseline["region"], "year": baseline["year"], "method": baseline["method"],
                 "inputs": fields, "steps": steps, "result": computation["result"],
@@ -350,8 +443,20 @@ class ResultCatalog:
                 "limitations": baseline["limitations"], "interpretations": interpretations,
                 "verification": {"source": "report_inputs", "arithmetic": "reproduced_with_interpretations" if interpretations else "reproduced",
                                  "business": "pending", "label": "情景估算 · 未业务确认" if overrides else "算术复核 · 未业务确认"},
-                "notice": "按报告参数复现算术，不等于原始输入、方法适用性或成果发布已审核；不修改区域基准。",
+                "calculation_summary": summary,
+                "notice": "结果基于本次输入与所列方法计算，待业务确认；已有成果保持不变。",
                 "trace_text": computation["trace_text"]}
+
+    @staticmethod
+    def _calculation_item(baseline, result=None):
+        """Describe an executed component or an explicitly carried source value."""
+        value = baseline if result is None else result
+        item = {"result_id": baseline["id"], "name": baseline["name"],
+                "region": baseline["region"], "year": baseline["year"],
+                "value": value["value"], "unit": value["unit"]}
+        if result is None:
+            item.update(kind=baseline["kind"], source_refs=deepcopy(baseline["source_refs"]))
+        return item
 
     def _calculate_subject(self, baseline, overrides):
         code = baseline["indicator_id"]
@@ -383,7 +488,9 @@ class ResultCatalog:
             inp("rain", "年降水量", 917, "毫米/年")
             inp("evaporation", "年蒸散量", 580, "毫米/年")
             for (key, (name, _)), runoff, irrigation in zip(AREAS.items(), [.1920, .0133, .0954, .4696, 0], [91, 0, 0, 147, 0]):
-                inp("runoff_" + key, name + "地表径流系数", runoff, "无量纲")
+                inp("runoff_" + key, name + "地表径流系数", runoff, "无量纲",
+                    f"报告附录B复算参数表，径流系数行（Word正文块347，行4）：{name}={runoff}；"
+                    "原文依次列绿地/森林/园草/耕地/水域，适用性待核对。")
                 inp("irrigation_" + key, name + "灌溉补水", irrigation, "毫米/年")
                 step("water_" + key, name + "水源涵养量", f"((rain+irrigation_{key})*(1-runoff_{key})-evaporation)*area_{key}*10", "立方米/年")
             step("water_total", "水源涵养量合计（保留耕地负项）", "+".join("water_" + k for k in AREAS), "立方米/年")
@@ -475,14 +582,25 @@ class ResultCatalog:
                                       "basis":"本次按报告参数复算，详细步骤见components中对应result_id："+c["result_id"]}
                   for i,c in enumerate(components,1)}
         steps=[{"name":"regulation_total","label":"调节服务十项复核合计","expression":"+".join(inputs),"unit":"元/年"}]
+        referenced = []
         if baseline["indicator_id"] == "GEP":
             for key,code in [("supply","SUPPLY"),("culture","CULTURE")]:
                 item=self.get_result(REPORT_DATASET+":"+code)
+                referenced.append(self._calculation_item(item))
                 inputs[key]={"label":item["name"]+"（直接引用报告，未独立复算）","value":item["value"],"unit":"元/年","origin":"source","basis":item["source_refs"][0]["location"]+"，底层明细未完整提供"}
             steps.append({"name":"total","label":"调节复核值加供给及文化报告引用值","expression":"regulation_total+supply+culture","unit":"元/年"})
         computation=calculate(inputs,steps,"核对报告合计（不混入其他版本或独立情景）","海淀区 · 2025年 · 报告指标清单")
         output=self._finish(baseline,computation,overrides,[x for c in components for x in c["interpretations"]])
         output["components"]=components
+        computed = [self._calculation_item(c["baseline"], c["result"]) for c in components]
+        label = "情景计算" if overrides else "组合计算" if referenced else "本次计算"
+        output["title"] = baseline["name"] + " · " + label
+        output["calculation_summary"] = {
+            "label": label, "computed_count": len(computed), "referenced_count": len(referenced),
+            "computed_items": computed, "referenced_items": referenced,
+            "notice": ("已计算10项调节服务；供给、文化两类沿用已有统计值参与汇总，未独立重算。"
+                       if referenced else "已逐项计算10项调节服务，并按同一地区、年度与口径汇总。"),
+        }
         if baseline["indicator_id"] == "GEP":
             output["verification"]["arithmetic"]="partial_reconstruction"
             output["verification"]["label"]="部分复算与报告引用汇总 · 未业务确认"

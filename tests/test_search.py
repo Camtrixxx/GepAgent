@@ -221,3 +221,115 @@ def test_search_budget_is_per_turn_and_timings_cover_full_execute(monkeypatch):
         assert research_budget.get() is None
 
     asyncio.run(check())
+
+
+def test_identical_successful_search_is_reused_only_in_same_turn(monkeypatch):
+    calls = []
+
+    async def provider(self, query, count=None, **kwargs):
+        calls.append((query, count, kwargs))
+        await asyncio.sleep(.03)
+        return "Results for: forest\nhttps://example.org/original-source"
+
+    monkeypatch.setattr(WebSearchTool, "execute", provider)
+    tool = RegionalSearchTool(WebSearchTool())
+
+    async def turn():
+        budget = {"used": 0, "limit": 1}
+        token = research_budget.set(budget)
+        try:
+            first = await tool.execute("forest", 3)
+            second = await tool.execute("forest", 3)
+            assert "original-source" in first and "original-source" in second
+            assert "未重新访问" in second
+            assert budget["used"] == 1
+            assert budget["search_timings"][1]["reused"] is True
+        finally:
+            research_budget.reset(token)
+
+    async def check():
+        await asyncio.gather(turn(), turn())  # Two visitors each make their own request.
+        assert len(calls) == 2
+        await turn()  # A later turn must be allowed to observe changed web content.
+        assert len(calls) == 3
+        assert research_budget.get() is None
+
+    asyncio.run(check())
+
+
+def test_changed_search_count_or_filters_are_not_replaced_with_cached_results(monkeypatch):
+    calls = []
+
+    async def provider(self, query, count=None, **kwargs):
+        calls.append((query, count, kwargs))
+        return "Results for: " + query
+
+    monkeypatch.setattr(WebSearchTool, "execute", provider)
+
+    async def check():
+        budget = {"used": 0, "limit": 5}
+        token = research_budget.set(budget)
+        try:
+            tool = RegionalSearchTool(WebSearchTool())
+            await tool.execute('"forest  value"', 3, timeRange="OneYear")
+            await tool.execute('"forest  value"', 5, timeRange="OneYear")
+            await tool.execute('"forest  value"', 5, timeRange="OneMonth")
+            await tool.execute('"forest value"', 5, timeRange="OneMonth")
+            assert len(calls) == budget["used"] == 4
+        finally:
+            research_budget.reset(token)
+
+    asyncio.run(check())
+
+
+def test_failed_search_is_not_cached_so_transient_failure_can_recover(monkeypatch):
+    from nanobot.agent.tools.base import ToolResult
+    calls = []
+
+    async def provider(self, query, count=None, **kwargs):
+        calls.append(query)
+        return ToolResult.error("temporarily unavailable", error_code="SEARCH_UNAVAILABLE") if len(calls) == 1 else "Results for: recovered"
+
+    monkeypatch.setattr(WebSearchTool, "execute", provider)
+
+    async def check():
+        token = research_budget.set({"used": 0, "limit": 2})
+        try:
+            tool = RegionalSearchTool(WebSearchTool())
+            assert (await tool.execute("forest")).is_error
+            assert "recovered" in await tool.execute("forest")
+            assert len(calls) == 2
+        finally:
+            research_budget.reset(token)
+
+    asyncio.run(check())
+
+
+def test_entire_search_provider_has_a_deadline_and_cleans_up(monkeypatch):
+    stopped = []
+
+    async def provider(self, query, count=None, **kwargs):
+        try:
+            await asyncio.sleep(10)
+        finally:
+            stopped.append(True)
+
+    monkeypatch.setattr(WebSearchTool, "execute", provider)
+    monkeypatch.setattr(search, "SEARCH_TIMEOUT", .03)
+
+    async def check():
+        budget = {"used": 0, "limit": 2}
+        token = research_budget.set(budget)
+        try:
+            started = monotonic()
+            result = await RegionalSearchTool(WebSearchTool()).execute("forest")
+            assert monotonic() - started < .5
+            assert stopped == [True]
+            assert result.is_error and result.error_code == "SEARCH_TIMEOUT"
+            assert budget["search_timings"][0]["error_code"] == "SEARCH_TIMEOUT"
+            assert "不代表资料不存在" in result
+            assert not budget["search_cache"]
+        finally:
+            research_budget.reset(token)
+
+    asyncio.run(check())

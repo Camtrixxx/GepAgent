@@ -33,6 +33,14 @@ docs/presentation/assets/*.png
 docs/presentation/assets/*.jpg
 docs/presentation/assets/*.jpeg
 
+# generated user guide (keep case data and build/capture scripts)
+docs/user_guide/assets/*.png
+docs/user_guide/assets/*.jpg
+docs/user_guide/assets/*.jpeg
+docs/user_guide/assets/capture.json
+docs/user_guide/使用说明.html
+docs/user_guide/pages.json
+
 # report build output (regenerate: cd docs/report && make)
 docs/report/*.pdf
 docs/report/*.aux

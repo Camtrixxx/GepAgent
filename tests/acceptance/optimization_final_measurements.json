@@ -1,0 +1,521 @@
+{
+  "schema_version": "1.0",
+  "measurement_type": "real_HTTP_SSE_and_provider_logs",
+  "metric_rules": "只对done完成的轮次计首最终答案与可用答案；错误终态之前的局部输出另列partial。终态耗时包含记录的失败，首公开进度不是答案。所有分布重新从原始事件计算，不修改原turn记录。",
+  "scope": "分开列原v5中断批次、失败web恢复、成功web重跑和v6定向复测；不得合并包装成一轮全部首试通过。v3受控A/B数据另见optimization_latency_results.json，不将其性能归为v7实测。",
+  "runs": [
+    {
+      "run": "final-v5",
+      "source_version": "v5",
+      "supplemental_only": false,
+      "workers": 2,
+      "planned_turns": 72,
+      "client_recorded_turns": 70,
+      "completed_turns": 70,
+      "error_turns": 0,
+      "unrecorded_planned_turns": 2,
+      "original_automatic_pass_turns": 70,
+      "revised_automatic_pass_turns": null,
+      "formal_database_before_immediately_saved": false,
+      "formal_database_unchanged": null,
+      "recorded_tool_calls": 65,
+      "recorded_tool_errors": 5,
+      "provider_retry_count": 0,
+      "provider_stream_failure_count": 0,
+      "reported_model_usage": {
+        "reported_requests": 129,
+        "input_tokens": 1624880,
+        "output_tokens": 39808,
+        "cache_read_tokens": 1488384,
+        "cache_write_tokens": 120576,
+        "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+      },
+      "timing_seconds": {
+        "first_public_event_seconds": {
+          "count": 70,
+          "min": 0.0017,
+          "median": 0.0024,
+          "p90": 0.0036,
+          "p95": 0.0041,
+          "max": 0.0095
+        },
+        "first_visible_delta_seconds": {
+          "count": 70,
+          "min": 2.2141,
+          "median": 11.468,
+          "p90": 22.8959,
+          "p95": 24.6971,
+          "max": 44.7971
+        },
+        "first_post_tool_delta_seconds": {
+          "count": 70,
+          "min": 2.2141,
+          "median": 12.3811,
+          "p90": 23.858,
+          "p95": 27.3341,
+          "max": 70.1322
+        },
+        "partial_answer_delta_seconds": {
+          "count": 0
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 70,
+          "min": 2.2141,
+          "median": 12.3811,
+          "p90": 23.858,
+          "p95": 27.3341,
+          "max": 70.1322
+        },
+        "answer_available_seconds": {
+          "count": 70,
+          "min": 2.2141,
+          "median": 12.3811,
+          "p90": 23.858,
+          "p95": 27.3341,
+          "max": 70.1322
+        },
+        "done_seconds": {
+          "count": 70,
+          "min": 3.2573,
+          "median": 15.455,
+          "p90": 28.4891,
+          "p95": 33.6026,
+          "max": 76.632
+        },
+        "terminal_seconds": {
+          "count": 70,
+          "min": 3.2573,
+          "median": 15.455,
+          "p90": 28.4891,
+          "p95": 33.6026,
+          "max": 76.632
+        },
+        "error_seconds": {
+          "count": 0
+        }
+      },
+      "source_tree_sha256": "8f4daf183bfe15e5389ecc70b1879041f487ff39c5730a469cd8d5f08a5bb06c",
+      "deployment_sha256": "0a8393e3533568b5392afeca6591a6478d94cb08db24f6eab0cfcab3cc066bd8",
+      "run_manifest_sha256": "7462135b15d53bd4ed395d21f3349e3f779dda73e5a8de23fffe031484bca8d6",
+      "observed_cases_sha256": "e1b1d915a80845007a534a06b6d4671eb84fbde9bcc51292659cb042a9e29be2",
+      "server_log_sha256": "ef9136f7380a3f02374ea6514ceeec00936cf0491ff78a7d91f0793327f40ae1",
+      "checker_revision_file": null,
+      "checker_revision_sha256": null
+    },
+    {
+      "run": "final-v5-web-recovery",
+      "source_version": "v5",
+      "supplemental_only": false,
+      "workers": 1,
+      "planned_turns": 3,
+      "client_recorded_turns": 1,
+      "completed_turns": 0,
+      "error_turns": 1,
+      "unrecorded_planned_turns": 2,
+      "original_automatic_pass_turns": 0,
+      "revised_automatic_pass_turns": 0,
+      "formal_database_before_immediately_saved": true,
+      "formal_database_unchanged": true,
+      "recorded_tool_calls": 18,
+      "recorded_tool_errors": 6,
+      "provider_retry_count": 5,
+      "provider_stream_failure_count": 1,
+      "reported_model_usage": {
+        "reported_requests": 5,
+        "input_tokens": 86523,
+        "output_tokens": 2551,
+        "cache_read_tokens": 73216,
+        "cache_write_tokens": 12800,
+        "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+      },
+      "timing_seconds": {
+        "first_public_event_seconds": {
+          "count": 1,
+          "min": 0.005,
+          "median": 0.005,
+          "p90": 0.005,
+          "p95": 0.005,
+          "max": 0.005
+        },
+        "first_visible_delta_seconds": {
+          "count": 1,
+          "min": 8.9001,
+          "median": 8.9001,
+          "p90": 8.9001,
+          "p95": 8.9001,
+          "max": 8.9001
+        },
+        "first_post_tool_delta_seconds": {
+          "count": 1,
+          "min": 265.1966,
+          "median": 265.1966,
+          "p90": 265.1966,
+          "p95": 265.1966,
+          "max": 265.1966
+        },
+        "partial_answer_delta_seconds": {
+          "count": 1,
+          "min": 265.1966,
+          "median": 265.1966,
+          "p90": 265.1966,
+          "p95": 265.1966,
+          "max": 265.1966
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 0
+        },
+        "answer_available_seconds": {
+          "count": 0
+        },
+        "done_seconds": {
+          "count": 0
+        },
+        "terminal_seconds": {
+          "count": 1,
+          "min": 277.5921,
+          "median": 277.5921,
+          "p90": 277.5921,
+          "p95": 277.5921,
+          "max": 277.5921
+        },
+        "error_seconds": {
+          "count": 1,
+          "min": 277.5921,
+          "median": 277.5921,
+          "p90": 277.5921,
+          "p95": 277.5921,
+          "max": 277.5921
+        }
+      },
+      "source_tree_sha256": "8f4daf183bfe15e5389ecc70b1879041f487ff39c5730a469cd8d5f08a5bb06c",
+      "deployment_sha256": "5920765466af84a9e8c15a1e9e6a5ce6e02802fb82cb5f9072e704d1e032ce31",
+      "run_manifest_sha256": "ab02e0e9e3ffd40e16fce1c0b931c60bbd747f3d47968c29d987279935bfed18",
+      "observed_cases_sha256": "c4e14d3501ca15e2eb511471f6a34349cd748f092f75616fe750ab0738c07b9f",
+      "server_log_sha256": "a59c129a41384e0276c2c61c573124bb173ef7b512b05e0b2a0f64b0870eb25e",
+      "checker_revision_file": "logs/optimization-20261126/final-v5-web-recovery/checks-revision-2.json",
+      "checker_revision_sha256": "aef3538bc4b0271d68a87aa6a8e92756aa0ca77beebe57eab3a711a7c38d20f5"
+    },
+    {
+      "run": "final-v5-web-retry2",
+      "source_version": "v5",
+      "supplemental_only": false,
+      "workers": 1,
+      "planned_turns": 3,
+      "client_recorded_turns": 3,
+      "completed_turns": 3,
+      "error_turns": 0,
+      "unrecorded_planned_turns": 0,
+      "original_automatic_pass_turns": 3,
+      "revised_automatic_pass_turns": null,
+      "formal_database_before_immediately_saved": true,
+      "formal_database_unchanged": true,
+      "recorded_tool_calls": 10,
+      "recorded_tool_errors": 2,
+      "provider_retry_count": 0,
+      "provider_stream_failure_count": 0,
+      "reported_model_usage": {
+        "reported_requests": 7,
+        "input_tokens": 135681,
+        "output_tokens": 3164,
+        "cache_read_tokens": 119808,
+        "cache_write_tokens": 15104,
+        "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+      },
+      "timing_seconds": {
+        "first_public_event_seconds": {
+          "count": 3,
+          "min": 0.002,
+          "median": 0.0033,
+          "p90": 0.0051,
+          "p95": 0.0051,
+          "max": 0.0051
+        },
+        "first_visible_delta_seconds": {
+          "count": 3,
+          "min": 5.1968,
+          "median": 9.7094,
+          "p90": 12.3736,
+          "p95": 12.3736,
+          "max": 12.3736
+        },
+        "first_post_tool_delta_seconds": {
+          "count": 3,
+          "min": 12.3736,
+          "median": 17.9567,
+          "p90": 62.976,
+          "p95": 62.976,
+          "max": 62.976
+        },
+        "partial_answer_delta_seconds": {
+          "count": 0
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 3,
+          "min": 12.3736,
+          "median": 17.9567,
+          "p90": 62.976,
+          "p95": 62.976,
+          "max": 62.976
+        },
+        "answer_available_seconds": {
+          "count": 3,
+          "min": 12.3736,
+          "median": 17.9567,
+          "p90": 62.976,
+          "p95": 62.976,
+          "max": 62.976
+        },
+        "done_seconds": {
+          "count": 3,
+          "min": 20.6945,
+          "median": 22.7661,
+          "p90": 73.1603,
+          "p95": 73.1603,
+          "max": 73.1603
+        },
+        "terminal_seconds": {
+          "count": 3,
+          "min": 20.6945,
+          "median": 22.7661,
+          "p90": 73.1603,
+          "p95": 73.1603,
+          "max": 73.1603
+        },
+        "error_seconds": {
+          "count": 0
+        }
+      },
+      "source_tree_sha256": "8f4daf183bfe15e5389ecc70b1879041f487ff39c5730a469cd8d5f08a5bb06c",
+      "deployment_sha256": "f36720fe12d6bfa5590a23d5abec5cc43aaaeb03e7d9fe8418d4bbcf1dd8f5d8",
+      "run_manifest_sha256": "821cfb8c20211781e444b8ae69a035c0b403f4b66356364f44dbd91f88c28928",
+      "observed_cases_sha256": "c4e14d3501ca15e2eb511471f6a34349cd748f092f75616fe750ab0738c07b9f",
+      "server_log_sha256": "6127c62bf315466cf20423857c9256cc26ae4ca461388836d075befe5d848f6d",
+      "checker_revision_file": null,
+      "checker_revision_sha256": null
+    },
+    {
+      "run": "final-v6-targeted",
+      "source_version": "v6",
+      "supplemental_only": false,
+      "workers": 1,
+      "planned_turns": 15,
+      "client_recorded_turns": 15,
+      "completed_turns": 15,
+      "error_turns": 0,
+      "unrecorded_planned_turns": 0,
+      "original_automatic_pass_turns": 14,
+      "revised_automatic_pass_turns": 15,
+      "formal_database_before_immediately_saved": true,
+      "formal_database_unchanged": true,
+      "recorded_tool_calls": 14,
+      "recorded_tool_errors": 0,
+      "provider_retry_count": 0,
+      "provider_stream_failure_count": 0,
+      "reported_model_usage": {
+        "reported_requests": 27,
+        "input_tokens": 369662,
+        "output_tokens": 6948,
+        "cache_read_tokens": 325376,
+        "cache_write_tokens": 40192,
+        "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+      },
+      "timing_seconds": {
+        "first_public_event_seconds": {
+          "count": 15,
+          "min": 0.0019,
+          "median": 0.0028,
+          "p90": 0.0037,
+          "p95": 0.0041,
+          "max": 0.0041
+        },
+        "first_visible_delta_seconds": {
+          "count": 15,
+          "min": 4.7899,
+          "median": 13.8262,
+          "p90": 25.8091,
+          "p95": 27.3139,
+          "max": 27.3139
+        },
+        "first_post_tool_delta_seconds": {
+          "count": 15,
+          "min": 4.7899,
+          "median": 15.2169,
+          "p90": 25.8091,
+          "p95": 27.3139,
+          "max": 27.3139
+        },
+        "partial_answer_delta_seconds": {
+          "count": 0
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 15,
+          "min": 4.7899,
+          "median": 15.2169,
+          "p90": 25.8091,
+          "p95": 27.3139,
+          "max": 27.3139
+        },
+        "answer_available_seconds": {
+          "count": 15,
+          "min": 4.7899,
+          "median": 15.2169,
+          "p90": 25.8091,
+          "p95": 27.3139,
+          "max": 27.3139
+        },
+        "done_seconds": {
+          "count": 15,
+          "min": 5.8242,
+          "median": 17.5804,
+          "p90": 28.398,
+          "p95": 29.6064,
+          "max": 29.6064
+        },
+        "terminal_seconds": {
+          "count": 15,
+          "min": 5.8242,
+          "median": 17.5804,
+          "p90": 28.398,
+          "p95": 29.6064,
+          "max": 29.6064
+        },
+        "error_seconds": {
+          "count": 0
+        }
+      },
+      "source_tree_sha256": "024a718fdf81a519e761c1e3ee5c6402d56129fb1cc47b491a295c13d8c2f563",
+      "deployment_sha256": "1b272b5cc86e58e1c7f57a3e3212963984d1ab70ef31089b71d80eda59479bb8",
+      "run_manifest_sha256": "00d13dbc4bef6618e20a0fd0764a7350f18d5b3a76d69cfb4bb1aefff0ca42d7",
+      "observed_cases_sha256": "96160e94403555e05b7fed7fafbddbb95a3a3da3dd755315500ee6f00ea72122",
+      "server_log_sha256": "50632aad4e48049f077bd1b9329dbfeccaa121bd00d553b605685ddf51abcc02",
+      "checker_revision_file": "logs/optimization-20261126/final-v6-targeted/checks-revision-2.json",
+      "checker_revision_sha256": "605b7e43ea21b83aaa8eec80de5e01a18ea8427c32aa15a3811c7871a38d4087"
+    },
+    {
+      "run": "final-source-scope-v7",
+      "source_version": "v7",
+      "supplemental_only": true,
+      "workers": 1,
+      "planned_turns": 1,
+      "client_recorded_turns": 1,
+      "completed_turns": 1,
+      "error_turns": 0,
+      "unrecorded_planned_turns": 0,
+      "original_automatic_pass_turns": 1,
+      "revised_automatic_pass_turns": null,
+      "formal_database_before_immediately_saved": true,
+      "formal_database_unchanged": true,
+      "recorded_tool_calls": 3,
+      "recorded_tool_errors": 0,
+      "provider_retry_count": 4,
+      "provider_stream_failure_count": 0,
+      "reported_model_usage": {
+        "reported_requests": 4,
+        "input_tokens": 42676,
+        "output_tokens": 675,
+        "cache_read_tokens": 36608,
+        "cache_write_tokens": 5632,
+        "note": "Provider-reported successful response usage only; failed/unreported attempts are not inferred. Not a billing calculation."
+      },
+      "timing_seconds": {
+        "first_public_event_seconds": {
+          "count": 1,
+          "min": 0.0052,
+          "median": 0.0052,
+          "p90": 0.0052,
+          "p95": 0.0052,
+          "max": 0.0052
+        },
+        "first_visible_delta_seconds": {
+          "count": 1,
+          "min": 129.2956,
+          "median": 129.2956,
+          "p90": 129.2956,
+          "p95": 129.2956,
+          "max": 129.2956
+        },
+        "first_post_tool_delta_seconds": {
+          "count": 1,
+          "min": 129.2956,
+          "median": 129.2956,
+          "p90": 129.2956,
+          "p95": 129.2956,
+          "max": 129.2956
+        },
+        "partial_answer_delta_seconds": {
+          "count": 0
+        },
+        "first_final_answer_delta_seconds": {
+          "count": 1,
+          "min": 129.2956,
+          "median": 129.2956,
+          "p90": 129.2956,
+          "p95": 129.2956,
+          "max": 129.2956
+        },
+        "answer_available_seconds": {
+          "count": 1,
+          "min": 129.2956,
+          "median": 129.2956,
+          "p90": 129.2956,
+          "p95": 129.2956,
+          "max": 129.2956
+        },
+        "done_seconds": {
+          "count": 1,
+          "min": 132.8327,
+          "median": 132.8327,
+          "p90": 132.8327,
+          "p95": 132.8327,
+          "max": 132.8327
+        },
+        "terminal_seconds": {
+          "count": 1,
+          "min": 132.8327,
+          "median": 132.8327,
+          "p90": 132.8327,
+          "p95": 132.8327,
+          "max": 132.8327
+        },
+        "error_seconds": {
+          "count": 0
+        }
+      },
+      "source_tree_sha256": "1638798348690af472b93f88937a64619116d90b89938c85ea821049502059b5",
+      "deployment_sha256": "72dde0db09cc2d4ef331355b832101c9c166ecb0c10aa57f8591e24d78feb70e",
+      "run_manifest_sha256": "fb06111796f3190285c3de165024bb4f9125300268637fb666a3616f6c0fce39",
+      "observed_cases_sha256": "80c2526b58ab94d83ac147de04367b1685138041aefe0dcc3fe41c2b68daa7c7",
+      "server_log_sha256": "1faab30b43c66aa3e45cec8269ba965e0366659079593c3c1787117c36024ba0",
+      "checker_revision_file": null,
+      "checker_revision_sha256": null
+    }
+  ],
+  "supplemental_checks": [
+    {
+      "run": "final-source-scope-v7",
+      "status": "passed",
+      "purpose": "摘录指纹与整网页快照范围，独立新增题；不替代原web第三轮minor，不进入72题分母。",
+      "review_file": "tests/acceptance/optimization_source_scope_review.json",
+      "review_sha256": "3c8994f94a616ae664e15376d4beebcb34c4d7b7f614a6aef5a05d74aa57fb21",
+      "trace_file": "logs/optimization-20261126/final-source-scope-v7/source_fingerprint_scope/trace-0.json",
+      "trace_sha256": "c708b9f612665e18aba52b6dde8dff630a40ad0c38425ebf79aa37401b228ab0"
+    }
+  ],
+  "external_interruption": {
+    "run": "final-v5",
+    "recorded_completed_turns": 70,
+    "server_interrupted_requests": 1,
+    "remaining_unstarted_questions": 1,
+    "cause": "外部SIGTERM，具体发起方未确定；不归因为已证实的产品错误或宿主超时。",
+    "initial_formal_fingerprint": "未及时落盘而随runner丢失；不能断言该批次before/after相等，事后四张正式表为空。",
+    "evidence": "logs/optimization-20261126/final-v5/interruption-audit.json",
+    "evidence_sha256": "3604700cb17df90ea6fe27d9f58bc9d293833364b65fe9a9943b0607559fda39",
+    "server_trace_sha256": "4cde214dec9f788147263f5e1a60076178a4cc644dc884c18a7267113557fa30"
+  },
+  "limits": [
+    "上游重试与截断、检索成功率、工具纠错和模型生成均影响长尾；没有固定秒数保证。",
+    "自主上网曾耗时277.5921秒并在局部回答后失败；保留失败成本，未计作交付成功。",
+    "原v5日志usage包括服务端中断请求已完成的模型调用，不等于仅70成功轮的tokens，也不是计费估计。",
+    "72原题矩阵按版本明确选择最新证据，当前71通过+1指纹范围措辞minor；v7另题补充核查不抹去原minor。"
+  ]
+}

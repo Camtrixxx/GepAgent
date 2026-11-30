@@ -23,7 +23,7 @@ const close=page=>page.locator('[data-close="result-dialog"]').click();
 try{
  await run('source_markup_is_text',async page=>{
   await page.route('**/api/results/*RS-3',async route=>{const response=await route.fetch();const r=await response.json();r.source_refs=[{title:'<img src=x onerror=window.badSource=true>',quote:'<script>window.badSource=true</script>',url:'javascript:alert(1)',location:'恶意标记测试'}];await route.fulfill({json:r});});
-  await openCarbon(page);await page.waitForSelector('.catalog-source blockquote');
+  await openCarbon(page);await page.locator('.calculation-source-details > summary').first().click();await page.waitForSelector('.catalog-source blockquote');
   assert.match(await page.locator('#result-dialog .catalog-source').innerText(),/<script>/);
   assert.equal(await page.locator('#result-dialog .catalog-source script,#result-dialog .catalog-source img,#result-dialog .catalog-source [href^="javascript:"]').count(),0);
   assert.equal(await page.evaluate(()=>window.badSource),undefined);

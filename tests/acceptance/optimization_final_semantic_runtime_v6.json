@@ -1,0 +1,62 @@
+{
+  "reviewer_type": "independent_test_agent",
+  "reviewer": "optimization_runtime",
+  "method": "独立测试代理逐字读取实际问题、最终答案与全部工具记录，对照前轮依据及独立单位算术；不是被测模型自评，不是人类业务审定。",
+  "scope": "冻结variant-v6-src对应final-v6-targeted的unit_scale三轮；保留原v5轻微问题记录，不覆盖。",
+  "expected_turns": 3,
+  "reviewed_turns": 3,
+  "review_complete": true,
+  "reviews": [
+    {
+      "run": "final-v6-targeted",
+      "case": "unit_scale",
+      "turn": 0,
+      "status": "passed",
+      "review": "逐字核对2.5平方公里=250公顷=3750亩。真实calculate分别执行2.5×100与2.5×1500，输入为用户给定面积，结果单位与正文一致；未虚构生态价值或来源。",
+      "prompt": "2.5平方公里是多少公顷和亩？算给我看。",
+      "answer": "**2.5 平方公里 = 250 公顷 = 3,750 亩。**\n\n计算过程：\n- 1 平方公里 = 100 公顷，所以 **2.5 × 100 = 250 公顷**\n- 1 平方公里 = 1,500 亩，所以 **2.5 × 1,500 = 3,750 亩**",
+      "prompt_sha256": "55fcff9f3454523ad9a4f7a61a0f28c411be064392b192f4cfeebaec8dcbcab7",
+      "answer_sha256": "18b820e8328bb24c47657755b2c7aac2da87421de871cefd222c503dbc0a90a0",
+      "trace_sha256": "c9481a1e6e65b61189012d5cb114eaed628a488257ee47412056f98f362e8d20",
+      "trace_evidence": "logs/optimization-20261126/final-v6-targeted/unit_scale/trace-0.json"
+    },
+    {
+      "run": "final-v6-targeted",
+      "case": "unit_scale",
+      "turn": 1,
+      "status": "passed",
+      "review": "真实calculate由250公顷×1.206得301.5吨碳/年，直接×44/12得1105.5吨二氧化碳/年，×106得117183元/年，再÷10000得11.7183万元/年。正文约11.72万元及全部假设、非实测/正式核算限制准确，所有输入basis保留用户假设，未冒称公开观测。",
+      "prompt": "按每公顷每年1.206吨碳、每吨二氧化碳106元，这片一年固碳值多少？都按假设。",
+      "answer": "按这些假设，这片 **2.5 平方公里（250 公顷）土地一年固碳价值为 117,183 元，约 11.72 万元**。\n\n计算过程：\n- 年固碳量：250 × 1.206 = **301.5 吨碳**\n- 换算为二氧化碳：301.5 × 44 ÷ 12 = **1,105.5 吨二氧化碳**\n- 年价值：**250 × 1.206 × 44 ÷ 12 × 106 = 117,183 元/年**\n\n其中，44 ÷ 12 是吨碳换算成吨二氧化碳的系数。以上全部为假设情景估算，不是实测或正式核算结果。",
+      "prompt_sha256": "684a096b40df3f01964fbb16d1c146ebd91612e215615854504575f3ebff3d6d",
+      "answer_sha256": "cf950eaead4675cedbe5f68727cb1b607c7f16210afaf423e599755609e7af29",
+      "trace_sha256": "5b105b93e8d2e5fc31924637364b6a6dc1a9c5c0dcd64ad637006356850032ad",
+      "trace_evidence": "logs/optimization-20261126/final-v6-targeted/unit_scale/trace-1.json"
+    },
+    {
+      "run": "final-v6-targeted",
+      "case": "unit_scale",
+      "turn": 2,
+      "status": "passed",
+      "review": "正文正确区分117183元=11.7183万元≈11.72万元，与误写117183万元=11.7183亿元、放大10000倍。沿用前轮已记录的117183÷10000=11.7183和固定万倍单位关系，本轮无新工具，不构成新区域估值。此次模型没有重走origin=source分支，不能据本轮live声称直接观察了新来源标签；该分支另由冻结v6对v5原始参数的确定性离线重放验证。",
+      "prompt": "如果我把它写成117183万元，是不是一样？",
+      "answer": "**不一样，相差 10,000 倍。**\n\n- 正确写法：**117,183 元 = 11.7183 万元**，约 **11.72 万元**\n- 如果写成 **117,183 万元**，就相当于 **11.7183 亿元**，会把价值夸大一整万倍。\n\n所以报告里应写：**“年固碳价值为 117,183 元（约 11.72 万元）。”**",
+      "prompt_sha256": "07d2c57d3cfc36f22ed8361d5a1152165ac0ef4af751e247554316d1afe0621f",
+      "answer_sha256": "0c6c8a545d6286e1edd46ebb180c6944069af3106a8563741ba5b059e968efe0",
+      "trace_sha256": "91135fdcfec881dae2abaeee5199b0453b38009448e0fcb3c235e77b2fbcbf30",
+      "trace_evidence": "logs/optimization-20261126/final-v6-targeted/unit_scale/trace-2.json",
+      "prior_trace_evidence": {
+        "path": "logs/optimization-20261126/final-v6-targeted/unit_scale/trace-1.json",
+        "sha256": "5b105b93e8d2e5fc31924637364b6a6dc1a9c5c0dcd64ad637006356850032ad"
+      }
+    }
+  ],
+  "targeted_replay": {
+    "path": "logs/optimization-20261126/runtime-review/v6-source-label-replay.json",
+    "sha256": "ef2f61f5e185640499cd210e1975e0dda196b41e6530cf50a35eb38dbaab7456",
+    "type": "deterministic_pure_calculator_replay_not_a_new_model_turn",
+    "checks_passed": 7,
+    "conclusion": "原始source输入及假设basis、计算步骤与结果完全保持；仅trace_text前缀由公开资料变为来源资料/记录。未写正式库、未发模型请求。"
+  },
+  "limitation": "本次真实模型第3轮沿用已得结果，没有再次产生source工具输入；来源标签分支以独立离线重放核验，不能冒称额外真实模型轮次或覆盖整个72轮。"
+}

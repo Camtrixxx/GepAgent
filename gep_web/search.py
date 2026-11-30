@@ -1,6 +1,7 @@
 """Regional web search with explicit engines and a short, shared time budget."""
 import asyncio
 from contextvars import ContextVar
+import json
 import re
 from time import monotonic
 from urllib.parse import urlsplit
@@ -49,6 +50,13 @@ class RegionalSearchTool(WebSearchTool):
         trace = {"query": query}
         token = _search_trace.set(trace)
         try:
+            # Lifetime is one request's ContextVar, never a shared visitor or
+            # cross-turn cache. Preserve exact query semantics and filters.
+            key = (query.strip(), count, json.dumps(kwargs, sort_keys=True, ensure_ascii=False, default=str))
+            cache = budget.setdefault("search_cache", {}) if budget is not None else {}
+            if key in cache:
+                trace["reused"] = True
+                return str(cache[key]) + "\n\n[复用本轮已取得的检索结果，未重新访问搜索服务。]"
             if budget is not None:
                 if budget["used"] >= budget["limit"]:
                     trace["error_code"] = "SEARCH_BUDGET"
@@ -57,12 +65,23 @@ class RegionalSearchTool(WebSearchTool):
                         "先交付有依据的估算或部分结果，说明未涵盖项。关键数值确无依据时只问一个关键缺口，"
                         "不得编造金额。用户继续追问时可继续检索。", error_code="SEARCH_BUDGET")
                 budget["used"] += 1
-            result = await super().execute(query=query, count=count, **kwargs)
+            # Bound the complete provider call, including remote-provider
+            # retries/fallbacks, rather than only the DDGS implementation.
+            try:
+                async with asyncio.timeout(max(0.0, min(float(self.config.timeout), SEARCH_TIMEOUT))):
+                    result = await super().execute(query=query, count=count, **kwargs)
+            except TimeoutError:
+                result = ToolResult.error(
+                    "搜索服务响应超时，已停止等待；这不代表资料不存在。请使用已取得的资料或更短的关键词继续，"
+                    "不要把本次失败当作已查到的来源。", error_code="SEARCH_TIMEOUT")
             if getattr(result, "is_error", False):
                 trace["error_code"] = getattr(result, "error_code", None)
-            elif budget is not None and budget["used"] >= 4:
-                result = str(result) + (f"\n\n[核算进度提示：本轮剩余{max(0, budget['limit'] - budget['used'])}次查询。"
-                                        "优先补齐一个可算项目的关键输入，随后调用计算工具先给估算；不要等待全部证据入库。]")
+            else:
+                if str(result).strip():
+                    cache[key] = result
+                if budget is not None and budget["used"] >= 4:
+                    result = str(result) + (f"\n\n[核算进度提示：本轮剩余{max(0, budget['limit'] - budget['used'])}次查询。"
+                                            "优先补齐一个可算项目的关键输入，随后调用计算工具先给估算；不要等待全部证据入库。]")
             return result
         except asyncio.CancelledError:
             trace["status"] = "cancelled"
