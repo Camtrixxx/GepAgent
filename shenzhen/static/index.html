@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>深圳 GEP 核算工作台</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg width="39" height="39" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="12" fill="#106958" />
+            <path d="M5 22Q14 23 20 13T35 9Q26 10 23 18T5 22" fill="#beee88" />
+            <path
+              d="M6 25Q15 31 24 22T35 18Q28 23 25 28T6 25"
+              fill="#fff"
+            /></svg
+          ><span>深圳 GEP <em>核算工作台</em></span>
+        </div>
+        <nav>
+          <button data-page="overview">报告解读</button
+          ><button data-page="compare">GEP 推算</button
+          ><button data-page="map">价值分布</button>
+        </nav>
+        <button id="assistant" class="solid">
+          <i data-icon="star"></i>核算助手
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="controls">
+        <select id="library" aria-label="报告库"></select>
+        <button id="add"><i data-icon="plus"></i>添加报告</button>
+        <button id="remove" hidden>删除</button>
+        <button id="export"><i data-icon="download"></i>下载简报</button>
+      </section>
+      <section id="screen" aria-live="polite">正在读取报告…</section>
+      <footer>
+        深圳 GEP 核算工作台　·　报告引用与情景推算分列　·　仅供研究复核
+      </footer>
+    </main>
+    <dialog id="upload">
+      <form id="uploadForm">
+        <div class="head">
+          <h2>添加核算报告</h2>
+          <button type="button" data-close aria-label="关闭">×</button>
+        </div>
+        <p>按核算地区和年度归档。仅保留提取结果，当前浏览器可见。</p>
+        <label
+          >地区<input
+            name="region"
+            required
+            placeholder="例如 深圳市"
+            maxlength="40"
+        /></label>
+        <label
+          >核算年度<input
+            name="year"
+            type="number"
+            min="1900"
+            max="2100"
+            value="2025"
+            required
+        /></label>
+        <label
+          >报告文件<input
+            name="file"
+            type="file"
+            accept=".pdf,.docx,.txt"
+            required
+        /></label>
+        <p>
+          支持文字版 PDF、Word（.docx）和 UTF-8 文本，最大 20 MB。扫描件请先做
+          OCR。
+        </p>
+        <details>
+          <summary>查看可识别的文本示例</summary>
+          <p>
+            GEP 总值为 100 亿元。物质产品价值 10 亿元，其中农林牧渔产品 8
+            亿元、水资源 2 亿元。调节服务价值 50 亿元。文化服务价值 40 亿元。
+          </p>
+        </details>
+        <div class="error" role="alert"></div>
+        <button class="solid wide">提取并生成简报</button>
+      </form>
+    </dialog>
+    <dialog id="chat">
+      <div class="head">
+        <h2>核算助手</h2>
+        <button data-close aria-label="关闭">×</button>
+      </div>
+      <p id="scope"></p>
+      <div id="conversation"></div>
+      <div id="prompts">
+        <button>三类价值构成</button><button>各区 GEP 排名</button
+        ><button>玄女推算差异</button>
+      </div>
+      <form id="question">
+        <div class="head">
+          <input
+            aria-label="问题"
+            required
+            maxlength="800"
+            placeholder="查询指标、分区或差异…"
+          /><button class="solid">发送</button>
+        </div>
+        <label id="remote" hidden
+          ><input type="checkbox" />使用在线模型，将本次问题和查询到的数据发送至
+          Kimi</label
+        >
+        <small
+          >nanobot 0.5.1 · 默认本地规则查询，每次仅使用当前报告和参数</small
+        >
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
