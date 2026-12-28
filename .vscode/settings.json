@@ -6,6 +6,11 @@
       "label": "GEP 工作台",
       "onAutoForward": "openPreview",
       "protocol": "http"
+    },
+    "8781": {
+      "label": "深圳 GEP 核算工作台",
+      "onAutoForward": "openPreview",
+      "protocol": "http"
     }
   }
 }
