@@ -5,43 +5,123 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>深圳 GEP 核算工作台</title>
     <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/workspace.css" />
     <script type="module" src="/static/app.js"></script>
   </head>
   <body>
-    <header>
-      <div class="bar">
-        <div class="brand">
-          <svg width="39" height="39" viewBox="0 0 40 40">
-            <rect width="40" height="40" rx="12" fill="#106958" />
-            <path d="M5 22Q14 23 20 13T35 9Q26 10 23 18T5 22" fill="#beee88" />
-            <path
-              d="M6 25Q15 31 24 22T35 18Q28 23 25 28T6 25"
-              fill="#fff"
-            /></svg
-          ><span>深圳 GEP <em>核算工作台</em></span>
+    <div id="scrim"></div>
+    <div id="rail">
+      <div class="brand">
+        <svg width="39" height="39" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="12" fill="#106958" />
+          <path d="M5 22Q14 23 20 13T35 9Q26 10 23 18T5 22" fill="#beee88" />
+          <path d="M6 25Q15 31 24 22T35 18Q28 23 25 28T6 25" fill="#fff" />
+        </svg>
+        <div>深圳 GEP<small>生态产品总值核算</small></div>
+      </div>
+      <button id="new" class="solid">
+        <i data-icon="square-pen"></i>新对话
+      </button>
+      <nav>
+        <button data-page="chat">
+          <i data-icon="messages-square"></i>智能对话
+        </button>
+        <div class="section-label">工作台</div>
+        <button data-page="overview">
+          <i data-icon="file-chart-column"></i>报告解读
+        </button>
+        <button data-page="compare">
+          <i data-icon="calculator"></i>GEP 推算
+        </button>
+        <button data-page="map"><i data-icon="map-pinned"></i>价值分布</button>
+        <button data-page="prediction">
+          <i data-icon="chart-no-axes-combined"></i>年度预测<span>2027</span>
+        </button>
+      </nav>
+      <div class="section-label">最近对话</div>
+      <div id="threads"></div>
+      <div class="runtime">
+        <i data-icon="shield-check"></i>
+        <div>本地工作区<small>nanobot · 玄女地球</small></div>
+      </div>
+    </div>
+    <div id="workspace">
+      <div id="controls">
+        <button id="menu" title="切换侧栏" aria-label="切换侧栏">
+          <i data-icon="panel-left"></i>
+        </button>
+        <strong id="crumb"></strong>
+        <div class="report-picker">
+          <i data-icon="folder-open"></i
+          ><select id="library" aria-label="报告库"></select>
         </div>
-        <nav>
-          <button data-page="overview">报告解读</button
-          ><button data-page="compare">GEP 推算</button
-          ><button data-page="map">价值分布</button>
-        </nav>
-        <button id="assistant" class="solid">
-          <i data-icon="star"></i>核算助手
+        <button id="add" title="添加报告">
+          <i data-icon="plus"></i><span>添加报告</span>
+        </button>
+        <button id="remove" title="删除报告" hidden>
+          <i data-icon="trash"></i>
+        </button>
+        <button id="export" title="下载简报">
+          <i data-icon="download"></i><span>下载简报</span>
+        </button>
+        <button id="assistant" data-page="chat">
+          <i data-icon="messages-square"></i><span>问助手</span>
         </button>
       </div>
-    </header>
-    <main>
-      <section id="controls">
-        <select id="library" aria-label="报告库"></select>
-        <button id="add"><i data-icon="plus"></i>添加报告</button>
-        <button id="remove" hidden>删除</button>
-        <button id="export"><i data-icon="download"></i>下载简报</button>
-      </section>
-      <section id="screen" aria-live="polite">正在读取报告…</section>
-      <footer>
-        深圳 GEP 核算工作台　·　报告引用与情景推算分列　·　仅供研究复核
-      </footer>
-    </main>
+      <main>
+        <section id="screen">正在读取报告…</section>
+        <section id="chat" hidden>
+          <div id="conversation" aria-live="polite"></div>
+          <div id="start">
+            <img class="skyline" src="/static/coast.svg" alt="深圳湾天际线" />
+            <h1>你好，我是<span>深圳 GEP 助手</span></h1>
+            <p id="scope"></p>
+          </div>
+          <div id="compose">
+            <form id="question">
+              <button
+                type="button"
+                id="context-plan"
+                data-page="prediction"
+                hidden
+              ></button>
+              <textarea
+                aria-label="问题"
+                rows="2"
+                maxlength="800"
+                placeholder="询问报告里的数据，或让我预测 2027 年深圳 GEP…"
+                required
+              ></textarea>
+              <div class="actions">
+                <button type="button" data-add title="添加核算报告">
+                  <i data-icon="paperclip"></i>
+                </button>
+                <span class="rule"
+                  ><i data-icon="lock-keyhole"></i>本地规则</span
+                >
+                <label id="remote" hidden
+                  ><input type="checkbox" />在线 Kimi</label
+                >
+                <button id="send" title="发送" class="solid">
+                  <i data-icon="arrow-up"></i>
+                </button>
+                <button type="button" id="stop" title="停止" hidden>
+                  <i data-icon="square"></i>
+                </button>
+              </div>
+              <small id="consent" hidden
+                >本次问题、最近 6 轮对话和工具查询内容将发送至
+                Kimi。请先确认资料可对外提供。</small
+              >
+            </form>
+          </div>
+          <div id="prompts"></div>
+          <div class="caution">
+            报告原值与研究情景分别标注，正式使用前请核验数据与口径
+          </div>
+        </section>
+      </main>
+    </div>
     <dialog id="upload">
       <form id="uploadForm">
         <div class="head">
@@ -87,35 +167,7 @@
         <button class="solid wide">提取并生成简报</button>
       </form>
     </dialog>
-    <dialog id="chat">
-      <div class="head">
-        <h2>核算助手</h2>
-        <button data-close aria-label="关闭">×</button>
-      </div>
-      <p id="scope"></p>
-      <div id="conversation"></div>
-      <div id="prompts">
-        <button>三类价值构成</button><button>各区 GEP 排名</button
-        ><button>玄女推算差异</button>
-      </div>
-      <form id="question">
-        <div class="head">
-          <input
-            aria-label="问题"
-            required
-            maxlength="800"
-            placeholder="查询指标、分区或差异…"
-          /><button class="solid">发送</button>
-        </div>
-        <label id="remote" hidden
-          ><input type="checkbox" />使用在线模型，将本次问题和查询到的数据发送至
-          Kimi</label
-        >
-        <small
-          >nanobot 0.5.1 · 默认本地规则查询，每次仅使用当前报告和参数</small
-        >
-      </form>
-    </dialog>
+    <dialog id="editor"></dialog>
     <div id="toast" role="status" hidden></div>
   </body>
 </html>

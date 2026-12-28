@@ -26,8 +26,10 @@ def window(key):
     return np.s_[y : y + 64, x : x + 64]
 
 
-def build(root, model):
-    paths = [root / "2024", root / "2025"]
+def build(root, model, forecast=False):
+    paths = (
+        [root / "2025", root / "2026"] if forecast else [root / "2024", root / "2025"]
+    )
     keys = sorted(
         set.intersection(*[{f.stem for f in p.glob("parent*.npz")} for p in paths])
     )
@@ -135,8 +137,30 @@ def build(root, model):
         "cells": cells,
     }
     out = Path(__file__).resolve().parents[2] / "shenzhen/grid.json"
+    if forecast:
+        from encode import districts
+        from rasterio.features import rasterize
+
+        footprint = (
+            rasterize(
+                list(districts()),
+                out_shape=size,
+                transform=from_origin(609 * 1280, 1983 * 1280, 20, 20),
+                dtype="uint8",
+            )
+            > 0
+        )
+        manifest.update(
+            dates=["2025-12-09", "2026-12-14"],
+            footprint=int(footprint.sum()),
+            coverage=[
+                round(float((use & mask).sum() / (footprint & mask).sum()), 5)
+                for mask in [wc == 40, inland]
+            ],
+        )
+        out = out.with_name("forecast_grid.json")
     out.write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":
-    build(*map(Path, sys.argv[1:]))
+    build(*map(Path, sys.argv[1:3]), forecast="--forecast" in sys.argv)

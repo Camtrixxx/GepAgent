@@ -305,3 +305,186 @@ def test_hosted_mode_with_isolated_transport(monkeypatch, tmp_path):
     ).json()
     assert response["tools"] == ["report"] and "100 亿元" in response["answer"]
     assert len(calls) == 2
+
+
+@pytest.fixture
+def forecast_client(tmp_path):
+    if not REPORT:
+        pytest.skip("private 2025 reference not available")
+    return TestClient(create_app(tmp_path, REPORT))
+
+
+PREDICT = "/api/reports/reference/forecast"
+
+
+def observation(month=1, previous="1000", current="1070"):
+    return {
+        "indicator": "水资源",
+        "month": month,
+        "previous": previous,
+        "current": current,
+        "source": "测试台账",
+    }
+
+
+def test_forecast_grid_conservation_and_conditions(forecast_client):
+    c = forecast_client
+    f = c.post(PREDICT, json={}).json()
+    assert f["satellite"]["dates"] == ["2025-12-09", "2026-12-14"]
+    assert f["satellite"]["valid"] <= f["satellite"]["footprint"]
+    assert [r["kind"] for r in f["items"]] == ["玄女", "玄女", "气象", "持平"]
+    assert f["weather"]["monthly"]["2026-11"] == "96.12"
+    assert f["coverage"]["observed"] == "0.0"
+    assert len([w for w in f["warnings"] if "方向相反" in w]) == 2
+    for case in ["base", "now", "central", "low", "high"]:
+        total = sum(Decimal(r[case]) for r in f["items"]) + Decimal(f["fixed"])
+        assert abs(total - Decimal(f[case])) <= Decimal(".0002")
+    assert Decimal(f["low"]) < Decimal(f["central"]) < Decimal(f["high"])
+    spatial = c.post(PREDICT + "?spatial=true", json=f["plan"]).json()
+    for j in range(2):
+        assert sum(r[2 + j] for r in spatial["points"]) == pytest.approx(
+            float(f["items"][j]["central"])
+        )
+    assert c.post(PREDICT + "?spatial=true", json={"cutoff": 11}).status_code == 422
+    other = c.post(
+        "/api/reports",
+        data={"region": "示例市", "year": "2024"},
+        files={"file": ("hi.txt", TEXT.encode())},
+    ).json()
+    assert c.post(PREDICT.replace("reference", other["id"]), json={}).status_code == 422
+
+
+def test_months_exclude_future_and_reprice(forecast_client):
+    c = forecast_client
+    p = {
+        "observations": [observation(), observation(10, "100", "450")],
+        "cutoff": 3,
+        "price": "1.2",
+        "persistence": 0,
+        "electricity": ".71",
+    }
+    f = c.post(PREDICT, json=p).json()
+    assert f["satellite"] is None
+    assert f["central"] == f["now"]
+    farm, water, climate, tour = f["items"]
+    assert farm["kind"] == tour["kind"] == "持平"
+    assert water["kind"] == "观测"
+    assert Decimal(water["quantities"]["now"]) == Decimal("17966.84")
+    assert Decimal(water["now"]) == Decimal("2.1560")
+    assert (
+        len(f["weather"]["monthly"]) == 6 and "2026-04" not in f["weather"]["monthly"]
+    )
+    assert "1–3 月" in climate["detail"] and "A.67" in climate["formula"]
+    assert any("排除 1 条" in note for note in f["warnings"])
+    p["observations"].pop()
+    assert c.post(PREDICT, json=p).json()["central"] == f["central"]
+    p["cutoff"] = 12
+    p["observations"] = [observation(0, "17896.84", "20000")]
+    annual = c.post(PREDICT, json=p).json()
+    assert annual["items"][1]["central"] == "2.4000"
+    p["observations"] = [observation(i, "1000", "1000") for i in range(1, 12)] + [
+        observation(12, "6896.84", "9000")
+    ]
+    assert c.post(PREDICT, json=p).json()["central"] == annual["central"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"observations": [observation(), observation()]},
+        {"observations": [observation(), observation(0)]},
+        {"observations": [observation(0)]},
+        {"observations": [observation(13)]},
+        {"observations": [observation(current="-1")]},
+        {"observations": [observation(previous="18000")]},
+        {"observations": [observation() | {"source": "   "}]},
+        {"cutoff": 0},
+        {"spread": -1},
+        {"response": 101},
+        {"version": "../invalid"},
+        {"persistence": "NaN"},
+        {"electricity": -1},
+    ],
+)
+def test_invalid_forecast(forecast_client, bad):
+    assert forecast_client.post(PREDICT, json=bad).status_code == 422
+
+
+def test_forecast_csv(forecast_client):
+    c = forecast_client
+    template = c.get("/api/forecast/template").content.decode("utf-8-sig")
+    rows = list(csv.reader(io.StringIO(template)))
+    rows[2][4:6] = ["17896.84", "19300"]
+    rows[2][-1] = "台账"
+
+    def upload():
+        buf = io.StringIO()
+        csv.writer(buf).writerows(rows)
+        return c.post(
+            "/api/forecast/import",
+            files={"file": ("a.csv", buf.getvalue().encode("utf-8-sig"))},
+        )
+
+    r = upload()
+    assert r.status_code == 200 and r.json()[0]["month"] == 0
+    assert c.post(PREDICT, json={"observations": r.json()}).status_code == 200
+    for col, v in [(0, "深圳全市"), (1, "2025"), (6, "吨"), (4, "-1"), (3, "0")]:
+        old = rows[2][col]
+        rows[2][col] = v
+        assert upload().status_code == 422
+        rows[2][col] = old
+
+
+def test_chat_followup_and_years(forecast_client):
+    c = forecast_client
+    url = "/api/reports/reference/ask"
+    first = c.post(url, json={"question": "预测2027年，先用前3个月"}).json()
+    assert first["tools"] == ["forecast"]
+    f = first["forecast"]
+    assert f["plan"]["cutoff"] == 3
+    history = [
+        {"tool": "forecast", "question": "预测2027年", "answer": first["answer"]}
+    ]
+    follow = c.post(
+        url,
+        json={"question": "如果水价调到1.2呢", "plan": f["plan"], "history": history},
+    ).json()
+    assert follow["forecast"]["plan"]["price"] == "1.2"
+    assert follow["forecast"]["plan"]["cutoff"] == 3
+    assert Decimal(follow["forecast"]["central"]) > Decimal(f["central"])
+    assert c.post(url, json={"question": "预测2028年"}).status_code == 422
+    assert (
+        c.post(url, json={"question": "预测2027年", "history": history * 7}).status_code
+        == 422
+    )
+
+
+def test_weather_validation_and_offline_fallback(tmp_path, monkeypatch):
+    from datetime import date, timedelta
+
+    from shenzhen import weather
+
+    d0 = date(2025, 1, 1)
+    n = (date(2026, 12, 1) - d0).days
+    data = {
+        "latitude": 22.5,
+        "longitude": 114.0,
+        "timezone": "Asia/Shanghai",
+        "daily_units": {weather.FIELD: "mm"},
+        "daily": {
+            "time": [str(d0 + timedelta(days=i)) for i in range(n)],
+            weather.FIELD: [1] * n,
+        },
+    }
+    assert weather.aggregate(data)["monthly"]["2026-02"] == "28"
+    data["daily"][weather.FIELD][-1] = None
+    with pytest.raises(ValueError):
+        weather.aggregate(data)
+
+    def offline(*args, **kwargs):
+        raise OSError
+
+    monkeypatch.setattr(weather, "urlopen", offline)
+    with pytest.raises(ValueError):
+        weather.refresh(tmp_path)
+    assert weather.read(tmp_path, "")["point"] == [22.5, 114.0]

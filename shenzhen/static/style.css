@@ -574,50 +574,6 @@ dialog::backdrop {
   color: #ad4512;
   margin: 10px 0;
 }
-#chat {
-  width: min(530px, 96%);
-}
-#conversation {
-  height: clamp(170px, 45vh, 550px);
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--line);
-  background: #f6f9f8;
-  border-radius: 10px;
-}
-#conversation:empty:before {
-  content: "可以查询当前报告的指标、分区排名和推算结果。";
-  color: var(--muted);
-}
-#conversation p {
-  white-space: pre-line;
-  margin: 8px 0;
-  background: white;
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-#conversation p.mine {
-  background: #dfeee8;
-  width: fit-content;
-  margin-left: auto;
-}
-#prompts {
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 12px 0;
-}
-#prompts button {
-  font-size: 12px;
-  min-height: 32px;
-  padding: 4px 8px;
-}
-#question input {
-  margin: 0;
-}
-#question small {
-  display: block;
-  margin-top: 12px;
-}
 #toast {
   position: fixed;
   bottom: 20px;

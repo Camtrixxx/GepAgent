@@ -15,10 +15,12 @@ from uuid import uuid4
 from docx import Document
 from docx.oxml.ns import qn
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
+from . import forecast, weather
 from .accounting import COLUMNS, calculate, parse_csv, scope_for
 from .agent import ask, brief, configured, interpretation
 from .reports import GROUPS, REFERENCE_SHA, TOTAL, extract
@@ -33,7 +35,15 @@ class Options(BaseModel):
     use_ledger: bool = False
 
 
+class Turn(BaseModel):
+    question: str = Field(min_length=1, max_length=800)
+    answer: str = Field(max_length=3000)
+    tool: str = Field(pattern="^(?:report|estimate|distribution|forecast)$")
+
+
 class Query(Options):
+    plan: forecast.Plan = Field(default_factory=forecast.Plan)
+    history: list[Turn] = Field(default_factory=list, max_length=6)
     question: str = Field(min_length=1, max_length=800)
     online: bool = False
 
@@ -163,6 +173,15 @@ def create_app(directory, reference=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
+    @app.exception_handler(ValidationError)
+    @app.exception_handler(RequestValidationError)
+    async def invalid_fields(request, exc):
+        err = exc.errors()[0]
+        detail = err["msg"].removeprefix("Value error, ")
+        if not any("\u4e00" <= c <= "\u9fff" for c in detail):
+            detail = "请检查数值范围、精度、月份、指标与来源字段"
+        return JSONResponse({"detail": detail}, 422)
+
     @app.exception_handler(ValueError)
     async def invalid(request, exc):
         return JSONResponse({"detail": str(exc)}, 422)
@@ -212,6 +231,7 @@ def create_app(directory, reference=None):
                 for r in reports
             ],
             "online": configured(),
+            "workspace": request.state.owner[:16],
         }
 
     @app.post("/api/reports")
@@ -240,7 +260,12 @@ def create_app(directory, reference=None):
     @app.get("/api/reports/{ident}")
     def detail(request: Request, ident: str):
         report, ledger = current(request, ident)
-        return dict(**report, scope=scope_for(report), has_ledger=ledger is not None)
+        return dict(
+            **report,
+            scope=scope_for(report),
+            has_ledger=ledger is not None,
+            can_forecast=report["sha256"] == REFERENCE_SHA,
+        )
 
     @app.delete("/api/reports/{ident}")
     def remove(request: Request, ident: str):
@@ -316,11 +341,55 @@ def create_app(directory, reference=None):
         report, params = context(request, ident, body)
         return word(report, calculate(report, **params))
 
+    @app.get("/api/forecast/template")
+    def observation_template():
+        return Response(
+            forecast.template(),
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=observations.csv"},
+        )
+
+    @app.post("/api/forecast/import")
+    def observations(file: UploadFile):
+        return forecast.parse_observations(file.file.read(65537))
+
+    @app.post("/api/forecast/weather")
+    def query_weather():
+        return {"version": weather.refresh(root)}
+
+    @app.post("/api/reports/{ident}/forecast")
+    def forecast_gep(
+        request: Request,
+        ident: str,
+        body: forecast.Plan,
+        download: bool = False,
+        spatial: bool = False,
+    ):
+        report, _ = current(request, ident)
+        data = forecast.project(report, body, root)
+        if spatial:
+            return forecast.distribution(report, data)
+        if download:
+            return Response(
+                forecast.export_word(data),
+                media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                headers={"Content-Disposition": "attachment; filename=GEP-2027.docx"},
+            )
+        return data
+
     @app.post("/api/reports/{ident}/ask")
     async def chat(request: Request, ident: str, body: Query):
         report, params = context(request, ident, body)
         try:
-            return await ask(report, body.question, params, body.online)
+            return await ask(
+                report,
+                body.question,
+                params,
+                body.online,
+                body.history,
+                body.plan,
+                root,
+            )
         except TimeoutError:
             raise HTTPException(504, "模型响应超时，请稍后再试")
 

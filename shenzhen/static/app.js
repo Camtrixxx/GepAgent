@@ -1,46 +1,12 @@
 import { drawMap } from "./map.js";
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (v) =>
-  String(v ?? "—").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-const signs = {
-  star: "M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2V8M16 5H22",
-  plus: "M12 5v14M5 12h14",
-  download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
-};
-$$("[data-icon]").forEach(
-  (el) =>
-    (el.innerHTML =
-      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
-      signs[el.dataset.icon] +
-      '"/></svg>'),
-);
+import { $, $$, esc, num, diff, post, api, message, icon } from "./ui.js";
+import { prediction, summary } from "./prediction.js";
+$$("[data-icon]").forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 const groups = ["物质产品", "调节服务", "文化旅游服务"];
-const num = (v, d = 2) =>
-  v == null
-    ? "—"
-    : Number(v).toLocaleString("zh-CN", {
-        minimumFractionDigits: d,
-        maximumFractionDigits: d,
-      });
-const diff = (v, unit = "%") =>
-  v == null
-    ? "—"
-    : '<span class="' +
-      (v < 0 ? "down" : "up") +
-      '">' +
-      (+v > 0 ? "+" : "") +
-      esc(v) +
-      unit +
-      "</span>";
-let page = "overview",
+let workspace,
+  page = "chat",
   report,
+  projectedMap,
   result,
   settings,
   dispose,
@@ -48,33 +14,9 @@ let page = "overview",
   layer = 0,
   seq = 0;
 const at = (path = "") => "/api/reports/" + report.id + path;
-const post = (data) => ({
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(data),
-});
-async function api(path, options, download = false) {
-  const res = await fetch(path, options);
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({}));
-    throw Error(
-      typeof error.detail === "string"
-        ? error.detail
-        : "请求失败，请检查输入和服务状态",
-    );
-  }
-  return download ? res.blob() : res.json();
-}
-let timer;
-function message(e) {
-  $("#toast").textContent = e.message || e;
-  $("#toast").hidden = false;
-  clearTimeout(timer);
-  timer = setTimeout(() => ($("#toast").hidden = true), 4800);
-}
-window.addEventListener("unhandledrejection", (e) => message(e.reason));
-async function refresh(id) {
-  const { reports, online } = await api("/api/reports");
+async function refresh(id, uploaded = false) {
+  const { reports, online, workspace: owner } = await api("/api/reports");
+  workspace = owner;
   $("#remote").hidden = !online;
   const select = $("#library");
   select.replaceChildren(
@@ -85,16 +27,27 @@ async function refresh(id) {
   select.hidden = $("#export").hidden = !reports.length;
   if (!reports.length) {
     dispose?.();
+    stop();
+    threads = [];
+    active = null;
+    paintThreads();
+    $("#chat").hidden = true;
+    $("#screen").hidden = false;
+    document.body.classList.remove("talk", "future");
     report = null;
     $("#remove").hidden = true;
     $("#screen").innerHTML =
       '<article class="empty"><h2>建立你的 GEP 报告库</h2><p>导入第一份核算报告，查看价值结构和推算结果。</p><button data-add>添加报告</button></article>';
     return;
   }
+  try {
+    id ??= localStorage.getItem("sz:" + workspace + ":selected");
+  } catch {}
   select.value = reports.some((r) => r.id === id) ? id : reports[0].id;
-  await load(select.value);
+  await load(select.value, uploaded);
 }
-async function load(id) {
+async function load(id, uploaded = false) {
+  stop();
   const req = ++seq;
   const data = await api("/api/reports/" + id);
   const options = {
@@ -104,15 +57,23 @@ async function load(id) {
   };
   const calc = await api("/api/reports/" + id + "/estimate", post(options));
   if (req !== seq) return;
+  projectedMap = null;
   report = data;
+  try {
+    localStorage.setItem("sz:" + workspace + ":selected", id);
+  } catch {}
   result = calc;
   settings = options;
   $("#remove").hidden = data.reference;
-  $("#conversation").replaceChildren();
+  threads = read("threads", []);
+  active = null;
+  plan = read("plan", {});
+  $("#question textarea").value = "";
+  $("#consent").hidden = true;
   $("#remote input").checked = false;
   $("#scope").textContent =
-    data.region + " · " + data.year + " 年 · " + data.edition;
-  page = "overview";
+    "当前报告　" + data.region + " · " + data.year + " 年 · " + data.edition;
+  page = uploaded ? "overview" : "chat";
   group = "";
   layer = 0;
   render();
@@ -464,14 +425,18 @@ function compare() {
   );
 }
 function mapPage() {
-  if (!result.available)
+  const data = projectedMap || result;
+  if (!data.available)
     return (
       "<article><p>" +
-      esc(result.notice) +
+      esc(data.notice) +
       '</p><button data-page="compare">查看推算</button></article>'
     );
-  const m = result.metrics;
+  const m = data.metrics;
   return (
+    (report.can_forecast
+      ? `<div class="map-switch buttons"><button data-page="map" class="${projectedMap ? "" : "solid"}">2025 推算</button><button id="project-map" class="${projectedMap ? "solid" : ""}">2027 基准情景</button><button data-page="prediction">预测设置 ↗</button></div>`
+      : "") +
     '<article class="atlas">' +
     head(
       "物质产品价值分布",
@@ -490,17 +455,26 @@ function mapPage() {
           .join("") +
         "</div>",
     ) +
-    '<div class="mapbox"><canvas aria-label="产品价值网格，可缩放拖动"></canvas><div class="tooltip" hidden></div><div class="tools"><button data-zoom="1.5">＋</button><button data-zoom=".67">−</button><button data-zoom="0">复位</button></div><details class="float" open><summary>报告服务价值 · 亿元</summary>' +
+    '<div class="mapbox"><canvas aria-label="产品价值网格，可缩放拖动"></canvas><div class="tooltip" hidden></div><div class="tools"><button data-zoom="1.5">＋</button><button data-zoom=".67">−</button><button data-zoom="0">复位</button></div><details class="float" open><summary>' +
+    (projectedMap ? "预测" : "报告") +
+    "服务价值 · 亿元</summary>" +
     groups
       .slice(1)
-      .map((k) => "<p>" + k + "　<b>" + esc(item(k)?.value) + "</b></p>")
+      .map(
+        (k) =>
+          "<p>" +
+          k +
+          "　<b>" +
+          esc(projectedMap?.services[k] ?? item(k)?.value) +
+          "</b></p>",
+      )
       .join("") +
     '<small>仅供对照，未分配到网格</small></details><div class="mapkey">' +
     key() +
     "<small>同色越深，单元价值越高</small></div></div><p>" +
-    result.mode +
+    data.mode +
     " · " +
-    num(result.rows[layer ? layer - 1 : 2].value) +
+    num(data.rows[layer ? layer - 1 : 2].value) +
     " 亿元　" +
     (m.dates
       ? "按 20 米分析像元的分项权重分配至 320 米网格。空白区域无权重或缺测。"
@@ -509,34 +483,66 @@ function mapPage() {
     (report.region === "深圳市"
       ? "区界参考阿里云 DataV，龙岗区与大鹏新区共用外边界。"
       : "仅显示清单坐标。") +
-    (m.dates
-      ? "玄女模型使用 " + m.tiles + " 对同季单景图块，未使用全年时序。"
-      : "") +
+    (projectedMap
+      ? "权重沿用 2026 年 12 月单景，未预测 2027 年地表变化。"
+      : m.dates
+        ? "玄女模型使用 " + m.tiles + " 对同季单景图块，未使用全年时序。"
+        : "") +
     "</small></article>"
   );
 }
 function render() {
   if (!report) return;
   dispose?.();
+  dispose = null;
+  document.body.classList.toggle("talk", page === "chat");
+  $("#screen").hidden = page === "chat";
+  $("#chat").hidden = page !== "chat";
+  if (page !== "map") projectedMap = null;
+  $("#crumb").textContent = $("nav [data-page=" + page + "]")
+    .textContent.replace("2027", "")
+    .trim();
+  document.body.classList.toggle(
+    "future",
+    page === "prediction" || !!projectedMap,
+  );
+  paintThreads();
   $$("nav button").forEach((el) =>
     el.classList.toggle("active", el.dataset.page === page),
   );
+  if (page === "chat") {
+    $("#screen").replaceChildren();
+    paintChat();
+    return;
+  }
+  if (page === "prediction") {
+    const id = report.id;
+    dispose = prediction(
+      report,
+      plan,
+      (updated) => {
+        if (id === report?.id) savePlan(updated);
+      },
+      askNow,
+    );
+    return;
+  }
   $("#screen").innerHTML =
     '<div class="title"><h1>' +
     esc(report.region) +
     " " +
-    report.year +
+    (projectedMap ? 2027 : report.year) +
     " 年" +
     { overview: "生态产品总值", compare: "GEP 推算", map: "价值分布" }[page] +
     '</h1><span class="badge">' +
-    esc(report.edition) +
+    (projectedMap ? "研究情景" : esc(report.edition)) +
     "</span></div>" +
     { overview, compare, map: mapPage }[page]();
   const canvas = $("canvas");
   if (canvas)
     dispose = drawMap(
       canvas,
-      result.points,
+      (projectedMap || result).points,
       layer,
       report.region === "深圳市",
       page === "overview",
@@ -565,6 +571,8 @@ document.addEventListener("click", async (e) => {
   if (!btn) return;
   const d = btn.dataset;
   if (d.page && report) {
+    document.body.classList.remove("drawer");
+    projectedMap = null;
     page = d.page;
     layer = 0;
     render();
@@ -591,9 +599,21 @@ document.addEventListener("click", async (e) => {
   }
   if (btn.id === "remove" && confirm("删除当前导入报告及其清单？")) {
     await api(at(), { method: "DELETE" });
+    write("threads", []);
+    write("plan", {});
     await refresh();
   }
+  if (btn.id === "project-map") {
+    const data = await api(at("/forecast?spatial=true"), post(plan));
+    if (!btn.isConnected) return;
+    page = "map";
+    layer = 0;
+    projectedMap = data;
+    render();
+    window.scrollTo(0, 0);
+  }
   if (btn.id === "savegrid") {
+    const data = projectedMap || result;
     const columns = layer ? [layer + 1] : [2, 3];
     const rows = [
       [
@@ -604,7 +624,7 @@ document.addEventListener("click", async (e) => {
         ),
       ],
     ];
-    for (const p of result.points)
+    for (const p of data.points)
       if (columns.some((i) => p[i]))
         rows.push([p[0], p[1], ...columns.map((i) => (1e8 * p[i]).toFixed(4))]);
     const link = document.createElement("a");
@@ -614,7 +634,11 @@ document.addEventListener("click", async (e) => {
       }),
     );
     link.download =
-      report.region + report.year + "年" + result.mode + "分布.csv";
+      report.region +
+      (projectedMap ? 2027 : report.year) +
+      "年" +
+      data.mode +
+      "分布.csv";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   }
@@ -627,14 +651,6 @@ document.addEventListener("click", async (e) => {
     link.download = report.region + report.year + "年GEP简报.docx";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
-  if (btn.id === "assistant") {
-    if (!report) return message("请先添加报告");
-    $("#chat").showModal();
-  }
-  if (btn.closest("#prompts")) {
-    $("#question input").value = btn.textContent;
-    $("#question").requestSubmit();
   }
 });
 $("#library").onchange = (e) => load(e.target.value);
@@ -649,7 +665,7 @@ $("#uploadForm").onsubmit = async (e) => {
       method: "POST",
       body: new FormData(e.target),
     });
-    await refresh(data.id);
+    await refresh(data.id, true);
     $("#upload").close();
     e.target.reset();
   } catch (err) {
@@ -658,34 +674,298 @@ $("#uploadForm").onsubmit = async (e) => {
     b.disabled = false;
   }
 };
+let threads = [],
+  active,
+  plan = {},
+  pending;
+const field = $("#question textarea");
+const pages = {
+  report: "overview",
+  estimate: "compare",
+  distribution: "map",
+  forecast: "prediction",
+};
+const labels = {
+  report: "报告解读",
+  estimate: "GEP 推算",
+  distribution: "价值分布",
+  forecast: "年度预测",
+};
+function read(key, fallback) {
+  try {
+    return (
+      JSON.parse(
+        localStorage.getItem("sz:" + workspace + ":" + report.id + ":" + key),
+      ) ?? fallback
+    );
+  } catch {
+    return fallback;
+  }
+}
+function write(key, value) {
+  try {
+    localStorage.setItem(
+      "sz:" + workspace + ":" + report.id + ":" + key,
+      JSON.stringify(value),
+    );
+  } catch {
+    message("浏览器空间不足，本次更改只保留到刷新前");
+  }
+}
+function savePlan(updated) {
+  plan = updated;
+  write("plan", plan);
+  if (active && active.plan !== plan) {
+    active.plan = plan;
+    write("threads", threads);
+  }
+}
+function paintThreads() {
+  $("#threads").innerHTML =
+    threads
+      .map(
+        (t, i) =>
+          `<div class="${active === t ? "selected" : ""}"><button data-thread="${i}" title="${esc(t.turns[0].question)}">${icon("message-square-text")}<span>${esc(t.turns[0].question)}</span></button><button data-delete="${i}" aria-label="删除对话">${icon("trash")}</button></div>`,
+      )
+      .join("") || "<small>还没有对话记录</small>";
+}
+function answer(turn, previous) {
+  const f = turn.forecast;
+  if (!f || turn.model !== "local-rules")
+    return '<div class="answer">' + esc(turn.answer) + "</div>";
+  const p = f.plan;
+  const last = previous?.forecast;
+  const change = last ? Number(f.central) - Number(last.central) : 0;
+  const comparison = last
+    ? `<p>较上一轮基准情景${change === 0 ? "持平" : " " + diff(change.toFixed(4), " 亿元")}</p>`
+    : "";
+  return `<div class="forecast-reply">${summary(f)}
+ <div class="answer"><strong>深圳市 · 截至 2026 年 ${p.cutoff} 月</strong><p>不含深汕特别合作区</p>
+ <p>水价 ${esc(p.price)} 元/m³　延续率 ${esc(p.persistence)}%</p>
+ <p>代理响应 ${esc(p.response)}%　浮动 ±${esc(p.spread)} 个百分点</p>
+ ${comparison}<small>研究情景，仅供复核</small></div></div>
+ <details class="explain" ${/依据|原因|为什么|公式|怎么算|来源|方法/.test(turn.question) ? "open" : ""}><summary>2027 年基准情景 · 展开推演明细</summary><div class="explanation">${esc(turn.answer)}</div></details>`;
+}
+function paintChat() {
+  const turns = active?.turns || [],
+    started = !!(turns.length || pending);
+  $("#chat").classList.toggle("started", started);
+  $("#context-plan").hidden = !report.can_forecast || !plan.cutoff;
+  $("#context-plan").textContent =
+    "预测 · 截至 " +
+    plan.cutoff +
+    " 月 · " +
+    (plan.observations?.length || 0) +
+    " 条观测";
+  field.placeholder = started
+    ? "继续追问，或调整情景参数…"
+    : report.can_forecast
+      ? "询问报告数据，或预测 2027 年深圳 GEP…"
+      : "询问当前报告的指标、分项或推算差异…";
+  $("#start").hidden = $("#prompts").hidden = started;
+  const prompts = [
+    ["file-chart-column", "解读报告", "三类价值构成及占比"],
+    ["calculator", "GEP 推算", "推算结果与报告差异"],
+    ["map-pinned", "查看地图", "查看产品价值空间分布"],
+    report.can_forecast
+      ? ["chart-no-axes-combined", "预测 2027", "预测次年 GEP 情景"]
+      : ["book-open", "分项明细", "列出报告分项明细"],
+  ];
+  $("#prompts").innerHTML = prompts
+    .map(
+      ([key, title, q]) =>
+        `<button data-query="${q}"><span>${icon(key)}</span><strong>${title}</strong>${icon("arrow-up-right")}<small>${q}</small></button>`,
+    )
+    .join("");
+  const dialog = $("#conversation");
+  dialog.innerHTML =
+    turns
+      .map(
+        (t, i) => `<div class="mine">${esc(t.question)}</div>
+ <div class="reply"><strong>${icon("leaf")}深圳 GEP 助手</strong><small>${t.model === "local-rules" ? "本地规则" : esc(t.model)} · ${labels[t.tool]}</small></div>
+ ${answer(t, turns[i - 1])}
+ <div class="turn-actions"><button data-revisit="${i}">打开${labels[t.tool]}${icon("arrow-right")}</button>
+ <button data-copy="${i}" title="复制回答">${icon("copy")}</button></div>`,
+      )
+      .join("") +
+    (pending
+      ? `<div class="mine">${esc(pending.question)}</div><div class="waiting">正在查询 ···</div>`
+      : "");
+  if (turns.length && !pending) {
+    const suggestions =
+      turns.at(-1).tool === "forecast"
+        ? ["只用前6个月呢？", "水价调到1.2元呢？", "解释预测公式和来源"]
+        : report.can_forecast
+          ? ["各区 GEP 排名", "用全年数据预测 2027 年"]
+          : ["三类价值构成", "推算差异"];
+    dialog.innerHTML +=
+      '<div class="follow">' +
+      suggestions
+        .map((q) => `<button data-query="${q}">${q}</button>`)
+        .join("") +
+      "</div>";
+  }
+  $("#send").hidden = !!pending;
+  $("#stop").hidden = !pending;
+  dialog.scrollTop = dialog.scrollHeight;
+  if (!pending && dialog.lastElementChild) {
+    const last = dialog.querySelectorAll(".mine");
+    if (last.length)
+      dialog.scrollTop = Math.min(
+        dialog.scrollTop,
+        last[last.length - 1].offsetTop - 12,
+      );
+  }
+}
+function stop() {
+  pending?.controller.abort();
+  pending = null;
+}
+function openThread(t) {
+  stop();
+  active = t;
+  page = "chat";
+  field.value = "";
+  field.style.height = "";
+  document.body.classList.remove("drawer");
+  if (t) savePlan(t.plan || {});
+  $("#remote input").checked = false;
+  $("#consent").hidden = true;
+  render();
+  field.focus();
+}
+function askNow(question) {
+  if (pending) return message("请先停止正在进行的查询");
+  page = "chat";
+  render();
+  field.value = question;
+  $("#question").requestSubmit();
+}
+$("#new").onclick = () => {
+  if (report) openThread(null);
+};
+$("#stop").onclick = () => {
+  field.value = pending.question;
+  stop();
+  paintChat();
+};
+$("#remote input").onchange = (e) => {
+  $("#consent").hidden = !e.target.checked;
+};
+$("#menu").onclick = () =>
+  document.body.classList.toggle(
+    matchMedia("(max-width: 920px)").matches ? "drawer" : "folded",
+  );
+$("#scrim").onclick = () => document.body.classList.remove("drawer");
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.body.classList.remove("drawer");
+});
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || !report) return;
+  const d = btn.dataset;
+  if (d.query) askNow(d.query);
+  if (d.thread !== undefined) openThread(threads[+d.thread]);
+  if (d.delete !== undefined && confirm("删除这条本地对话？")) {
+    const [old] = threads.splice(+d.delete, 1);
+    write("threads", threads);
+    if (old === active) openThread(null);
+    else paintThreads();
+  }
+  if (d.copy !== undefined) {
+    await navigator.clipboard.writeText(active.turns[+d.copy].answer);
+    message("已复制回答");
+  }
+  if (d.revisit !== undefined) {
+    projectedMap = null;
+    const turn = active.turns[+d.revisit];
+    if (turn.forecast) savePlan(turn.forecast.plan);
+    page = pages[turn.tool];
+    if (turn.estimate_price)
+      await recalc({
+        ...settings,
+        use_ledger: false,
+        price: turn.estimate_price,
+      });
+    else render();
+    window.scrollTo(0, 0);
+  }
+});
+field.oninput = () => {
+  field.style.height = "auto";
+  field.style.height = Math.min(field.scrollHeight + 3, 170) + "px";
+};
+field.onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    $("#question").requestSubmit();
+  }
+};
 $("#question").onsubmit = async (e) => {
   e.preventDefault();
-  const field = $("#question input"),
-    q = field.value.trim(),
-    id = report.id;
-  if (!q || $("#question button").disabled) return;
-  const add = (txt, cls = "") => {
-    const el = document.createElement("p");
-    el.textContent = txt;
-    el.className = cls;
-    $("#conversation").append(el);
-    el.scrollIntoView({ block: "nearest" });
-    return el;
-  };
-  add(q, "mine");
+  const question = field.value.trim();
+  if (!question || pending || !report) return;
+  const request = (pending = { question, controller: new AbortController() });
+  const history = (active?.turns || []).slice(-6).map((t) => ({
+    question: t.question,
+    answer: t.answer.slice(0, 3000),
+    tool: t.tool,
+  }));
   field.value = "";
-  const reply = add("正在查询…");
-  $("#question button").disabled = true;
+  field.style.height = "";
+  paintChat();
   try {
-    const data = await api(
-      at("/ask"),
-      post({ ...settings, question: q, online: $("#remote input").checked }),
-    );
-    if (id === report?.id) reply.textContent = data.answer;
+    const data = await api(at("/ask"), {
+      ...post({
+        ...settings,
+        question,
+        history,
+        plan,
+        online: $("#remote input").checked,
+      }),
+      signal: request.controller.signal,
+    });
+    if (pending !== request) return;
+    const tool = data.forecast ? "forecast" : data.tools.at(-1);
+    if (data.forecast) savePlan(data.forecast.plan);
+    const turns = active?.turns || [];
+    const f = data.forecast;
+    turns.push({
+      question,
+      answer: data.answer,
+      tool,
+      model: data.model,
+      estimate_price: data.estimate_price,
+      forecast: f
+        ? {
+            plan: f.plan,
+            low: f.low,
+            central: f.central,
+            high: f.high,
+            change: f.change,
+            now: f.now,
+          }
+        : null,
+    });
+    if (active) threads.splice(threads.indexOf(active), 1);
+    active = { turns: turns.slice(-40), plan };
+    threads.unshift(active);
+    threads = threads.slice(0, 24);
+    write("threads", threads);
   } catch (err) {
-    reply.textContent = err.message;
+    if (pending === request) {
+      field.value = question;
+      message(err);
+    }
   } finally {
-    $("#question button").disabled = false;
+    if (pending === request) {
+      pending = null;
+      paintThreads();
+      if (page === "chat") {
+        paintChat();
+        field.focus();
+      }
+    }
   }
 };
 refresh();

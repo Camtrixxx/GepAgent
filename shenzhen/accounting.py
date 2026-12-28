@@ -47,8 +47,8 @@ def difference(name, value, baseline):
 
 
 @lru_cache
-def grid():
-    path = Path(__file__).with_name("grid.json")
+def grid(filename="grid.json"):
+    path = Path(__file__).with_name(filename)
     if not path.is_file():
         return None
     payload = path.read_bytes()
@@ -207,15 +207,7 @@ def calculate(report, *, sensitivity=D(1), price=D("1.06"), ledger=None, spatial
             )
         metrics["water_volume"] = difference("水资源功能量（万立方米）", result, volume)
         if spatial:
-            per_pixel = [
-                float(products[i] * meta["pixel_m"] ** 2 / 1000000 / areas[2 * i + 1])
-                for i in range(2)
-            ]
-            points = [
-                [x, y, a * per_pixel[0], w * per_pixel[1]]
-                for x, y, _, a, _, w in cells
-                if a + w
-            ]
+            points = allocate(products, meta, areas, cells)
     total = sum(products) + amounts[GROUPS[1]] + amounts[GROUPS[2]]
     rows = [
         difference(k, v, amounts[k])
@@ -233,3 +225,16 @@ def calculate(report, *, sensitivity=D(1), price=D("1.06"), ledger=None, spatial
         "points": points,
         "retained": {k: str(amounts[k]) for k in GROUPS[1:]},
     }
+
+
+def allocate(products, meta, areas, cells):
+    """Preserve citywide totals using the second acquisition's support."""
+    per_pixel = [
+        float(products[i] * meta["pixel_m"] ** 2 / 1000000 / areas[2 * i + 1])
+        for i in range(2)
+    ]
+    return [
+        [x, y, a * per_pixel[0], w * per_pixel[1]]
+        for x, y, _, a, _, w in cells
+        if a + w
+    ]

@@ -12,6 +12,7 @@ import requests
 import tifffile
 
 DATES = ["S2C_49Q{}_20251209_0_L2A", "S2B_49Q{}_20241219_0_L2A"]
+FORECAST_DATE = "S2C_49Q{}_20261214_0_L2A"
 BANDS = ["B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B11", "B12", "SCL"]
 
 
@@ -101,7 +102,9 @@ if __name__ == "__main__":
                 fetch,
                 [
                     (root, d, t, b)
-                    for d in DATES
+                    for d in (
+                        DATES + [FORECAST_DATE] if "--forecast" in sys.argv else DATES
+                    )
                     for b in BANDS
                     for t in ("HF", "GF", "HE", "GE")
                 ],

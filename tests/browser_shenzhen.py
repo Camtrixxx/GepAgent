@@ -14,6 +14,72 @@ def exercise(page, url, output):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(url)
+    page.set_default_timeout(6500)
+    expect(page.locator("#start")).to_be_visible()
+    page.screenshot(path=output / "chat.png")
+    page.locator("#prompts button").last.click()
+    expect(page.locator("#conversation")).to_contain_text("2027 年基准情景")
+    page.fill("#question textarea", "只用前6个月呢？")
+    page.press("#question textarea", "Enter")
+    expect(page.locator(".answer").last).to_contain_text("2026 年 6 月")
+    page.fill("#question textarea", "水价调到1.2元呢？")
+    page.click("#send")
+    expect(page.locator(".answer").last).to_contain_text("水价 1.2")
+    page.screenshot(path=output / "followup.png")
+    page.locator("[data-revisit]").last.click()
+    expect(page.locator("[name=cutoff]")).to_have_value("6")
+    expect(page.locator("[name=price]")).to_have_value("1.2")
+    expect(page.locator("#project-map")).to_have_count(0)
+    page.click("#reset-plan")
+    expect(page.locator("[name=cutoff]")).to_have_value("12")
+    page.screenshot(path=output / "prediction.png")
+    page.click("#project-map")
+    expect(page.locator(".float")).to_contain_text("预测服务价值")
+    page.click('[data-layer="1"]')
+    with page.expect_download() as download:
+        page.click("#savegrid")
+    csv_data = list(
+        csv.reader(download.value.path().read_text(encoding="utf-8-sig").splitlines())
+    )
+    assert abs(sum(float(r[2]) for r in csv_data[1:]) / 1e8 - 17.3978) < 1e-5
+    page.click("nav [data-page=prediction]")
+    page.click("#observations")
+    page.select_option("[name=indicator]", "水资源")
+    expect(page.locator("[name=previous]")).to_have_value("17896.84")
+    page.select_option("[name=month]", "4")
+    expect(page.locator("[name=previous]")).to_have_value("")
+    page.fill("[name=previous]", "1000")
+    page.fill("[name=current]", "1100")
+    page.fill("[name=source]", "测试台账")
+    page.click("#obsform .wide")
+    expect(page.locator(".inputs")).to_contain_text("本次采用 1 条")
+    with page.expect_download() as d:
+        page.click("#download-f")
+    with ZipFile(d.value.path()) as doc:
+        content = doc.read("word/document.xml").decode()
+        assert "2027" in content and "测试台账" in content and "A.67" in content
+    page.click("#observations")
+    with page.expect_download() as d:
+        page.click("#editor a")
+    rows = list(csv.reader(d.value.path().read_text(encoding="utf-8-sig").splitlines()))
+    rows[2][4:6] = ["17896.84", "20000"]
+    rows[2][-1] = "全年测试"
+    buf = io.StringIO()
+    csv.writer(buf).writerows(rows)
+    page.set_input_files(
+        "#obsfile",
+        {"name": "obs.csv", "mimeType": "text/csv", "buffer": buf.getvalue().encode()},
+    )
+    expect(page.locator("#editor [name=source]")).to_have_value("全年测试")
+    page.click("#obsform .wide")
+    expect(page.locator(".breakdown tbody tr").nth(1)).to_contain_text("2.12")
+    page.click("#new")
+    expect(page.locator("#conversation")).to_be_empty()
+    page.reload()
+    page.click("[data-thread]")
+    expect(page.locator(".answer")).to_have_count(3)
+    page.click("#new")
+    page.click("nav [data-page=overview]")
     expect(page.locator(".hero")).to_contain_text("1,445.30")
     page.screenshot(path=output / "overview.png")
     page.locator('[data-group="调节服务"]').click()
@@ -28,10 +94,10 @@ def exercise(page, url, output):
     expect(page.locator("#screen")).to_contain_text("1,447.08")
     page.screenshot(path=output / "compare.png")
     page.click("#assistant")
-    page.fill("#question input[required]", "原水单价改为1.2元，推算结果？")
-    page.click("#question button")
+    page.fill("#question textarea", "原水单价改为1.2元，推算结果？")
+    page.click("#send")
     expect(page.locator("#conversation")).to_contain_text("本次原水单价 1.2")
-    page.click("#chat [data-close]")
+
     page.click("nav [data-page=map]")
     page.screenshot(path=output / "distribution.png")
     page.click('[data-layer="2"]')
@@ -61,7 +127,7 @@ def exercise(page, url, output):
         {"name": "测试.txt", "mimeType": "text/plain", "buffer": text.encode()},
     )
     page.click("#upload .wide")
-    expect(page.locator("h1")).to_contain_text("测试市")
+    expect(page.locator("#screen h1")).to_contain_text("测试市")
     page.click("nav [data-page=compare]")
     expect(page.locator("#screen")).to_contain_text("没有匹配")
     with page.expect_download() as d:
@@ -89,12 +155,15 @@ def exercise(page, url, output):
     )
     expect(page.locator(".big")).to_contain_text("94.00")
     page.reload()
-    expect(page.locator("h1")).to_contain_text("测试市")
+    expect(page.locator("#scope")).to_contain_text("测试市")
     page.on("dialog", lambda dialog: dialog.accept())
     page.click("#remove")
+    expect(page.locator("#scope")).to_contain_text("深圳市")
+    page.click("nav [data-page=overview]")
     expect(page.locator(".hero")).to_contain_text("1,445.30")
     page.set_viewport_size({"width": 390, "height": 844})
-    for name in ["overview", "map", "compare"]:
+    for name in ["chat", "overview", "map", "compare", "prediction"]:
+        page.click("#menu")
         page.locator(f"nav [data-page={name}]").click()
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
