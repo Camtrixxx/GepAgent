@@ -1286,3 +1286,174 @@ input[type="checkbox"] {
     background: white;
   }
 }
+
+/* Chat replies have their own typography, independent of dashboard cards. */
+.exchange {
+  padding: 1px 0 18px;
+}
+.exchange + .exchange {
+  border-top: 1px solid #edf2f0;
+}
+.reply {
+  gap: 12px;
+}
+.reply small {
+  color: #697e78;
+}
+.answer.prose {
+  white-space: normal;
+  color: #203e37;
+  line-height: 1.82;
+}
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1em 0 0.35em;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #153b33;
+}
+.prose :is(h1, h2) {
+  font-size: 18px;
+}
+.prose p {
+  color: inherit;
+  line-height: inherit;
+  margin: 0.5em 0;
+}
+.prose strong {
+  font-weight: 650;
+  color: #09604e;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose :is(ol, ul) {
+  margin: 0.45em 0;
+  padding-left: 1.55em;
+}
+.prose li {
+  margin: 0.25em 0;
+  padding-left: 0.15em;
+}
+.prose li::marker {
+  color: #147963;
+  font-weight: 600;
+}
+.prose blockquote {
+  margin: 13px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 3px solid #acd3c6;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #56736b;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+}
+.prose code {
+  display: inline;
+  color: inherit;
+  background: #edf4f1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+.prose pre {
+  margin: 1em 0;
+  overflow: auto;
+  background: #f3f7f6;
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 1.6;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+.answer-table {
+  margin: 14px 0;
+  border: 1px solid #dfece6;
+  border-radius: 12px;
+  overflow: auto;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.answer-table :is(th, td) {
+  white-space: normal;
+  min-width: 5em;
+  max-width: 36em;
+  line-height: 1.55;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.answer-table th {
+  color: #355e54;
+  background: #eff7f3;
+  font-weight: 600;
+  font-size: 13px;
+}
+.answer-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.answer-table td:first-child {
+  font-weight: 550;
+}
+.answer-table :is(td, th):first-child {
+  position: sticky;
+  left: 0;
+}
+.answer-table td:first-child {
+  background: white;
+}
+.answer-table td p {
+  margin: 0;
+}
+.turn-actions {
+  gap: 6px;
+}
+.turn-actions button {
+  min-height: 32px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.turn-actions button:first-child {
+  background: #eef8f4;
+  border-color: #d5eae1;
+}
+.turn-actions button[data-copy] {
+  border-color: transparent;
+  background: transparent;
+  color: #61766f;
+}
+.turn-actions button:hover {
+  background: #e7f3ee;
+  color: var(--pine);
+}
+#conversation .follow {
+  margin-top: 3px;
+  gap: 8px;
+}
+#conversation .follow:empty {
+  display: none;
+}
+@media (max-width: 690px) {
+  .answer-table :is(th, td) {
+    padding: 9px 7px;
+    font-size: 12px;
+    min-width: 4.3em;
+  }
+  .turn-actions button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .prose blockquote {
+    font-size: 12px;
+  }
+  .exchange {
+    padding-bottom: 12px;
+  }
+}

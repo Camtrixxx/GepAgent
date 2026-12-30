@@ -255,7 +255,112 @@ def exercise(page, url, output):
     page.press("#advisor textarea", "Enter")
     expect(page.locator("#apply-trial")).to_be_visible()
     page.click("#ask-f")
-    expect(page.locator(".answer").last).to_contain_text("2027 年比 2026")
+    expect(page.locator(".answer").last).to_contain_text("2027 年基准情景为")
+    assert not errors, errors
+
+
+def exercise_dialog(page, url, output):
+    """Verify real task handoffs and render a deterministic hosted-style answer."""
+    page.set_default_timeout(6500)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.goto(url)
+    expect(page.locator("#start")).to_be_visible()
+
+    def ask(q):
+        count = page.locator(".exchange").count()
+        page.fill("#question textarea", q)
+        page.press("#question textarea", "Enter")
+        expect(page.locator(".exchange")).to_have_count(count + 1)
+        return page.locator(".exchange").last
+
+    turn = ask("列出GEP排名前三的区，附同比")
+    expect(turn.locator("tbody tr")).to_have_count(3)
+    expect(turn.locator("blockquote")).to_contain_text("第 14 页")
+    page.screenshot(path=output / "chat-ranking.png")
+    turn.locator("[data-copy]").click()
+    expect(page.locator("#toast")).to_contain_text("已复制")
+    text = page.evaluate("navigator.clipboard.readText()")
+    assert "宝安区" in text and "|" not in text and "**" not in text
+    expect(ask("南山区排第几？")).to_contain_text("第 4 位")
+    comparison = ask("跟福田比呢？")
+    expect(comparison).to_contain_text("83.43")
+    page.screenshot(path=output / "chat-comparison.png")
+    with page.expect_download() as doc:
+        comparison.locator("[data-doc]").click()
+    with ZipFile(doc.value.path()) as file:
+        assert "1445.30" in file.read("word/document.xml").decode()
+    expect(ask("水价改为1.2元重新推算")).to_contain_text("原水单价 1.2")
+    turn = ask("只看水资源的分布")
+    turn.locator("[data-revisit]").click()
+    expect(page.locator(".atlas .tabs .active")).to_contain_text("水资源")
+    expect(page.locator(".map-amount")).to_contain_text("2.59")
+    page.click("#new")
+    turn = ask("用前六个月预测2027年GEP")
+    with page.expect_download() as doc:
+        turn.locator("[data-doc]").click()
+    with ZipFile(doc.value.path()) as file:
+        assert "1445.2985" in file.read("word/document.xml").decode()
+    turn = ask("哪些数据还缺？")
+    expect(turn.locator("tbody tr")).to_have_count(5)
+    page.screenshot(path=output / "chat-gaps.png")
+    page.click("#new")
+    # Simulate online formatting without sending the report to an external provider.
+    rich = """## 虚拟示例市三类价值
+
+**调节服务**价值最高。
+
+| 价值构成 | 亿元 |
+|---|---:|
+| 物质产品 | 10 |
+| 调节服务 | 50 |
+| 文化旅游服务 | 40 |
+
+1. 按年度核算
+2. 仅供参考
+
+> 来源见示例报告
+
+[参考资料](https://example.org)
+<img src="bad" onerror="window.injected=1">
+![外链图片](https://example.org/file.png)
+[不可执行](javascript:alert(1))
+"""
+    page.route(
+        "**/reference/ask",
+        lambda route: route.fulfill(
+            json={"tools": ["report"], "model": "example", "answer": rich}
+        ),
+    )
+    page.set_viewport_size({"width": 390, "height": 844})
+    turn = ask("测试表格和编号")
+    expect(turn.locator("h2")).to_have_count(1)
+    expect(turn.locator(".answer strong")).to_have_count(1)
+    expect(turn.locator("ol li")).to_have_count(2)
+    expect(turn.locator("table tbody tr")).to_have_count(3)
+    turn.locator("[data-copy]").click()
+    expect(page.locator("#toast")).to_contain_text("已复制")
+    page.wait_for_function(
+        "async()=> (await navigator.clipboard.readText()).includes('按年度核算')"
+    )
+    plain = page.evaluate("navigator.clipboard.readText()")
+    assert (
+        "1. 按年度核算" in plain and "2. 仅供参考" in plain and "调节服务\t50" in plain
+    ), repr(plain)
+    rich_text = page.evaluate(
+        "async()=> (await (await navigator.clipboard.read())[0].getType('text/html')).text()"
+    )
+    assert "<table" in rich_text and "<ol" in rich_text and "<img" not in rich_text
+    expect(turn.locator(".answer img, .answer script")).to_have_count(0)
+    expect(turn.locator(".answer a")).to_have_count(1)
+    assert page.evaluate(
+        "!window.injected && document.documentElement.scrollWidth<=innerWidth && document.querySelector('#conversation').scrollWidth<=document.querySelector('#conversation').clientWidth"
+    )
+    page.reload()
+    page.click("#menu")
+    page.locator("[data-thread]").first.click()
+    expect(page.locator(".answer table tbody tr")).to_have_count(3)
     assert not errors, errors
 
 
@@ -266,6 +371,11 @@ if __name__ == "__main__":
         browser = p.chromium.launch(executable_path=os.getenv("CHROME"))
         exercise(
             browser.new_page(viewport={"width": 1400, "height": 960}),
+            sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8781",
+            output,
+        )
+        exercise_dialog(
+            browser.new_page(viewport={"width": 1320, "height": 870}),
             sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8781",
             output,
         )

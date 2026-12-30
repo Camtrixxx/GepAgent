@@ -718,3 +718,102 @@ def test_forecast_agent_tools_and_briefing(forecast_client):
     assert "A.6 " in text and "A.67" in text and "A.3" in text
     assert REFERENCE_SHA not in text and "SHA-256" not in text
     assert doc.tables[0].rows[-1].cells[4].text == proposal["central"]
+
+
+def test_dialog_tasks_and_followups(forecast_client):
+    c = forecast_client
+    turns = []
+
+    def ask(question):
+        res = (
+            c.post(
+                "/api/reports/reference/ask",
+                json={"question": question, "history": turns[-6:]},
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert res["tools"] == ["report"]
+        turns.append({"question": question, "tool": "report", "answer": res["answer"]})
+        return res["answer"]
+
+    summary = ask("明天要给领导汇报，用三句话介绍深圳2025年GEP。")
+    assert summary.count("。") == 3 and "1445.30" in summary and "不含深汕" in summary
+    assert "|" not in summary and "**" not in summary
+    table = ask("把三类价值和占比做成表格")
+    assert table.count("\n|") == 5 and "53.05%" in table and "第 15 页" in table
+    answer = ask("其中哪一项增长最快？")
+    assert "文化旅游服务" in answer and "3.04%" in answer
+    top = ask("帮我列出GEP排名前三的区，附同比")
+    assert top.count("\n|") == 5 and all(
+        x in top for x in ["宝安区", "龙岗区", "大鹏新区"]
+    )
+    assert "南山" not in top and "深汕" not in top
+    assert "第 4 位" in ask("南山区排第几？")
+    comparison = ask("跟福田比呢？")
+    assert "83.43" in comparison and "7.89%" in comparison and "南山区" in comparison
+    assert "3.77 个百分点" in comparison
+    assert "不含深汕" in ask("核算范围是否包含深汕特别合作区？")
+    assert "罗湖区" in ask("2025年降幅最大的区是哪个？")
+    assert "福田区" in ask("哪个区增幅最大？")
+    assert "单列" in ask("深汕特别合作区排第几？")
+    assert "1429.18" in ask("2024年的GEP是多少？")
+    assert "1.86%" in ask("同比呢？")
+    assert "16.12" in ask("2024年和2025年总值对比")
+    assert "对应年份" in ask("2024年各区排名")
+    assert "缺少" in ask("2020年的GEP是多少？")
+    assert "549.83" in ask("旅游休闲服务的价值是多少")
+    assert "5.01%" in ask("同比呢？")
+    assert "251.10" not in ask("全市总值呢？")
+
+
+def test_dialog_handoffs(forecast_client):
+    def ask(q, **kwargs):
+        return (
+            forecast_client.post(
+                "/api/reports/reference/ask", json={"question": q, **kwargs}
+            )
+            .raise_for_status()
+            .json()
+        )
+
+    estimate = ask("玄女推算跟报告差多少？主要差在哪？")
+    assert "1.78" in estimate["answer"] and "农林牧渔产品" in estimate["answer"]
+    for item, layer in [("水资源", 2), ("农林牧渔", 1), ("全部产品", 0)]:
+        response = ask("只看" + item + "的分布")
+        assert response["layer"] == layer and response["tools"] == ["distribution"]
+    answer = ask("帮我把这个简报发给局长")
+    assert "尚未" in answer["answer"] and not answer["tools"]
+    initial = ask("用2026年前6个月预测2027年GEP")
+    assert initial["forecast"]["plan"]["cutoff"] == 6
+
+    def follow(q, last):
+        return ask(
+            q,
+            plan=last["forecast"]["plan"],
+            history=[
+                {
+                    "question": "预测2027年",
+                    "tool": "forecast",
+                    "answer": last["answer"][:3000],
+                }
+            ],
+        )
+
+    full = follow("改成全年呢？", initial)
+    off = follow("如果不用卫星影像，差多少？", full)
+    assert (
+        off["forecast"]["plan"]["cutoff"] == 12
+        and off["forecast"]["plan"]["satellite"] is False
+    )
+    assert "-1.93" in off["answer"]
+    brief = follow("写一段给领导的汇报，100字以内", off)
+    assert len(brief["answer"]) <= 100 and "1445.40" in brief["answer"]
+    for q, word in [
+        ("哪些数据还缺？", "旅游休闲服务"),
+        ("哪些假设影响最大？", "42.01"),
+        ("用表格列出分项", "涵养水源"),
+        ("解释国标公式", "A.67"),
+    ]:
+        result = follow(q, full)
+        assert word in result["answer"] and "| ---" in result["answer"]

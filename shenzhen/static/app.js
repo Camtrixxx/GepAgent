@@ -1,4 +1,5 @@
 import { chatFiles, userMessage } from "./attachments.js";
+import { renderReply, suggestions, copyReply } from "./replies.js";
 import { drawMap } from "./map.js";
 import { $, $$, esc, num, diff, post, api, message, icon } from "./ui.js";
 import { prediction, summary } from "./prediction.js";
@@ -663,6 +664,7 @@ const labels = {
   distribution: "价值分布",
   forecast: "年度预测",
   attachments: "文件问答",
+  notice: "操作说明",
 };
 function read(key, fallback) {
   try {
@@ -707,16 +709,21 @@ function paintThreads() {
 function answer(turn, previous) {
   const f = turn.forecast;
   if (!f || turn.topic || turn.model !== "local-rules")
-    return '<div class="answer">' + esc(turn.answer) + "</div>";
+    return renderReply(turn);
   const p = f.plan;
   const last = previous?.forecast;
   const change = last ? Number(f.central) - Number(last.central) : 0;
+  const delta =
+    Math.abs(change) < 0.01
+      ? diff((change * 10000).toFixed(1), " 万元")
+      : diff(change.toFixed(2), " 亿元");
   const comparison = last
-    ? `<p>较上一轮基准情景${change === 0 ? "持平" : " " + diff(change.toFixed(4), " 亿元")}</p>`
+    ? `<p>较上一轮基准情景${change === 0 ? "持平" : " " + delta}</p>`
     : "";
   return `<div class="forecast-reply">${summary(f)}
  <div class="answer"><strong>深圳市 · 截至 2026 年 ${p.cutoff} 月</strong><p>不含深汕特别合作区</p>
  <p>水价 ${esc(p.price)} 元/m³　延续率 ${esc(p.persistence)}%</p>
+ <p>${esc(f.status || "")}${p.satellite === false ? " · 未采用卫星影像" : p.cutoff < 12 ? " · 未使用年末影像" : ""}</p>
  <p>${esc(f.driver || "")}</p>
  ${comparison}<small>研究情景，仅供复核</small></div></div>
  <details class="explain" ${/依据|原因|为什么|公式|怎么算|来源|方法/.test(turn.question) ? "open" : ""}><summary>2027 年基准情景 · 展开推演明细</summary><div class="explanation">${esc(turn.answer)}</div></details>`;
@@ -743,13 +750,16 @@ function paintComposer() {
       : "可以直接添加文件提问，或前往工作台解读核算报告";
   $(".rule").lastChild.textContent = attached ? "本地摘录" : "本地规则";
   $("#context-plan").hidden =
-    attached || !started || !report?.can_forecast || !plan.cutoff;
+    attached ||
+    !started ||
+    active?.turns.at(-1)?.tool !== "forecast" ||
+    !plan.cutoff;
   $("#context-plan").textContent =
     "预测 · 截至 " +
     plan.cutoff +
     " 月 · " +
     (plan.observations?.length || 0) +
-    " 条观测";
+    " 条填报";
   field.placeholder = attached
     ? "询问文件内容，或直接发送查看摘录…"
     : active?.turns.at(-1)?.tool === "attachments"
@@ -757,9 +767,9 @@ function paintComposer() {
       : !report
         ? "点击回形针或拖入文件，再输入问题…"
         : started
-          ? "继续追问，或调整情景参数…"
+          ? "继续追问，或交给我下一项任务…"
           : report.can_forecast
-            ? "询问报告数据，或添加文件提问…"
+            ? "查数据、比较各区、试算明年，或让我写一段汇报…"
             : "询问当前报告，或添加文件提问…";
 }
 function paintChat() {
@@ -772,15 +782,16 @@ function paintChat() {
   dialog.innerHTML =
     turns
       .map(
-        (t, i) => `${userMessage(t)}
- <div class="reply"><strong>${icon("leaf")}深圳 GEP 助手</strong><small>${t.model === "local-rules" ? "本地规则" : esc(t.model)} · ${labels[t.tool]}</small></div>
+        (t, i) => `<section class="exchange">${userMessage(t)}
+ <div class="reply"><strong>${icon("leaf")}深圳 GEP 助手</strong><small>${labels[t.tool] || "问答"} · ${t.model === "local-rules" ? "本地" : esc(t.model)}</small></div>
  ${answer(t, turns[i - 1])}
  <div class="turn-actions">${pages[t.tool] ? `<button data-revisit="${i}">打开${labels[t.tool]}${icon("arrow-right")}</button>` : ""}
- <button data-copy="${i}" title="复制回答">${icon("copy")}</button></div>`,
+ ${["report", "estimate", "forecast"].includes(t.tool) ? `<button data-doc="${i}">${icon("download")}${t.tool === "forecast" ? "预测简报" : "核算简报"}</button>` : ""}
+ <button data-copy="${i}" title="复制回答">${icon("copy")}复制</button></div></section>`,
       )
       .join("") +
     (pending
-      ? `${userMessage(pending)}<div class="waiting">${pending.batch ? "正在读取附件" : "正在查询"} ···</div>`
+      ? `${userMessage(pending)}<div class="waiting">${pending.online ? "正在核对资料并生成回答" : pending.batch ? "正在读取附件" : "正在查询"} ···</div>`
       : "");
   if (
     turns.length &&
@@ -788,16 +799,14 @@ function paintChat() {
     !attachments.batch &&
     turns.at(-1).tool !== "attachments"
   ) {
-    const suggestions =
-      turns.at(-1).tool === "forecast"
-        ? ["只用前6个月呢？", "水价调到1.2元呢？", "解释预测公式和来源"]
-        : report.can_forecast
-          ? ["各区 GEP 排名", "用全年数据预测 2027 年"]
-          : ["三类价值构成", "推算差异"];
+    const latest = turns.at(-1);
+    const choices = suggestions(latest, report?.can_forecast)
+      .filter((q) => q !== latest.question)
+      .slice(0, 3);
     dialog.innerHTML +=
       '<div class="follow">' +
-      suggestions
-        .map((q) => `<button data-query="${q}">${q}</button>`)
+      choices
+        .map((q) => `<button data-query="${esc(q)}">${esc(q)}</button>`)
         .join("") +
       "</div>";
   }
@@ -871,15 +880,48 @@ document.addEventListener("click", async (e) => {
     else paintThreads();
   }
   if (d.copy !== undefined) {
-    await navigator.clipboard.writeText(active.turns[+d.copy].answer);
+    const node = btn.closest(".exchange");
+    const prose = node.querySelector(".prose");
+    try {
+      await copyReply(prose, active.turns[+d.copy].answer);
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(prose || node.querySelector(".answer"));
+      return message("已选中回答，请使用系统复制功能");
+    }
     message("已复制回答");
+  }
+  if (d.doc !== undefined) {
+    const turn = active.turns[+d.doc];
+    const projection = turn.forecast;
+    const link = document.createElement("a");
+    link.download = projection
+      ? "深圳市2027年GEP预测简报.docx"
+      : report.region + report.year + "年GEP简报.docx";
+    btn.disabled = true;
+    try {
+      link.href = URL.createObjectURL(
+        await api(
+          at(projection ? "/forecast?download=true" : "/brief"),
+          post(projection?.plan || turn.settings || settings),
+          true,
+        ),
+      );
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    } finally {
+      btn.disabled = false;
+    }
   }
   if (d.revisit !== undefined) {
     projectedMap = null;
     const turn = active.turns[+d.revisit];
     if (turn.forecast) savePlan(turn.forecast.plan);
     page = pages[turn.tool];
-    if (turn.estimate_price)
+    layer = turn.layer || 0;
+    if (turn.settings && ["distribution", "estimate"].includes(turn.tool))
+      await recalc(turn.settings);
+    else if (turn.estimate_price)
       await recalc({
         ...settings,
         use_ledger: false,
@@ -913,10 +955,19 @@ $("#question").onsubmit = async (e) => {
     question,
     batch,
     filenames: attachments.names,
+    online,
     controller: new AbortController(),
   });
+  const previous = active?.turns.at(-1);
+  const calculation =
+    !batch &&
+    ["estimate", "distribution"].includes(previous?.tool) &&
+    previous.settings?.use_ledger === settings.use_ledger &&
+    previous.settings?.sensitivity === settings.sensitivity
+      ? previous.settings
+      : settings;
   const history = (active?.turns || [])
-    .filter((t) => (batch ? t.batch === batch : t.tool !== "attachments"))
+    .filter((t) => (batch ? t.batch === batch : !!pages[t.tool]))
     .slice(-6)
     .map((t) => ({
       question: t.question,
@@ -930,11 +981,11 @@ $("#question").onsubmit = async (e) => {
     const data = await api(batch ? "/api/chat/attachments" : at("/ask"), {
       ...(batch
         ? attachments.request({ question, online, history })
-        : post({ ...settings, question, history, plan, online })),
+        : post({ ...calculation, question, history, plan, online })),
       signal: request.controller.signal,
     });
     if (pending !== request) return;
-    const tool = data.forecast ? "forecast" : data.tools.at(-1);
+    const tool = data.forecast ? "forecast" : data.tools.at(-1) || "notice";
     if (data.forecast) savePlan(data.forecast.plan);
     const turns = active?.turns || [];
     const f = data.forecast;
@@ -943,6 +994,11 @@ $("#question").onsubmit = async (e) => {
       batch,
       filenames: request.filenames,
       topic: data.topic,
+      layer: data.layer,
+      settings:
+        batch || data.forecast
+          ? undefined
+          : { ...calculation, price: data.estimate_price ?? calculation.price },
       answer: data.answer,
       tool,
       model: data.model,
@@ -955,6 +1011,8 @@ $("#question").onsubmit = async (e) => {
             central: f.central,
             high: f.high,
             change: f.change,
+            movement: f.movement,
+            status: f.status,
             now: f.now,
           }
         : null,
