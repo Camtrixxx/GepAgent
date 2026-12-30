@@ -4,8 +4,11 @@ import { $, $$, esc, num, diff, post, api, message, icon } from "./ui.js";
 import { prediction, summary } from "./prediction.js";
 $$("[data-icon]").forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 const groups = ["物质产品", "调节服务", "文化旅游服务"];
+const landing = new URLSearchParams(location.search).get("view");
 let workspace,
-  page = "chat",
+  page = ["overview", "compare", "map", "prediction"].includes(landing)
+    ? landing
+    : "chat",
   report,
   projectedMap,
   result,
@@ -35,7 +38,7 @@ async function refresh(id, uploaded = false) {
     attachments.clear();
     field.value = "";
     threads = read("threads", []);
-    page = uploaded ? "overview" : "chat";
+    if (uploaded) page = "overview";
     render();
     return;
   }
@@ -81,7 +84,9 @@ async function recalc(options) {
   if (req !== seq) return;
   result = data;
   settings = options;
+  const expanded = $(".recalc details")?.open;
   render();
+  if (expanded && $(".recalc details")) $(".recalc details").open = true;
 }
 function head(title, extra = "") {
   return '<div class="head"><h2>' + title + "</h2>" + extra + "</div>";
@@ -166,41 +171,37 @@ function indicators() {
   const rows = report.rows.filter(
     (r) => r.name !== "GEP" && (!group || r.group === group),
   );
-  return (
-    '<article class="indicators">' +
-    head("核算指标", "<small>价值量单位 · 亿元</small>") +
-    '<div class="tabs">' +
-    ["", ...groups]
-      .map(
-        (g) =>
-          '<button data-group="' +
-          g +
-          '" class="' +
-          (g === group ? "active" : "") +
-          '">' +
-          (g || "全部") +
-          "</button>",
-      )
-      .join("") +
-    "</div>" +
-    table(
-      ["指标名称", "功能量", "价值量", "同比", "占比", "来源"],
-      rows.map((r) =>
-        tr(
-          [
-            esc(r.name),
-            esc(r.physical || "—"),
-            "<b>" + esc(r.value) + "</b>",
-            diff(r.growth),
-            r.share ? esc(r.share) + "%" : "—",
-            esc(r.source),
-          ],
-          r.parent ? "child" : groups.includes(r.name) ? "subtotal" : "",
-        ),
-      ),
-    ) +
-    "</article>"
+  const simple = rows.filter(
+    (r) => !r.parent && (group ? r.name !== group : groups.includes(r.name)),
   );
+  const main = simple.length ? simple : rows.filter((r) => !r.parent);
+  return `<article class="indicators">${head("价值构成", "<small>单位 · 亿元</small>")}
+ <div class="tabs">${["", ...groups].map((g) => `<button data-group="${g}" class="${g === group ? "active" : ""}">${g || "三类合计"}</button>`).join("")}</div>
+ ${table(
+   ["项目", "价值", "同比", "占总值"],
+   main.map((r) =>
+     tr([
+       esc(r.name),
+       "<b>" + esc(r.value) + "</b>",
+       diff(r.growth),
+       r.share ? esc(r.share) + "%" : "—",
+     ]),
+   ),
+ )}
+ <details class="more"><summary>查看${group || "全部"}明细及出处</summary>
+ ${table(
+   ["指标", "实物量", "价值", "同比", "出处"],
+   rows.map((r) =>
+     tr([
+       esc((r.parent ? r.parent + " · " : "") + r.name),
+       esc(r.physical || "—"),
+       esc(r.value),
+       diff(r.growth),
+       esc(r.source),
+     ]),
+   ),
+ )}
+ </details></article>`;
 }
 function ranks() {
   let areas = report.districts;
@@ -243,23 +244,49 @@ function ranks() {
     "</details></article>"
   );
 }
+function highlights() {
+  const totals = groups.map(item).filter((r) => r?.value);
+  const largest = totals.sort((a, b) => Number(b.value) - Number(a.value))[0];
+  const areas = report.districts.filter((r) => !r.excluded);
+  const rising = areas.filter((a) => Number(a.growth[3]) > 0);
+  const facts = [];
+  const last = report.extra["上年GEP"]?.[0];
+  const increment = report.extra["年度增量"]?.[0];
+  if (last && increment)
+    facts.push([
+      "年度变化",
+      `上年为 ${esc(last)}，今年增加 <b>${esc(increment)}</b>。`,
+    ]);
+  if (largest && totals.length === 3)
+    facts.push([
+      "主要来源",
+      `<b>${esc(largest.name)}</b>占比最高，价值 ${num(largest.value)} 亿元。`,
+    ]);
+  if (areas.length && areas.every((a) => a.growth[3] != null))
+    facts.push([
+      "区域表现",
+      `纳入核算的 ${areas.length} 个地区中，<b>${rising.length} 个</b>较上年增长。`,
+    ]);
+  if (!facts.length)
+    facts.push([
+      "已读取",
+      `共识别 ${report.rows.length} 项数据，可展开分项核对原文。`,
+    ]);
+  return `<article class="readout"><h2>报告要点</h2>${facts.map(([k, v]) => `<div><span>${k}</span><p>${v}</p></div>`).join("")}
+ <div class="buttons"><button class="link" data-page="compare">对比推算结果 ${icon("arrow-right")}</button>${report.can_forecast ? '<button class="link" data-page="prediction">查看年度预测 ' + icon("arrow-right") + "</button>" : ""}</div></article>`;
+}
 function notes() {
-  return (
-    "<article>" +
-    head("口径与复核") +
-    Object.entries(report.extra)
-      .map(
-        ([k, [v, src]]) =>
-          "<p><b>" + esc(k) + "</b>　" + esc(v) + " · " + esc(src) + "</p>",
-      )
-      .join("") +
-    report.warnings
-      .map((w) => '<p class="warning">' + esc(w) + "</p>")
-      .join("") +
-    "<small>原件 SHA-256</small><code>" +
-    report.sha256 +
-    "</code></article>"
+  const critical = report.warnings.filter(
+    (w) =>
+      w.includes("未识别") ||
+      w.includes("与报告总值") ||
+      (/相差/.test(w) &&
+        Math.abs(Number(w.match(/相差 ([+\-]?[\d.]+)/)?.[1])) >= 0.01),
   );
+  const info = report.warnings.filter((w) => !critical.includes(w));
+  const source = report.extra["核算依据"];
+  return `${critical.map((w) => `<p class="warning">${esc(w)}</p>`).join("")}
+ ${info.length || source ? `<details class="footnote"><summary>查看核算说明</summary>${source ? `<p>${esc(source[0])}（${esc(source[1])}）</p>` : ""}${info.map((w) => `<p>${esc(w)}</p>`).join("")}</details>` : ""}`;
 }
 const key = () =>
   '<div class="keys">' +
@@ -285,142 +312,85 @@ function preview() {
         '</p><button data-page="compare">查看数据要求 →</button></article>';
 }
 function overview() {
-  return (
-    '<div class="grid">' +
-    hero() +
-    preview() +
-    '</div><div class="grid details">' +
-    indicators() +
-    "<aside>" +
-    ranks() +
-    notes() +
-    "</aside></div>"
-  );
+  return `<div class="grid">${hero()}${highlights()}</div>${notes()}
+ <div class="grid details"><aside>${indicators()}${result.available ? preview() : ""}</aside>${ranks() || "<article><h2>分区情况</h2><p>这份报告未提取到可比较的分区数据。</p></article>"}</div>`;
 }
 function sources() {
-  return (
-    "<article>" +
-    head("量价清单") +
-    "<p>可导入玄女底座导出的同范围产品清单。每行按数量 × 单价计算，单价以元计。坐标为 GCJ-02 经纬度，水资源数量用立方米。每个分项的单元编号须唯一。</p><p>核算范围填「" +
-    esc(report.scope) +
-    '」。请确认覆盖完整，导入后将替换当前报告的旧清单。</p><div class="buttons"><a href="' +
-    at("/template") +
-    '">下载模板</a><button id="csv">导入 CSV</button><input id="file" type="file" accept=".csv" hidden>' +
-    (report.has_ledger ? '<button id="drop">移除清单</button>' : "") +
-    "</div></article>"
-  );
+  return `<article>${head("使用本地清单")}
+ <p>如有各地块的产量和单价，可直接导入，按清单重新计算。</p>
+ <div class="buttons"><a href="${at("/template")}">下载模板</a><button id="csv">导入清单</button>
+ <input type="file" hidden id="file" accept=".csv">${report.has_ledger ? '<button id="drop">移除清单</button>' : ""}</div>
+ <details class="more"><summary>填写说明</summary><p>范围填「${esc(report.scope)}」。两类产品均需填写，同类地块编号不能重复。价格按元填，水量按立方米填。坐标采用 GCJ-02 经纬度。上传 CSV 会替换现有清单。</p></details></article>`;
 }
 function compare() {
   const r = result,
     m = r.metrics;
   const toggle = report.has_ledger
-    ? '<div class="tabs"><button data-mode="grid" class="' +
-      (!settings.use_ledger ? "active" : "") +
-      '">影像情景</button><button data-mode="ledger" class="' +
-      (settings.use_ledger ? "active" : "") +
-      '">量价清单</button></div>'
+    ? `<div class="tabs methods"><button data-mode="grid" class="${settings.use_ledger ? "" : "active"}">卫星影像估算</button><button data-mode="ledger" class="${settings.use_ledger ? "active" : ""}">按清单计算</button></div>`
     : "";
   if (!r.available)
     return (
       toggle +
-      '<div class="grid"><article><h2>暂无法合并推算</h2><p>' +
-      esc(r.notice) +
-      "</p></article>" +
-      sources() +
-      "</div>"
+      `<div class="grid"><article><h2>需要补充数据</h2><p>${esc(r.notice)}</p></article>${sources()}</div>`
     );
   const total = r.rows[3],
-    v = m.water_volume;
-  const panel = settings.use_ledger
-    ? "<article>" +
-      head("清单来源") +
-      "<p>已计入 " +
-      m.records +
-      " 条记录。" +
-      m.sources.map(esc).join("、") +
-      "</p></article>"
-    : "<article>" +
-      head("情景参数") +
-      '<form id="params"><label>面积变化响应系数（0 – 2）<input name="sensitivity" type="number" min="0" max="2" step="0.001" required value="' +
-      settings.sensitivity +
-      '"></label><label>原水单价（元 / 立方米）<input name="price" type="number" min="0" max="100" step="0.0001" required value="' +
-      settings.price +
-      '"></label><p>系数为 1 时，产品量随代理面积同比例变化。设为 0 则沿用基期量。</p><div class="buttons"><button class="solid">重新推算</button><button type="button" id="reset">恢复默认</button></div></form></article>';
-  const evidence = settings.use_ledger
+    lead = r.rows
+      .slice(0, 2)
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
+  const controls = settings.use_ledger
+    ? `<article>${head("已使用的清单")}<p>共 ${m.records} 条记录，来源为 ${m.sources.map(esc).join("、")}。</p></article>`
+    : `<article class="recalc"><details><summary>调整水价和影像影响</summary><form id="params">
+ <label>原水单价（元/立方米）<input name="price" type="number" min="0" max="100" step="0.0001" required value="${esc(settings.price)}"></label>
+ <label>面积变化影响倍数<input name="sensitivity" type="number" min="0" max="2" step="0.001" required value="${esc(settings.sensitivity)}"></label>
+ <small>填 1 表示产品数量与面积同比例变化，填 0 表示沿用上年数量。</small>
+ <div class="buttons"><button class="solid">重新推算</button><button type="button" id="reset">恢复默认</button></div></form></details></article>`;
+  const method = settings.use_ledger
+    ? "按上传清单中的数量和单价计算。"
+    : "玄女根据耕地植被和内陆水面变化估算产品价值。面积变化不一定代表实际产量变化。";
+  const detail = settings.use_ledger
     ? ""
-    : "<article>" +
-      head("两期影像如何影响结果", "<small>代理面积 · km²</small>") +
-      table(
-        ["代理变量", "2024.12", "2025.12", "变化率"],
-        m.factors.map((f, i) =>
-          tr([
-            i ? "内陆水面候选" : "耕地内植被",
-            f.before,
-            f.after,
-            diff(f.change),
-          ]),
-        ),
-      ) +
-      "<p>按报告当年金额 ÷（1 ＋ 同比）反推基期，农林牧渔产品为 " +
-      m.factors[0].previous +
-      " 亿元。水资源按 1.06 元/立方米折算基期供水量 " +
-      m.factors[1].previous +
-      " 万立方米。</p><p>基期量 ×（1 ＋ 面积变化率 × 响应系数）得到本期情景量。农林牧渔产品保持基期价格，水资源按选定单价计价。</p><p>水资源功能量推算为 " +
-      v.value +
-      " 万立方米，较报告 " +
-      v.baseline +
-      " 万立方米相差 " +
-      diff(v.delta, " 万立方米") +
-      '。按报告供水量和<a target="_blank" rel="noopener noreferrer" href="' +
-      m.price_url +
-      '">深圳市原水单价</a>复核为 ' +
-      m.water_check +
-      " 亿元。农林牧渔产品未披露分品种量价。</p><small>Sentinel-2　" +
-      m.dates.join(" / ") +
-      "　·　玄女 5 m 模型　·　ESA WorldCover 2021</small><details><summary>影像方法与误差来源</summary><p>将两期同季单景的玄女嵌入汇总到 20 米，使用同一个分类器分别识别耕地范围内的植被和内陆水面候选。仅分析两期共同有效的像元。植被与水体相对卫星场景分类标签的留出图块 F1 为 " +
-      m.f1.join(" 和 ") +
-      "，该分数不能衡量产量或价值推算精度。</p><p>单日物候、收割时间、水库调度和地类掩膜年份都可能造成偏差。调节与文化旅游服务沿用报告，合并值差额全部来自物质产品替换和报告尾差。</p><code>模型 SHA-256 " +
-      m.model_sha256 +
-      "</code></details></article>";
+    : `<details class="more"><summary>查看影像和计算过程</summary>
+ ${table(
+   ["面积（平方公里）", "2024 年末", "2025 年末", "变化"],
+   m.factors.map((f, i) =>
+     tr([
+       i ? "内陆水面" : "耕地植被",
+       num(f.before),
+       num(f.after),
+       diff(f.change),
+     ]),
+   ),
+ )}
+ <p>根据报告同比倒算上年价值，按面积变化的 ${esc(m.sensitivity)} 倍调整数量。估计供水量 ${num(m.water_volume.value)} 万立方米，报告为 ${num(m.water_volume.baseline)} 万立方米。水价采用 ${esc(m.price)} 元/立方米。</p>
+ <small>影像日期 ${m.dates.join(" / ")}　<a target="_blank" rel="noopener noreferrer" href="${m.price_url}">原水价格依据 ↗</a></small></details>`;
   return (
     toggle +
-    '<div class="grid details"><aside><article>' +
-    head(
-      r.mode + " · GEP",
-      '<button class="link" data-page="map">查看分布 ↗</button>',
-    ) +
-    '<div class="big">' +
-    num(total.value) +
-    " <small>亿元</small></div>较报告 " +
-    diff(total.delta, " 亿元") +
-    "　" +
-    diff(total.percent) +
-    '<p class="warning">' +
-    r.notice +
-    "</p>" +
-    table(
-      ["项目", "报告值", "推算值", "差额（亿元）", "偏差率"],
-      r.rows.map((a) =>
-        tr(
-          [a.name, a.baseline, a.value, diff(a.delta, ""), diff(a.percent)],
-          a.name === "GEP" ? "subtotal" : "",
-        ),
-      ),
-    ) +
-    "<p>仅替换物质产品，沿用调节服务 " +
-    r.retained[groups[1]] +
-    " 亿元和文化旅游服务 " +
-    r.retained[groups[2]] +
-    " 亿元。差额按未取整数计算。</p></article>" +
-    evidence +
-    "</aside><aside>" +
-    panel +
-    sources() +
-    "<article><small>推算数据 SHA-256</small><code>" +
-    m.sha256 +
-    "</code></article></aside></div>"
+    `<div class="grid estimate-grid"><aside><article>
+ ${head(settings.use_ledger ? "清单推算结果" : "玄女影像推算结果", '<button class="link" data-page="map">查看分布 ↗</button>')}
+ <div class="big">${num(total.value)} <small>亿元</small></div>
+ <p>报告总值 ${num(total.baseline)} 亿元，相差 ${diff(numSigned(total.delta), " 亿元")}（${diff(total.percent)}）。</p>
+ ${table(
+   ["项目", "报告值", "推算值", "相差（亿元）"],
+   r.rows.map((a) =>
+     tr(
+       [
+         esc(a.name),
+         num(a.baseline),
+         num(a.value),
+         diff(numSigned(a.delta), ""),
+       ],
+       a.name === "GEP" ? "subtotal" : "",
+     ),
+   ),
+ )}
+ ${detail}</article></aside><aside>
+ <article class="why">${head("差额从哪里来")}
+ <p>${Number(lead.delta) ? `差额最大的产品是 <b>${esc(lead.name)}</b>，比报告${lead.delta > 0 ? "高" : "低"} ${num(Math.abs(lead.delta))} 亿元。` : "两类产品与报告一致。"}调节服务和文化旅游服务沿用报告值。</p><small>${method}仅供比对，正式核算以核定数据为准。</small></article>
+ ${controls}${sources()}</aside></div>`
   );
 }
+const numSigned = (v) =>
+  Number(v).toFixed(Math.abs(v) > 0 && Math.abs(v) < 0.01 ? 4 : 2);
 function mapPage() {
   const data = projectedMap || result;
   if (!data.available)
@@ -432,11 +402,11 @@ function mapPage() {
   const m = data.metrics;
   return (
     (report.can_forecast
-      ? `<div class="map-switch buttons"><button data-page="map" class="${projectedMap ? "" : "solid"}">2025 推算</button><button id="project-map" class="${projectedMap ? "solid" : ""}">2027 基准情景</button><button data-page="prediction">预测设置 ↗</button></div>`
+      ? `<div class="map-switch buttons"><button data-page="map" class="${projectedMap ? "" : "solid"}">2025 推算</button>${plan.cutoff < 12 || plan.satellite === false ? "<small>查看 2027 分布需选用 12 月影像</small>" : `<button id="project-map" class="${projectedMap ? "solid" : ""}">2027 基准情景</button>`}<button data-page="prediction">预测设置 ↗</button></div>`
       : "") +
     '<article class="atlas">' +
     head(
-      "物质产品价值分布",
+      `<span>${["物质产品合计", "农林牧渔产品", "水资源"][layer]}</span> <b class="map-amount">${num(data.rows[layer ? layer - 1 : 2].value)} 亿元</b>`,
       '<div class="tabs">' +
         ["全部产品", "农林牧渔产品", "水资源"]
           .map(
@@ -468,24 +438,10 @@ function mapPage() {
       .join("") +
     '<small>仅供对照，未分配到网格</small></details><div class="mapkey">' +
     key() +
-    "<small>同色越深，单元价值越高</small></div></div><p>" +
-    data.mode +
-    " · " +
-    num(data.rows[layer ? layer - 1 : 2].value) +
-    " 亿元　" +
-    (m.dates
-      ? "按 20 米分析像元的分项权重分配至 320 米网格。空白区域无权重或缺测。"
-      : "按清单单元中心显示。") +
-    '悬停或点按查看金额。</p><button id="savegrid">导出当前分项 CSV</button> <small>' +
-    (report.region === "深圳市"
-      ? "区界参考阿里云 DataV，龙岗区与大鹏新区共用外边界。"
-      : "仅显示清单坐标。") +
-    (projectedMap
-      ? "权重沿用 2026 年 12 月单景，未预测 2027 年地表变化。"
-      : m.dates
-        ? "玄女模型使用 " + m.tiles + " 对同季单景图块，未使用全年时序。"
-        : "") +
-    "</small></article>"
+    `<small>同色越深，价值越高</small></div></div><div class="map-footer">
+ <div><p>${projectedMap ? "按 2026 年末的分布展示预测金额，未预测地表变化。" : m.dates ? "根据玄女影像分配产品价值。" : "根据清单地点显示产品价值。"}点选色块可查看金额。</p>
+ <details><summary>地图说明</summary><small>${m.dates ? "每格约 320 米见方。空白处无可用分配依据。" : ""}${report.region === "深圳市" ? "区界参考阿里云 DataV，龙岗区与大鹏新区共用外边界。" : ""}各颜色分别比较深浅。</small></details></div>
+ <button id="savegrid">${icon("download")}导出当前分项</button></div></article>`
   );
 }
 function reportActions() {
@@ -529,7 +485,11 @@ function render() {
       (updated) => {
         if (id === report?.id) savePlan(updated);
       },
-      askNow,
+      (question) => {
+        if (pending) return message("请先停止正在进行的查询");
+        openThread(null);
+        askNow(question);
+      },
     );
     return;
   }
@@ -612,6 +572,10 @@ document.addEventListener("click", async (e) => {
     await refresh(undefined, true);
   }
   if (btn.id === "project-map") {
+    if (plan.cutoff < 12 || plan.satellite === false) {
+      message("要查看预测分布，请在年度预测中选择 12 月并启用卫星影像。");
+      return;
+    }
     const data = await api(at("/forecast?spatial=true"), post(plan));
     if (!btn.isConnected) return;
     page = "map";
@@ -742,7 +706,7 @@ function paintThreads() {
 }
 function answer(turn, previous) {
   const f = turn.forecast;
-  if (!f || turn.model !== "local-rules")
+  if (!f || turn.topic || turn.model !== "local-rules")
     return '<div class="answer">' + esc(turn.answer) + "</div>";
   const p = f.plan;
   const last = previous?.forecast;
@@ -753,7 +717,7 @@ function answer(turn, previous) {
   return `<div class="forecast-reply">${summary(f)}
  <div class="answer"><strong>深圳市 · 截至 2026 年 ${p.cutoff} 月</strong><p>不含深汕特别合作区</p>
  <p>水价 ${esc(p.price)} 元/m³　延续率 ${esc(p.persistence)}%</p>
- <p>代理响应 ${esc(p.response)}%　浮动 ±${esc(p.spread)} 个百分点</p>
+ <p>${esc(f.driver || "")}</p>
  ${comparison}<small>研究情景，仅供复核</small></div></div>
  <details class="explain" ${/依据|原因|为什么|公式|怎么算|来源|方法/.test(turn.question) ? "open" : ""}><summary>2027 年基准情景 · 展开推演明细</summary><div class="explanation">${esc(turn.answer)}</div></details>`;
 }
@@ -978,6 +942,7 @@ $("#question").onsubmit = async (e) => {
       question,
       batch,
       filenames: request.filenames,
+      topic: data.topic,
       answer: data.answer,
       tool,
       model: data.model,
@@ -985,6 +950,7 @@ $("#question").onsubmit = async (e) => {
       forecast: f
         ? {
             plan: f.plan,
+            driver: f.driver,
             low: f.low,
             central: f.central,
             high: f.high,

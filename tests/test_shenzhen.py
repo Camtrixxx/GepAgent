@@ -356,7 +356,7 @@ def test_forecast_grid_conservation_and_conditions(forecast_client):
     f = c.post(PREDICT, json={}).json()
     assert f["satellite"]["dates"] == ["2025-12-09", "2026-12-14"]
     assert f["satellite"]["valid"] <= f["satellite"]["footprint"]
-    assert [r["kind"] for r in f["items"]] == ["玄女", "玄女", "气象", "持平"]
+    assert [r["kind"] for r in f["items"]] == ["玄女", "玄女", "气象", "持平", "持平"]
     assert f["weather"]["monthly"]["2026-11"] == "96.12"
     assert f["coverage"]["observed"] == "0.0"
     assert len([w for w in f["warnings"] if "方向相反" in w]) == 2
@@ -390,7 +390,8 @@ def test_months_exclude_future_and_reprice(forecast_client):
     f = c.post(PREDICT, json=p).json()
     assert f["satellite"] is None
     assert f["central"] == f["now"]
-    farm, water, climate, tour = f["items"]
+    farm, water, climate, tour, retention = f["items"]
+    assert retention["name"] == "涵养水源"
     assert farm["kind"] == tour["kind"] == "持平"
     assert water["kind"] == "观测"
     assert Decimal(water["quantities"]["now"]) == Decimal("17966.84")
@@ -571,3 +572,149 @@ def test_chat_files_without_report(tmp_path):
         assert send(*bad).status_code == 422
     assert not client.get("/api/reports").json()["reports"]
     assert not list(tmp_path.glob("*.txt"))
+
+
+def test_trend_checks_and_scenario_replay(forecast_client):
+    c = forecast_client
+    f = c.post(PREDICT, json={}).json()
+    assert f["central"] == "1447.3266"
+    trend = f["trend"]
+    assert [r["value"] for r in trend["series"]] == [
+        "1363.87",
+        "1314.92",
+        "1403.05",
+        "1429.18",
+        "1445.30",
+    ]
+    assert all(r["source"] == "第 4 页" for r in trend["series"])
+    assert trend["annual"] == "1.46" and trend["target"] == "1487.82"
+    assert [(r["through"], r["year"], r["difference"]) for r in trend["checks"]] == [
+        (2022, 2024, "-206.95"),
+        (2023, 2025, "-1.94"),
+    ]
+    assert "旅游" in f["priority"]
+    assert f["comparisons"][0]["patch"] == {"tourism_history": True}
+    assert f["comparisons"][0]["delta"] == "42.0097"
+    for case in f["comparisons"]:
+        assert len(case["patch"]) == 1
+        changed = c.post(PREDICT, json=f["plan"] | case["patch"]).json()
+        assert case["value"] == changed["central"]
+        assert Decimal(case["delta"]) == Decimal(changed["central"]) - Decimal(
+            f["central"]
+        )
+    plan = {
+        "tourism_history": True,
+        "observations": [
+            observation(0, "549.83", "560") | {"indicator": "旅游休闲服务"}
+        ],
+    }
+    full = c.post(PREDICT, json=plan).json()
+    assert full["items"][3]["kind"] == "观测"
+    assert full["items"][3]["now"] == "560.0000"
+    assert "调节气候" in full["priority"]
+    assert not any("tourism_history" in a["patch"] for a in full["comparisons"])
+
+
+def test_reservoir_valuation_and_map(forecast_client):
+    c = forecast_client
+    plan = {"construction": 100, "operation": 1, "depreciation": 5, "climate": False}
+    f = c.post(PREDICT, json=plan).json()
+    assert "A.6 " in f["items"][4]["formula"]
+    assert Decimal(f["items"][4]["now"]) == Decimal("112.98")
+    assert f["items"][1]["name"] == "水资源" and "A.3" in f["items"][1]["formula"]
+    m = c.post(PREDICT + "?spatial=true", json=plan).json()
+    assert m["services"]["调节服务"] == "659.07"
+    assert m["services"]["文化旅游服务"] == "766.79"
+    assert c.post(PREDICT, json={"operation": 1}).status_code == 422
+    assert c.post(PREDICT, json=plan | {"depreciation": 0}).status_code == 422
+
+
+def test_excel_periods_and_precedence(forecast_client):
+    from openpyxl import load_workbook
+
+    c = forecast_client
+    b = load_workbook(io.BytesIO(c.get("/api/forecast/template?excel=true").content))
+    s = b.active
+    s["D3"], s["E3"], s["F3"], s["H3"] = "1-6", 6000, 6420, "填报单位"
+
+    def upload():
+        buf = io.BytesIO()
+        b.save(buf)
+        return c.post(
+            "/api/forecast/import", files={"file": ("月度.xlsx", buf.getvalue())}
+        )
+
+    result = upload()
+    assert result.status_code == 200, result.text
+    rows = result.json()
+    assert len(rows) == 1 and rows[0]["start"] == 1 and rows[0]["month"] == 6
+    p = {"observations": rows, "cutoff": 6}
+    f = c.post(PREDICT, json=p).json()
+    assert f["items"][1]["months"] == 6 and f["applied"] == 1
+    month = c.post(
+        PREDICT, json=p | {"observations": [observation(i) for i in range(1, 7)]}
+    ).json()
+    assert f["central"] == month["central"]
+    early = c.post(PREDICT, json=p | {"cutoff": 5}).json()
+    assert early["applied"] == 0 and early["excluded"] == 1
+    assert (
+        early["comparisons"]
+        == c.post(PREDICT, json={"cutoff": 5}).json()["comparisons"]
+    )
+    assert (
+        c.post(PREDICT, json={"observations": rows + [observation(6)]}).status_code
+        == 422
+    )
+    assert (
+        c.post(PREDICT, json={"observations": rows + [observation(7)]}).status_code
+        == 200
+    )
+    s["D3"] = "7-6"
+    assert upload().status_code == 422
+    s["D3"] = "1至6月"
+    assert upload().status_code == 200
+    s["F3"] = "=E3+420"
+    assert upload().status_code == 422
+    assert (
+        c.post(
+            "/api/forecast/import", files={"file": ("bad.xlsx", b"oops")}
+        ).status_code
+        == 422
+    )
+
+
+def test_forecast_agent_tools_and_briefing(forecast_client):
+    c = forecast_client
+
+    def ask(q):
+        return c.post(
+            "/api/reports/reference/ask", json={"question": q, "forecast_only": True}
+        )
+
+    for q, topic, word in [
+        ("哪些假设影响最大？", "alternatives", "42.01"),
+        ("优先补哪些数据？", "gaps", "优先补充旅游"),
+        ("写一段汇报要点", "briefing", "1447.33"),
+        ("看历史趋势", "history", "-206.95"),
+        ("国标公式怎么算？", "valuation", "A.67"),
+        ("主要变化", "drivers", "农林牧渔产品"),
+    ]:
+        res = ask(q).json()
+        assert res["tools"] == ["forecast_" + topic] and res["topic"] == topic
+        assert word in res["answer"]
+    assert ask("2028 年 GEP 预测").status_code == 422
+    assert ask("2026年预测2027年").status_code == 200
+    assert ask("如果旅游延续上年增幅").json()["forecast"]["central"] == "1489.3363"
+    assert ask("不用卫星影像").json()["forecast"]["satellite"] is None
+    proposal = ask(
+        "库容造价100元，运营成本1元，折旧率5%，电价 0.7，水价 改为 1.2"
+    ).json()["forecast"]
+    assert proposal["plan"]["price"] == "1.2"
+    assert proposal["items"][4]["central"] == "112.9800"
+    doc = Document(
+        io.BytesIO(c.post(PREDICT + "?download=true", json=proposal["plan"]).content)
+    )
+    text = " ".join(p.text for p in doc.paragraphs)
+    assert "A.6 " in text and "A.67" in text and "A.3" in text
+    assert REFERENCE_SHA not in text and "SHA-256" not in text
+    assert doc.tables[0].rows[-1].cells[4].text == proposal["central"]

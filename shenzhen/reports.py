@@ -298,6 +298,27 @@ def prose(blocks, year, items, warnings, *, has_detail):
         )
 
 
+def series(blocks, items):
+    """Use the five comparable totals in the submission, never mix report scopes."""
+    for loc, t in blocks:
+        found = re.search(
+            r"十四五”期间,深圳市GEP分别为([^。]+)。与2021年相比", compact(t)
+        )
+        if not found:
+            continue
+        numbers = re.findall(r"([0-9]+\.[0-9]+)亿元", found[1])
+        if (
+            len(numbers) == 5
+            and all(D(v) > 0 for v in numbers)
+            and D(numbers[-1]) == D(items[TOTAL]["value"])
+        ):
+            return [
+                {"year": year, "value": value, "source": loc}
+                for year, value in enumerate(numbers, 2021)
+            ]
+    return []
+
+
 def extract(raw, suffix, region, year):
     try:
         blocks, doc_rows = read_blocks(raw, suffix)
@@ -390,6 +411,7 @@ def extract(raw, suffix, region, year):
         )
     )
     return {
+        "history": series(blocks, items) if sha == REFERENCE_SHA else [],
         "sha256": sha,
         "region": region,
         "year": year,

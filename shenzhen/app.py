@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from . import attachments, forecast, weather
+from . import attachments, forecast, weather, workbook
 from .accounting import COLUMNS, calculate, parse_csv, scope_for
 from .agent import ask, ask_files, brief, configured, interpretation
 from .reports import GROUPS, REFERENCE_SHA, TOTAL, extract
@@ -52,6 +52,7 @@ class Turn(Exchange):
 
 
 class Query(Options):
+    forecast_only: bool = False
     plan: forecast.Plan = Field(default_factory=forecast.Plan)
     history: list[Turn] = Field(default_factory=list, max_length=6)
     question: str = Field(min_length=1, max_length=800)
@@ -64,6 +65,11 @@ def word(report, result):
     doc.styles["Normal"].element.rPr.rFonts.set(qn("w:eastAsia"), "微软雅黑")
     doc.add_heading(f"{report['region']} {report['year']} 年生态产品总值简报", 0)
     doc.add_paragraph(brief(report, "结构"))
+    if report.get("history"):
+        doc.add_paragraph(
+            "历年总值（亿元）　"
+            + "　".join(f"{r['year']} 年 {r['value']}" for r in report["history"])
+        )
     doc.add_heading("推算及差异", 1)
     doc.add_paragraph(interpretation(result))
     if result["available"]:
@@ -80,7 +86,6 @@ def word(report, result):
             )
         else:
             doc.add_paragraph("清单来源 " + "、".join(m["sources"]))
-        doc.add_paragraph("推算数据 SHA-256 " + m["sha256"])
 
     def table(headers, lines):
         t = doc.add_table(rows=1, cols=len(headers))
@@ -119,7 +124,7 @@ def word(report, result):
                 for a in report["districts"]
             ],
         )
-    doc.add_paragraph("原件 SHA-256 " + report["sha256"])
+
     out = io.BytesIO()
     doc.save(out)
     return Response(
@@ -208,6 +213,12 @@ def create_app(directory, reference=None):
                 if not record:
                     raise HTTPException(404, "没有找到该报告")
                 report = json.loads(record[0])
+                if (
+                    seed
+                    and report["sha256"] == REFERENCE_SHA
+                    and "history" not in report
+                ):
+                    report["history"] = seed["history"]
             entry = db.execute(
                 "SELECT content FROM ledgers WHERE owner=? AND id=?", (user, ident)
             ).fetchone()
@@ -352,7 +363,13 @@ def create_app(directory, reference=None):
         return word(report, calculate(report, **params))
 
     @app.get("/api/forecast/template")
-    def observation_template():
+    def observation_template(excel: bool = False):
+        if excel:
+            return Response(
+                workbook.template(),
+                media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                headers={"Content-Disposition": "attachment; filename=GEP-2026.xlsx"},
+            )
         return Response(
             forecast.template(),
             media_type="text/csv",
@@ -361,6 +378,8 @@ def create_app(directory, reference=None):
 
     @app.post("/api/forecast/import")
     def observations(file: UploadFile):
+        if (file.filename or "").lower().endswith(".xlsx"):
+            return workbook.parse(file.file.read(1024 * 1024 + 1))
         return forecast.parse_observations(file.file.read(65537))
 
     @app.post("/api/forecast/weather")
@@ -413,6 +432,7 @@ def create_app(directory, reference=None):
                 body.history,
                 body.plan,
                 root,
+                body.forecast_only,
             )
         except TimeoutError:
             raise HTTPException(504, "模型响应超时，请稍后再试")
