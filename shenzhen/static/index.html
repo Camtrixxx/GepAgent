@@ -55,12 +55,6 @@
           <i data-icon="folder-open"></i
           ><select id="library" aria-label="报告库"></select>
         </div>
-        <button id="add" title="添加报告">
-          <i data-icon="plus"></i><span>添加报告</span>
-        </button>
-        <button id="remove" title="删除报告" hidden>
-          <i data-icon="trash"></i>
-        </button>
         <button id="export" title="下载简报">
           <i data-icon="download"></i><span>下载简报</span>
         </button>
@@ -85,6 +79,10 @@
                 data-page="prediction"
                 hidden
               ></button>
+              <div id="attachments" hidden>
+                <div id="file-chips" aria-live="polite"></div>
+                <small>附件可连续追问。移除后返回报告问答。</small>
+              </div>
               <textarea
                 aria-label="问题"
                 rows="2"
@@ -93,7 +91,19 @@
                 required
               ></textarea>
               <div class="actions">
-                <button type="button" data-add title="添加核算报告">
+                <input
+                  type="file"
+                  hidden
+                  multiple
+                  id="chat-files"
+                  accept=".pdf,.docx,.xlsx,.pptx,.csv,.txt,.md,.json"
+                />
+                <button
+                  type="button"
+                  id="attach"
+                  aria-label="添加文件"
+                  title="添加文件 · PDF、DOCX、XLSX、PPTX、CSV、TXT、MD、JSON，最多 3 个，共 10 MB"
+                >
                   <i data-icon="paperclip"></i>
                 </button>
                 <span class="rule"
@@ -110,12 +120,11 @@
                 </button>
               </div>
               <small id="consent" hidden
-                >本次问题、最近 6 轮对话和工具查询内容将发送至
+                >本次问题、最近 6 轮相关对话和工具查询内容（含附件节选）将发送至
                 Kimi。请先确认资料可对外提供。</small
               >
             </form>
           </div>
-          <div id="prompts"></div>
           <div class="caution">
             报告原值与研究情景分别标注，正式使用前请核验数据与口径
           </div>

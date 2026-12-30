@@ -251,7 +251,7 @@ nav span {
   flex-direction: column;
   align-items: stretch;
   min-height: calc(100dvh - 68px);
-  padding-top: clamp(30px, 10vh, 120px);
+  padding-top: 0;
   text-align: center;
 }
 #start {
@@ -372,67 +372,6 @@ input[type="checkbox"] {
   display: block;
   color: #95612e;
   margin-top: 8px;
-}
-#prompts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 22px 0 auto;
-}
-#prompts button {
-  position: relative;
-  display: block;
-  text-align: left;
-  white-space: normal;
-  min-width: 0;
-  padding: 17px 14px;
-  border-radius: 15px;
-  border: 1px solid #e0e9e5;
-  background: #ffffffb0;
-  transition:
-    transform 0.2s,
-    border-color 0.2s;
-}
-#prompts button:hover {
-  transform: translateY(-3px);
-  border-color: #93c7b5;
-  background: #f8fcfa;
-}
-#prompts button > span {
-  display: inline-grid;
-  place-items: center;
-  color: #107d62;
-  background: #e4f5ea;
-  vertical-align: middle;
-  border-radius: 9px;
-  width: 32px;
-  height: 32px;
-  margin-right: 9px;
-}
-#prompts button:nth-child(2) span {
-  background: #e7f1ff;
-  color: #3875bd;
-}
-#prompts button:nth-child(3) span {
-  background: #fff1dc;
-  color: #bd8126;
-}
-#prompts button:nth-child(4) span {
-  background: #f0ebff;
-  color: #7960b7;
-}
-#prompts button > .icon {
-  position: absolute;
-  right: 12px;
-  top: 24px;
-  width: 15px;
-  height: 15px;
-  color: #94a8a1;
-}
-#prompts small {
-  display: block;
-  font-size: 12px;
-  margin-top: 12px;
 }
 .caution {
   font-size: 12px;
@@ -726,9 +665,6 @@ input[type="checkbox"] {
   #controls button span {
     display: none;
   }
-  #prompts button > .icon {
-    display: none;
-  }
 }
 @media (max-width: 920px) {
   #rail {
@@ -796,23 +732,6 @@ input[type="checkbox"] {
   #start {
     margin-bottom: 24px;
   }
-  #prompts {
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-top: 16px;
-  }
-  #prompts button {
-    padding: 13px 10px;
-  }
-  #prompts small {
-    margin-top: 8px;
-    font-size: 11px;
-  }
-  #prompts button > span {
-    margin-right: 6px;
-    width: 27px;
-    height: 27px;
-  }
   #question {
     padding: 14px 12px 10px;
     border-radius: 17px;
@@ -864,9 +783,6 @@ input[type="checkbox"] {
   font-size: 10.5px;
   letter-spacing: 0;
   white-space: nowrap;
-}
-#prompts {
-  align-items: stretch;
 }
 .weights {
   display: flex;
@@ -975,4 +891,121 @@ input[type="checkbox"] {
 
 .forecast-reply .answer p {
   margin: 6px 0;
+}
+
+#chat:not(.started) #compose {
+  margin-bottom: auto;
+}
+#chat:not(.started) #start {
+  padding-top: clamp(16px, 5vh, 56px);
+}
+#chat:not(.started) #context-plan {
+  display: none;
+}
+#chat:not(.started) #question {
+  box-shadow:
+    0 16px 48px #1b685611,
+    0 2px 7px #1b685606;
+}
+.report-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.report-actions button {
+  font-size: 13px;
+}
+#remove {
+  color: #875950;
+}
+#remove:hover {
+  background: #fff3f1;
+}
+.title:has(.report-actions) {
+  flex-wrap: wrap;
+}
+#attachments {
+  margin: 0 2px 14px;
+}
+#file-chips,
+.file-chip,
+.sent-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#file-chips {
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  max-height: 125px;
+  overflow: auto;
+}
+.file-chip {
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1px solid #d6e9df;
+  background: #f5faf7;
+  color: var(--pine);
+}
+.file-chip span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  font-size: 13px;
+}
+.file-chip button {
+  min-height: 24px;
+  width: 24px;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+.file-chip button:hover {
+  background: #dceee8;
+}
+.file-chip button .icon {
+  width: 15px;
+  height: 15px;
+}
+.sent-file {
+  font-size: 12px;
+  color: #3a635a;
+  overflow-wrap: anywhere;
+}
+.sent-file .icon {
+  width: 14px;
+  height: 14px;
+}
+#question.dragging {
+  background: #effaf5;
+  border-color: #198966;
+}
+#question.dragging textarea {
+  background: transparent;
+}
+#attachments small {
+  font-size: 12px;
+}
+#attach:hover {
+  color: var(--pine);
+  border-color: #90bbac;
+}
+@media (max-width: 640px) {
+  .report-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .file-chip {
+    width: 100%;
+  }
+  .file-chip span {
+    flex: 1;
+    max-width: none;
+  }
+  .file-chip small {
+    white-space: nowrap;
+  }
 }

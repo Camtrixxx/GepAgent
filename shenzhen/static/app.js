@@ -1,3 +1,4 @@
+import { chatFiles, userMessage } from "./attachments.js";
 import { drawMap } from "./map.js";
 import { $, $$, esc, num, diff, post, api, message, icon } from "./ui.js";
 import { prediction, summary } from "./prediction.js";
@@ -24,20 +25,18 @@ async function refresh(id, uploaded = false) {
       (r) => new Option(r.region + " · " + r.year + " 年  /  " + r.title, r.id),
     ),
   );
-  select.hidden = $("#export").hidden = !reports.length;
+  $(".report-picker").hidden = $("#export").hidden = !reports.length;
   if (!reports.length) {
-    dispose?.();
+    ++seq;
     stop();
-    threads = [];
-    active = null;
-    paintThreads();
-    $("#chat").hidden = true;
-    $("#screen").hidden = false;
-    document.body.classList.remove("talk", "future");
     report = null;
-    $("#remove").hidden = true;
-    $("#screen").innerHTML =
-      '<article class="empty"><h2>建立你的 GEP 报告库</h2><p>导入第一份核算报告，查看价值结构和推算结果。</p><button data-add>添加报告</button></article>';
+    plan = {};
+    active = null;
+    attachments.clear();
+    field.value = "";
+    threads = read("threads", []);
+    page = uploaded ? "overview" : "chat";
+    render();
     return;
   }
   try {
@@ -46,7 +45,7 @@ async function refresh(id, uploaded = false) {
   select.value = reports.some((r) => r.id === id) ? id : reports[0].id;
   await load(select.value, uploaded);
 }
-async function load(id, uploaded = false) {
+async function load(id, showOverview = false) {
   stop();
   const req = ++seq;
   const data = await api("/api/reports/" + id);
@@ -64,16 +63,14 @@ async function load(id, uploaded = false) {
   } catch {}
   result = calc;
   settings = options;
-  $("#remove").hidden = data.reference;
+  attachments.clear();
   threads = read("threads", []);
   active = null;
   plan = read("plan", {});
   $("#question textarea").value = "";
   $("#consent").hidden = true;
   $("#remote input").checked = false;
-  $("#scope").textContent =
-    "当前报告　" + data.region + " · " + data.year + " 年 · " + data.edition;
-  page = uploaded ? "overview" : "chat";
+  if (showOverview) page = "overview";
   group = "";
   layer = 0;
   render();
@@ -491,8 +488,10 @@ function mapPage() {
     "</small></article>"
   );
 }
+function reportActions() {
+  return `<div class="report-actions"><button class="solid" id="add">${icon("plus")}添加报告</button>${report && !report.reference ? `<button id="remove">${icon("trash")}删除当前报告</button>` : ""}</div>`;
+}
 function render() {
-  if (!report) return;
   dispose?.();
   dispose = null;
   document.body.classList.toggle("talk", page === "chat");
@@ -513,6 +512,13 @@ function render() {
   if (page === "chat") {
     $("#screen").replaceChildren();
     paintChat();
+    return;
+  }
+  if (!report) {
+    $("#screen").innerHTML =
+      page === "overview"
+        ? `<article class="empty"><h2>报告解读</h2><p>尚未添加核算报告。按地区和年份归档后，可查看指标、推算结果和地图。</p>${reportActions()}</article>`
+        : '<article class="empty"><h2>还没有核算报告</h2><p>请先在报告解读中建立报告库。</p><button data-page="overview">前往报告解读</button></article>';
     return;
   }
   if (page === "prediction") {
@@ -536,7 +542,9 @@ function render() {
     { overview: "生态产品总值", compare: "GEP 推算", map: "价值分布" }[page] +
     '</h1><span class="badge">' +
     (projectedMap ? "研究情景" : esc(report.edition)) +
-    "</span></div>" +
+    "</span>" +
+    (page === "overview" ? reportActions() : "") +
+    "</div>" +
     { overview, compare, map: mapPage }[page]();
   const canvas = $("canvas");
   if (canvas)
@@ -570,7 +578,7 @@ document.addEventListener("click", async (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   const d = btn.dataset;
-  if (d.page && report) {
+  if (d.page && workspace) {
     document.body.classList.remove("drawer");
     projectedMap = null;
     page = d.page;
@@ -588,7 +596,7 @@ document.addEventListener("click", async (e) => {
   }
   if (d.mode) recalc({ ...settings, use_ledger: d.mode === "ledger" });
   if (d.close !== undefined) btn.closest("dialog").close();
-  if (btn.id === "add" || d.add !== undefined) $("#upload").showModal();
+  if (btn.id === "add" && page === "overview") $("#upload").showModal();
   if (btn.id === "csv") $("#file").click();
   if (btn.id === "reset")
     recalc({ use_ledger: false, sensitivity: "1", price: "1.06" });
@@ -601,7 +609,7 @@ document.addEventListener("click", async (e) => {
     await api(at(), { method: "DELETE" });
     write("threads", []);
     write("plan", {});
-    await refresh();
+    await refresh(undefined, true);
   }
   if (btn.id === "project-map") {
     const data = await api(at("/forecast?spatial=true"), post(plan));
@@ -690,12 +698,15 @@ const labels = {
   estimate: "GEP 推算",
   distribution: "价值分布",
   forecast: "年度预测",
+  attachments: "文件问答",
 };
 function read(key, fallback) {
   try {
     return (
       JSON.parse(
-        localStorage.getItem("sz:" + workspace + ":" + report.id + ":" + key),
+        localStorage.getItem(
+          "sz:" + workspace + ":" + (report?.id || "general") + ":" + key,
+        ),
       ) ?? fallback
     );
   } catch {
@@ -705,7 +716,7 @@ function read(key, fallback) {
 function write(key, value) {
   try {
     localStorage.setItem(
-      "sz:" + workspace + ":" + report.id + ":" + key,
+      "sz:" + workspace + ":" + (report?.id || "general") + ":" + key,
       JSON.stringify(value),
     );
   } catch {
@@ -746,52 +757,73 @@ function answer(turn, previous) {
  ${comparison}<small>研究情景，仅供复核</small></div></div>
  <details class="explain" ${/依据|原因|为什么|公式|怎么算|来源|方法/.test(turn.question) ? "open" : ""}><summary>2027 年基准情景 · 展开推演明细</summary><div class="explanation">${esc(turn.answer)}</div></details>`;
 }
-function paintChat() {
-  const turns = active?.turns || [],
-    started = !!(turns.length || pending);
-  $("#chat").classList.toggle("started", started);
-  $("#context-plan").hidden = !report.can_forecast || !plan.cutoff;
+const attachments = chatFiles(paintComposer);
+function paintComposer() {
+  const attached = !!attachments.batch;
+  const started = !!(active?.turns.length || pending);
+  attachments.lock(!!pending);
+  field.required = !attached;
+  if ($("#conversation .follow")) $("#conversation .follow").hidden = attached;
+  $(".caution").textContent = attached
+    ? "原文件不入库，文件名和回答会保留在本机对话记录中"
+    : "报告原值与研究情景分别标注，正式使用前请核验数据与口径";
+  $("#scope").textContent = attached
+    ? "当前仅查询所选文件"
+    : report
+      ? "当前报告　" +
+        report.region +
+        " · " +
+        report.year +
+        " 年 · " +
+        report.edition
+      : "可以直接添加文件提问，或前往工作台解读核算报告";
+  $(".rule").lastChild.textContent = attached ? "本地摘录" : "本地规则";
+  $("#context-plan").hidden =
+    attached || !started || !report?.can_forecast || !plan.cutoff;
   $("#context-plan").textContent =
     "预测 · 截至 " +
     plan.cutoff +
     " 月 · " +
     (plan.observations?.length || 0) +
     " 条观测";
-  field.placeholder = started
-    ? "继续追问，或调整情景参数…"
-    : report.can_forecast
-      ? "询问报告数据，或预测 2027 年深圳 GEP…"
-      : "询问当前报告的指标、分项或推算差异…";
-  $("#start").hidden = $("#prompts").hidden = started;
-  const prompts = [
-    ["file-chart-column", "解读报告", "三类价值构成及占比"],
-    ["calculator", "GEP 推算", "推算结果与报告差异"],
-    ["map-pinned", "查看地图", "查看产品价值空间分布"],
-    report.can_forecast
-      ? ["chart-no-axes-combined", "预测 2027", "预测次年 GEP 情景"]
-      : ["book-open", "分项明细", "列出报告分项明细"],
-  ];
-  $("#prompts").innerHTML = prompts
-    .map(
-      ([key, title, q]) =>
-        `<button data-query="${q}"><span>${icon(key)}</span><strong>${title}</strong>${icon("arrow-up-right")}<small>${q}</small></button>`,
-    )
-    .join("");
+  field.placeholder = attached
+    ? "询问文件内容，或直接发送查看摘录…"
+    : active?.turns.at(-1)?.tool === "attachments"
+      ? "继续查询文件请重新添加，或直接询问报告…"
+      : !report
+        ? "点击回形针或拖入文件，再输入问题…"
+        : started
+          ? "继续追问，或调整情景参数…"
+          : report.can_forecast
+            ? "询问报告数据，或添加文件提问…"
+            : "询问当前报告，或添加文件提问…";
+}
+function paintChat() {
+  const turns = active?.turns || [],
+    started = !!(turns.length || pending);
+  $("#chat").classList.toggle("started", started);
+  $("#start").hidden = started;
+  paintComposer();
   const dialog = $("#conversation");
   dialog.innerHTML =
     turns
       .map(
-        (t, i) => `<div class="mine">${esc(t.question)}</div>
+        (t, i) => `${userMessage(t)}
  <div class="reply"><strong>${icon("leaf")}深圳 GEP 助手</strong><small>${t.model === "local-rules" ? "本地规则" : esc(t.model)} · ${labels[t.tool]}</small></div>
  ${answer(t, turns[i - 1])}
- <div class="turn-actions"><button data-revisit="${i}">打开${labels[t.tool]}${icon("arrow-right")}</button>
+ <div class="turn-actions">${pages[t.tool] ? `<button data-revisit="${i}">打开${labels[t.tool]}${icon("arrow-right")}</button>` : ""}
  <button data-copy="${i}" title="复制回答">${icon("copy")}</button></div>`,
       )
       .join("") +
     (pending
-      ? `<div class="mine">${esc(pending.question)}</div><div class="waiting">正在查询 ···</div>`
+      ? `${userMessage(pending)}<div class="waiting">${pending.batch ? "正在读取附件" : "正在查询"} ···</div>`
       : "");
-  if (turns.length && !pending) {
+  if (
+    turns.length &&
+    !pending &&
+    !attachments.batch &&
+    turns.at(-1).tool !== "attachments"
+  ) {
     const suggestions =
       turns.at(-1).tool === "forecast"
         ? ["只用前6个月呢？", "水价调到1.2元呢？", "解释预测公式和来源"]
@@ -824,6 +856,7 @@ function stop() {
 function openThread(t) {
   stop();
   active = t;
+  attachments.clear();
   page = "chat";
   field.value = "";
   field.style.height = "";
@@ -836,13 +869,14 @@ function openThread(t) {
 }
 function askNow(question) {
   if (pending) return message("请先停止正在进行的查询");
+  attachments.clear();
   page = "chat";
   render();
   field.value = question;
   $("#question").requestSubmit();
 }
 $("#new").onclick = () => {
-  if (report) openThread(null);
+  if (workspace) openThread(null);
 };
 $("#stop").onclick = () => {
   field.value = pending.question;
@@ -862,7 +896,7 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("button");
-  if (!btn || !report) return;
+  if (!btn || !workspace) return;
   const d = btn.dataset;
   if (d.query) askNow(d.query);
   if (d.thread !== undefined) openThread(threads[+d.thread]);
@@ -903,26 +937,36 @@ field.onkeydown = (e) => {
 };
 $("#question").onsubmit = async (e) => {
   e.preventDefault();
-  const question = field.value.trim();
-  if (!question || pending || !report) return;
-  const request = (pending = { question, controller: new AbortController() });
-  const history = (active?.turns || []).slice(-6).map((t) => ({
-    question: t.question,
-    answer: t.answer.slice(0, 3000),
-    tool: t.tool,
-  }));
+  const batch = attachments.batch;
+  const online = $("#remote input").checked;
+  const question =
+    field.value.trim() ||
+    (batch ? (online ? "请概括所附文件的内容" : "查看附件内容") : "");
+  if (!question || pending) return;
+  if (!batch && !report)
+    return message("请先添加聊天文件，或前往报告解读选择核算报告");
+  const request = (pending = {
+    question,
+    batch,
+    filenames: attachments.names,
+    controller: new AbortController(),
+  });
+  const history = (active?.turns || [])
+    .filter((t) => (batch ? t.batch === batch : t.tool !== "attachments"))
+    .slice(-6)
+    .map((t) => ({
+      question: t.question,
+      answer: t.answer.slice(0, 3000),
+      tool: t.tool,
+    }));
   field.value = "";
   field.style.height = "";
   paintChat();
   try {
-    const data = await api(at("/ask"), {
-      ...post({
-        ...settings,
-        question,
-        history,
-        plan,
-        online: $("#remote input").checked,
-      }),
+    const data = await api(batch ? "/api/chat/attachments" : at("/ask"), {
+      ...(batch
+        ? attachments.request({ question, online, history })
+        : post({ ...settings, question, history, plan, online })),
       signal: request.controller.signal,
     });
     if (pending !== request) return;
@@ -932,6 +976,8 @@ $("#question").onsubmit = async (e) => {
     const f = data.forecast;
     turns.push({
       question,
+      batch,
+      filenames: request.filenames,
       answer: data.answer,
       tool,
       model: data.model,

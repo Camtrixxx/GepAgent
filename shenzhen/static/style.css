@@ -96,8 +96,7 @@ nav,
 .legend,
 .tabs,
 .keys,
-.rank,
-#prompts {
+.rank {
   display: flex;
   align-items: center;
   gap: 12px;

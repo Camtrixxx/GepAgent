@@ -228,7 +228,8 @@ def test_prose_detail_and_parameter():
     assert report["extra"]["原水单价"][0] == "1.2元/立方米"
 
 
-def test_hosted_mode_with_isolated_transport(monkeypatch, tmp_path):
+@pytest.mark.parametrize("file_mode", [False, True])
+def test_hosted_mode_with_isolated_transport(monkeypatch, tmp_path, file_mode):
     """Exercise the actual nanobot OpenAI-compatible path on invented data only."""
     import json
 
@@ -241,11 +242,18 @@ def test_hosted_mode_with_isolated_transport(monkeypatch, tmp_path):
         body = json.loads(request.content)
         calls.append(body)
         assert request.url.host == "api.moonshot.cn"
-        assert {t["function"]["name"] for t in body["tools"]} == {
-            "estimate",
-            "report",
-            "distribution",
-        }
+        expected = (
+            {"attachments"}
+            if file_mode
+            else {
+                "estimate",
+                "report",
+                "distribution",
+            }
+        )
+        assert {t["function"]["name"] for t in body["tools"]} == expected
+        if file_mode:
+            assert "示例市" not in str(body["messages"])
         if len(calls) == 1:
             message = {
                 "role": "assistant",
@@ -254,15 +262,22 @@ def test_hosted_mode_with_isolated_transport(monkeypatch, tmp_path):
                     {
                         "id": "q1",
                         "type": "function",
-                        "function": {"name": "report", "arguments": "{}"},
+                        "function": {
+                            "name": "attachments" if file_mode else "report",
+                            "arguments": "{}",
+                        },
                     }
                 ],
             }
         else:
-            assert "100 亿元" in body["messages"][-1]["content"]
+            assert ("附件测试" if file_mode else "100 亿元") in body["messages"][-1][
+                "content"
+            ]
             message = {
                 "role": "assistant",
-                "content": "示例市 2024 年报告 GEP 为 100 亿元。",
+                "content": "附件测试"
+                if file_mode
+                else "示例市 2024 年报告 GEP 为 100 亿元。",
             }
         response = {
             "id": "msg1",
@@ -300,10 +315,19 @@ def test_hosted_mode_with_isolated_transport(monkeypatch, tmp_path):
         data={"year": 2024, "region": "示例市"},
         files={"file": ("test.txt", TEXT.encode())},
     ).json()["id"]
-    response = client.post(
-        "/api/reports/" + ident + "/ask", json={"question": "报告总值", "online": True}
-    ).json()
-    assert response["tools"] == ["report"] and "100 亿元" in response["answer"]
+    if file_mode:
+        response = client.post(
+            "/api/chat/attachments",
+            files={"files": ("note.txt", "附件测试".encode())},
+            data={"query": json.dumps({"question": "概括文件", "online": True})},
+        ).json()
+        assert response["tools"] == ["attachments"] and "附件测试" in response["answer"]
+    else:
+        response = client.post(
+            "/api/reports/" + ident + "/ask",
+            json={"question": "报告总值", "online": True},
+        ).json()
+        assert response["tools"] == ["report"] and "100 亿元" in response["answer"]
     assert len(calls) == 2
 
 
@@ -488,3 +512,62 @@ def test_weather_validation_and_offline_fallback(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         weather.refresh(tmp_path)
     assert weather.read(tmp_path, "")["point"] == [22.5, 114.0]
+
+
+def test_chat_files_without_report(tmp_path):
+    import pymupdf
+    from openpyxl import Workbook
+    from pptx import Presentation
+
+    client = TestClient(create_app(tmp_path))
+
+    def send(*files):
+        return client.post(
+            "/api/chat/attachments",
+            files=[("files", f) for f in files],
+            data={"query": '{"question":"文件里有什么"}'},
+        )
+
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((40, 50), "Shenzhen bay")
+        data = pdf.tobytes()
+    word = Document()
+    word.add_paragraph("深圳湾会议")
+    doc = io.BytesIO()
+    word.save(doc)
+    sheet = Workbook()
+    sheet.active.append(["地区", "数量"])
+    sheet.active.append(["南山", 52])
+    xlsx = io.BytesIO()
+    sheet.save(xlsx)
+    deck = Presentation()
+    deck.slides.add_slide(deck.slide_layouts[0]).shapes.title.text = "会议日程"
+    pptx = io.BytesIO()
+    deck.save(pptx)
+    for name, blob, expected in [
+        ("note.txt", "会议时间".encode(), "会议时间"),
+        ("list.csv", b"one,two", "one,two"),
+        ("plan.md", b"# Schedule", "Schedule"),
+        ("data.json", b'{"n":3}', '"n":3'),
+        ("slides.pptx", pptx.getvalue(), "会议日程"),
+        ("table.xlsx", xlsx.getvalue(), "南山"),
+        ("intro.docx", doc.getvalue(), "深圳湾会议"),
+        ("bay.pdf", data, "Shenzhen bay"),
+    ]:
+        r = send((name, blob))
+        assert r.status_code == 200, (name, r.text)
+        assert r.json()["tools"] == ["attachments"]
+        assert expected in r.json()["answer"] and name in r.json()["answer"]
+    r = send(("a.txt", b"AA"), ("b.txt", b"BB"))
+    assert "AA" in r.text and "BB" in r.text
+    for bad in [
+        [("a.pdf", b"not pdf")],
+        [("a.txt", b"")],
+        [("a.exe", b"unsupported")],
+        [("b.md", b"\xff")],
+        [("a.txt", b"hello")] * 4,
+        [("a.txt", b"x" * (10 * 1024 * 1024 + 1))],
+    ]:
+        assert send(*bad).status_code == 422
+    assert not client.get("/api/reports").json()["reports"]
+    assert not list(tmp_path.glob("*.txt"))

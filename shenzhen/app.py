@@ -19,10 +19,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
+from starlette.concurrency import run_in_threadpool
 
-from . import forecast, weather
+from . import attachments, forecast, weather
 from .accounting import COLUMNS, calculate, parse_csv, scope_for
-from .agent import ask, brief, configured, interpretation
+from .agent import ask, ask_files, brief, configured, interpretation
 from .reports import GROUPS, REFERENCE_SHA, TOTAL, extract
 
 HERE = Path(__file__).parent
@@ -35,9 +36,18 @@ class Options(BaseModel):
     use_ledger: bool = False
 
 
-class Turn(BaseModel):
+class Exchange(BaseModel):
     question: str = Field(min_length=1, max_length=800)
     answer: str = Field(max_length=3000)
+
+
+class FileQuery(BaseModel):
+    question: str = Field(min_length=1, max_length=800)
+    online: bool = False
+    history: list[Exchange] = Field(default_factory=list, max_length=6)
+
+
+class Turn(Exchange):
     tool: str = Field(pattern="^(?:report|estimate|distribution|forecast)$")
 
 
@@ -376,6 +386,20 @@ def create_app(directory, reference=None):
                 headers={"Content-Disposition": "attachment; filename=GEP-2027.docx"},
             )
         return data
+
+    @app.post("/api/chat/attachments")
+    async def chat_files(files: list[UploadFile], query: str = Form(max_length=65536)):
+        body = FileQuery.model_validate_json(query)
+        question = body.question.strip()
+        if not question:
+            raise ValueError("请输入文件相关问题")
+        content = await run_in_threadpool(
+            attachments.excerpts, files, question, body.online
+        )
+        try:
+            return await ask_files(question, body.history, body.online, content)
+        except TimeoutError:
+            raise HTTPException(504, "模型响应超时，请稍后再试")
 
     @app.post("/api/reports/{ident}/ask")
     async def chat(request: Request, ident: str, body: Query):
